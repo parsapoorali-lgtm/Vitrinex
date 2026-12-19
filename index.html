@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ویترین‌یار | پنل هوشمند فروشگاه · نسخه ۲۷</title>
+<title>ویترین‌یار | پنل هوشمند فروشگاه · نسخه ۲۸</title>
 <meta name="description" content="ویترین‌یار؛ پنل فارسی مدیریت محصولات، سفارش‌ها، ویترین آنلاین و پشتیبانی فروشگاه.">
 <meta name="theme-color" content="#101b2d">
 <meta name="application-name" content="VitrinYar v27">
@@ -289,6 +289,18 @@ input:focus,textarea:focus,select:focus{border-color:#8377f5;box-shadow:0 0 0 4p
 @media(max-width:700px){.topbar{margin:8px 8px 14px}.v26-modal{padding:15px;border-radius:19px}.v26-modal-head{align-items:flex-start}.v26-image-search-btn{width:100%}.v26-shop-tools input,.v26-shop-tools select{max-width:none;width:100%}}
 </style>
 
+
+<style id="v28-improvements">
+/* VitrinYar v28: full-image product details and responsive storefront tools */
+#page-product-detail .detail-photo{min-height:320px;max-height:72vh;padding:18px;overflow:auto;background:linear-gradient(145deg,#fbf8f1,#f0eadf)}
+#page-product-detail .detail-photo img{display:block;width:auto;height:auto;max-width:100%;max-height:68vh;object-fit:contain;margin:auto}
+#page-product-detail .detail-info{min-width:0;overflow-wrap:anywhere}
+#customerProductDetail .detail-photo{max-height:72vh;overflow:auto}
+#customerProductDetail .detail-photo img{display:block;width:auto;height:auto;max-width:100%;max-height:68vh;object-fit:contain;margin:auto}
+#page-product-detail .detail-info p{line-height:2}
+.v28-shop-tools select{min-width:145px}
+@media(max-width:700px){.v28-shop-tools{align-items:stretch}.v28-shop-tools>*{flex:1 1 100%;width:100%;max-width:none}.v28-shop-tools button{min-height:42px}#page-product-detail .detail-photo{min-height:210px;max-height:58vh;padding:10px}#page-product-detail .detail-photo img,#customerProductDetail .detail-photo img{max-height:54vh}.detail-card{padding:12px}}
+</style>
 </head>
 <body>
 <div id="authScreen" class="auth-screen">
@@ -415,9 +427,10 @@ input:focus,textarea:focus,select:focus{border-color:#8377f5;box-shadow:0 0 0 4p
 
   <section id="page-shop" class="page">
     <div class="store-head v27-store-head"><div id="v27StoreAnnouncement" class="v27-store-announcement" hidden></div><span id="v27StoreEyebrow" class="v27-store-eyebrow">ویترین اختصاصی شما</span><h2 id="shopName">فروشگاه من</h2><p id="shopDescription">به فروشگاه ما خوش آمدید.</p></div>
-    <div class="row v26-shop-tools" style="margin-bottom:15px">
+    <div class="row v26-shop-tools v28-shop-tools" style="margin-bottom:15px">
       <button type="button" class="v26-image-search-btn" onclick="v26OpenImageSearch('manager')">⌕ جستجوی تصویری محصولات</button><input id="shopSearch" placeholder="جست‌وجو در محصولات..." oninput="renderShop()">
-      <select id="shopCategory" onchange="renderShop()"><option value="">همه دسته‌بندی‌ها</option></select>
+      <select id="shopCategory" aria-label="فیلتر دسته‌بندی" onchange="renderShop()"><option value="">همه دسته‌بندی‌ها</option></select>
+      <select id="shopSort" aria-label="مرتب‌سازی محصولات" onchange="renderShop()"><option value="new">ترتیب پیش‌فرض</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option><option value="name">نام محصول</option><option value="stock">بیشترین موجودی</option></select>
     </div>
     <div id="shopProducts" class="product-grid"></div>
   </section>
@@ -433,7 +446,7 @@ input:focus,textarea:focus,select:focus{border-color:#8377f5;box-shadow:0 0 0 4p
         <label>رنگ اصلی فروشگاه</label><div class="v27-color-row"><input id="v27Color" type="color" value="#6558e8"><span id="v27ColorValue">#6558E8</span></div>
         <label>سبک کارت محصولات</label><select id="v27CardStyle"><option value="soft">مدرن و گرد</option><option value="sharp">مینیمال و زاویه‌دار</option><option value="glass">شیشه‌ای و لطیف</option></select>
         <label>چیدمان ویترین</label><select id="v27Layout"><option value="standard">فروشگاه کلاسیک</option><option value="wide">کارت‌های عریض</option><option value="compact">فشرده و جمع‌وجور</option></select>
-        <div class="v27-actions"><button type="button" onclick="v27Preview()" class="secondary">پیش‌نمایش تغییرات</button><button type="button" onclick="v27Save()">ذخیره طراحی</button></div>
+        <div class="v27-actions"><button type="button" onclick="v28Preview()" class="secondary">پیش‌نمایش تغییرات</button><button type="button" onclick="v28Save()">ذخیره طراحی</button></div>
         <p class="muted" id="v27Status">تغییرات ابتدا فقط در پیش‌نمایش دیده می‌شوند؛ برای ذخیره دائمی در همین مرورگر، دکمه ذخیره را بزن.</p>
       </div>
       <div class="v27-preview-wrap"><div class="v27-preview-label">پیش‌نمایش زنده ویترین</div><div id="v27Preview" class="v27-preview-card"><div class="v27-preview-announcement" id="v27PreviewAnnouncement">اطلاعیه فروشگاه</div><div class="v27-preview-hero"><span>به فروشگاه ما خوش آمدید</span><h2 id="v27PreviewTitle">عنوان فروشگاه شما</h2><p id="v27PreviewSubtitle">توضیحات کوتاه فروشگاه اینجا نمایش داده می‌شود.</p><div class="v27-preview-cta">مشاهده محصولات</div></div><div class="v27-preview-products"><div></div><div></div><div></div></div></div><p class="muted">این پیش‌نمایش نمونه‌ای از ظاهر ویترین است؛ محصولات واقعی در صفحه «ویترین فروشگاه» نمایش داده می‌شوند.</p></div>
@@ -687,7 +700,7 @@ input:focus,textarea:focus,select:focus{border-color:#8377f5;box-shadow:0 0 0 4p
     </section>
 
     <section id="customer-detail-page" class="customer-page hidden"><div id="customerProductDetail"></div></section>
-    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۲۷ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
+    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۲۸ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
   </div>
 </div>
 <script>
@@ -965,7 +978,7 @@ function showPage(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  const target=$("page-"+page);if(target)target.classList.add("active");
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
- const names={support:"پشتیبانی مشتریان",reports:"گزارش‌ها",marketing:"کدهای تخفیف",expenses:"مدیریت هزینه‌ها",customers:"مشتریان",dashboard:"داشبورد",products:"مدیریت محصولات",orders:"مدیریت سفارش‌ها",shop:"ویترین فروشگاه","product-detail":"جزئیات محصول",assistant:"دستیار فروش",stores:"فروشگاه‌ها",reviews:"نظرات مشتریان",subscriptions:"درخواست فروشگاه اختصاصی",settings:"تنظیمات"};
+ const names={support:"پشتیبانی مشتریان",reports:"گزارش‌ها",marketing:"کدهای تخفیف",expenses:"مدیریت هزینه‌ها",customers:"مشتریان",dashboard:"داشبورد",products:"مدیریت محصولات",orders:"مدیریت سفارش‌ها",shop:"ویترین فروشگاه",design:"استودیوی طراحی فروشگاه","product-detail":"جزئیات محصول",assistant:"دستیار فروش",stores:"فروشگاه‌ها",reviews:"نظرات مشتریان",subscriptions:"درخواست فروشگاه اختصاصی",settings:"تنظیمات"};
  $("pageTitle").textContent=names[page]||"VitrinYar";
  if(page==="dashboard")renderDashboard();
  if(page==="products")renderProducts();
@@ -1063,12 +1076,16 @@ function renderProducts(){
 }
 function finalPrice(p){return Math.round(Number(p.price)*(1-(Number(p.discount)||0)/100));}
 function renderShop(){
- const s=activeStore(),q=$("shopSearch").value.trim().toLowerCase(),category=$("shopCategory").value;
+ const s=activeStore(),q=$("shopSearch").value.trim().toLowerCase(),category=$("shopCategory").value,sort=$("shopSort")?.value||"new";
  $("shopName").textContent=s.settings.name;$("shopDescription").textContent=s.settings.description||"به فروشگاه ما خوش آمدید.";
  const categories=[...new Set(s.products.map(p=>p.category||"عمومی"))];
  $("shopCategory").innerHTML='<option value="">همه دسته‌بندی‌ها</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
  $("shopCategory").value=category;
- const items=s.products.filter(p=>(p.name+" "+(p.description||"")).toLowerCase().includes(q)&&(!category||(p.category||"عمومی")===category));
+ let items=s.products.filter(p=>(p.name+" "+(p.description||"")).toLowerCase().includes(q)&&(!category||(p.category||"عمومی")===category));
+ if(sort==="price-asc")items.sort((a,b)=>finalPrice(a)-finalPrice(b));
+ if(sort==="price-desc")items.sort((a,b)=>finalPrice(b)-finalPrice(a));
+ if(sort==="name")items.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"fa"));
+ if(sort==="stock")items.sort((a,b)=>(Number(b.stock)||0)-(Number(a.stock)||0));
  $("shopProducts").innerHTML=items.length?items.map(p=>`
  <article class="product-card" data-open-product="${esc(p.id)}" tabindex="0" role="button" aria-label="مشاهده ${esc(p.name)}">
   <div class="product-image">${p.image?`<img src="${p.image}" alt="${esc(p.name)}">`:'<div class="placeholder">▧</div>'}</div>
@@ -1770,22 +1787,24 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7180ed;box-sh
 })();
 </script>
 
-<script id="v27-design-studio">
+<script id="v28-design-studio">
 (function(){
- const $27=id=>document.getElementById(id);
- function v27Data(){const st=activeStore();st.settings=st.settings||{};st.settings.storefrontDesign=st.settings.storefrontDesign||{};return st.settings.storefrontDesign;}
- function v27Fields(){return {title:$27('v27Title').value.trim(),subtitle:$27('v27Subtitle').value.trim(),announcement:$27('v27Announcement').value.trim(),color:$27('v27Color').value,cardStyle:$27('v27CardStyle').value,layout:$27('v27Layout').value};}
- function v27SetFields(d){$27('v27Title').value=d.title||'';$27('v27Subtitle').value=d.subtitle||'';$27('v27Announcement').value=d.announcement||'';$27('v27Color').value=d.color||'#6558e8';$27('v27CardStyle').value=d.cardStyle||'soft';$27('v27Layout').value=d.layout||'standard';$27('v27ColorValue').textContent=($27('v27Color').value||'#6558e8').toUpperCase();}
- function v27Apply(d){const preview=$27('v27Preview');if(preview){preview.style.setProperty('--v27-accent',d.color||'#6558e8');$27('v27PreviewTitle').textContent=d.title||activeStore().settings.name||'عنوان فروشگاه شما';$27('v27PreviewSubtitle').textContent=d.subtitle||activeStore().settings.description||'توضیحات کوتاه فروشگاه اینجا نمایش داده می‌شود.';$27('v27PreviewAnnouncement').textContent=d.announcement||'اطلاعیه فروشگاه';$27('v27PreviewAnnouncement').style.display=d.announcement?'block':'none';}
- const shop=$27('page-shop');if(shop){shop.style.setProperty('--v27-accent',d.color||'#6558e8');shop.classList.remove('v27-shop-sharp','v27-shop-glass','v27-shop-wide','v27-shop-compact');if(d.cardStyle==='sharp')shop.classList.add('v27-shop-sharp');if(d.cardStyle==='glass')shop.classList.add('v27-shop-glass');if(d.layout==='wide')shop.classList.add('v27-shop-wide');if(d.layout==='compact')shop.classList.add('v27-shop-compact');const ann=$27('v27StoreAnnouncement');if(ann){ann.textContent=d.announcement||'';ann.hidden=!d.announcement;}const eye=$27('v27StoreEyebrow');if(eye)eye.textContent=d.title||'ویترین اختصاصی شما';const name=$27('shopName');if(name&&d.title)name.textContent=d.title;const desc=$27('shopDescription');if(desc&&d.subtitle)desc.textContent=d.subtitle;}
- }
- window.v27Preview=function(){const d=v27Fields();v27Apply(d);$27('v27Status').textContent='پیش‌نمایش به‌روزرسانی شد. برای نگهداری تغییرات، «ذخیره طراحی» را بزن.';};
- window.v27Save=function(){const d=v27Fields();if(!d.title){$27('v27Status').textContent='برای ذخیره، عنوان اصلی ویترین را وارد کن.';return;}const target=v27Data();Object.assign(target,d);if(!saveData()){$27('v27Status').textContent='ذخیره انجام نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کن.';return;}v27Apply(d);$27('v27Status').textContent='طراحی این فروشگاه در همین مرورگر ذخیره شد. برای فروشگاه‌های دیگر، تنظیمات جداگانه دارند.';};
- window.v27RenderDesign=function(){const d=v27Data();v27SetFields(d);v27Apply(d);};
- const oldShow=window.showPage;window.showPage=function(page){oldShow(page);if(page==='design')v27RenderDesign();if(page==='shop')v27Apply(v27Data());};
- const oldRender=window.renderShop;window.renderShop=function(){oldRender();v27Apply(v27Data());};
- document.addEventListener('input',e=>{if(e.target&&e.target.id==='v27Color')$27('v27ColorValue').textContent=e.target.value.toUpperCase();if(e.target&&e.target.closest('#page-design'))v27Preview();});
- document.addEventListener('change',e=>{if(e.target&&e.target.closest('#page-design'))v27Preview();});
+ const $28=id=>document.getElementById(id);
+ function v28Data(){const st=activeStore();st.settings=st.settings||{};st.settings.storefrontDesign=st.settings.storefrontDesign||{};return st.settings.storefrontDesign;}
+ function v28Fields(){return {title:$28('v27Title').value.trim(),subtitle:$28('v27Subtitle').value.trim(),announcement:$28('v27Announcement').value.trim(),color:$28('v27Color').value,cardStyle:$28('v27CardStyle').value,layout:$28('v27Layout').value};}
+ function v28SetFields(d){$28('v27Title').value=d.title||'';$28('v27Subtitle').value=d.subtitle||'';$28('v27Announcement').value=d.announcement||'';$28('v27Color').value=d.color||'#6558e8';$28('v27CardStyle').value=d.cardStyle||'soft';$28('v27Layout').value=d.layout||'standard';$28('v27ColorValue').textContent=($28('v27Color').value||'#6558e8').toUpperCase();}
+ // Preview is intentionally isolated: unsaved edits never change the real storefront.
+ function v28RenderPreview(d){const preview=$28('v27Preview');if(!preview)return;preview.style.setProperty('--v27-accent',d.color||'#6558e8');$28('v27PreviewTitle').textContent=d.title||activeStore().settings.name||'عنوان فروشگاه شما';$28('v27PreviewSubtitle').textContent=d.subtitle||activeStore().settings.description||'توضیحات کوتاه فروشگاه اینجا نمایش داده می‌شود.';$28('v27PreviewAnnouncement').textContent=d.announcement||'اطلاعیه فروشگاه';$28('v27PreviewAnnouncement').style.display=d.announcement?'block':'none';}
+ function v28ApplyToShop(d){const shop=$28('page-shop');if(!shop)return;shop.style.setProperty('--v27-accent',d.color||'#6558e8');shop.classList.remove('v27-shop-sharp','v27-shop-glass','v27-shop-wide','v27-shop-compact');if(d.cardStyle==='sharp')shop.classList.add('v27-shop-sharp');if(d.cardStyle==='glass')shop.classList.add('v27-shop-glass');if(d.layout==='wide')shop.classList.add('v27-shop-wide');if(d.layout==='compact')shop.classList.add('v27-shop-compact');const ann=$28('v27StoreAnnouncement');if(ann){ann.textContent=d.announcement||'';ann.hidden=!d.announcement;}const eye=$28('v27StoreEyebrow');if(eye)eye.textContent=d.title||'ویترین اختصاصی شما';const name=$28('shopName');if(name)name.textContent=d.title||activeStore().settings.name||'فروشگاه من';const desc=$28('shopDescription');if(desc)desc.textContent=d.subtitle||activeStore().settings.description||'به فروشگاه ما خوش آمدید.';}
+ window.v28Preview=function(){const d=v28Fields();v28RenderPreview(d);$28('v27Status').textContent='پیش‌نمایش به‌روزرسانی شد؛ ویترین اصلی تا زمان ذخیره تغییر نمی‌کند.';};
+ window.v28Save=function(){const d=v28Fields();if(!d.title){$28('v27Status').textContent='برای ذخیره، عنوان اصلی ویترین را وارد کن.';return;}const target=v28Data();Object.assign(target,d);if(!saveData()){$28('v27Status').textContent='ذخیره انجام نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کن.';return;}v28RenderPreview(d);v28ApplyToShop(d);$28('v27Status').textContent='طراحی این فروشگاه در همین مرورگر ذخیره شد و روی ویترین اعمال شد.';};
+ window.v28RenderDesign=function(){const d=v28Data();v28SetFields(d);v28RenderPreview({...d,title:d.title||activeStore().settings.name,subtitle:d.subtitle||activeStore().settings.description});$28('v27Status').textContent='تغییرات ذخیره‌نشده فقط در پیش‌نمایش دیده می‌شوند.';};
+ // Keep v27 inline handlers working for compatibility with the original markup.
+ window.v27Preview=window.v28Preview;window.v27Save=window.v28Save;window.v27RenderDesign=window.v28RenderDesign;
+ const oldShow=window.showPage;window.showPage=function(page){oldShow(page);if(page==='design')v28RenderDesign();if(page==='shop')v28ApplyToShop(v28Data());};
+ const oldRender=window.renderShop;window.renderShop=function(){oldRender();v28ApplyToShop(v28Data());};
+ document.addEventListener('input',e=>{if(e.target&&e.target.id==='v27Color')$28('v27ColorValue').textContent=e.target.value.toUpperCase();if(e.target&&e.target.closest('#page-design'))v28Preview();});
+ document.addEventListener('change',e=>{if(e.target&&e.target.closest('#page-design'))v28Preview();});
 })();
 </script>
 </body>
