@@ -388,43 +388,190 @@ input:focus,textarea:focus,select:focus{border-color:#8377f5;box-shadow:0 0 0 4p
 .v30-disclaimer{background:#fff7e8;border-radius:9px;padding:9px;color:#735923}
 @media(max-width:520px){.auth-screen{padding:16px 10px 28px;gap:12px}.auth-card{padding:20px 16px}.v30-public-info{padding:19px 17px;line-height:1.8}.v30-public-info h1{font-size:17px}}
 </style>
+
+<style id="v30-public-dashboard-redesign">
+#authScreen.v30-public-shell{display:block;min-height:100vh;padding:0;background:#f6f7fb;color:#1c2940;direction:rtl;overflow:hidden}
+.v30-public-header{max-width:1180px;margin:0 auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.v30-brand{font-size:23px;font-weight:900;color:#17263c;text-decoration:none;letter-spacing:-.5px}
+.v30-brand span{color:#b88b3e}
+.v30-top-nav{display:flex;align-items:center;gap:24px}
+.v30-top-nav a{font-size:13px;color:#586477;text-decoration:none}
+.v30-top-nav a:hover{color:#9b712c}
+.v30-account-button,.v30-welcome-actions button{border:0;border-radius:10px;padding:10px 17px;background:#1c2e49;color:#fff;font-size:12px;font-weight:700;cursor:pointer;box-shadow:none}
+.v30-public-main{max-width:1180px;margin:0 auto;padding:8px 22px 30px}
+.v30-welcome{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);align-items:center;gap:30px;padding:38px 42px;min-height:310px;border-radius:22px;background:linear-gradient(115deg,#14243b,#263d59 65%,#46536b);color:white;overflow:hidden}
+.v30-welcome-copy{max-width:590px}
+.v30-eyebrow{display:inline-block;color:#b58a43;font-size:11px;font-weight:800;letter-spacing:.2px}
+.v30-welcome .v30-eyebrow{color:#e2c17c}
+.v30-welcome h1{font-size:clamp(25px,4vw,39px);line-height:1.5;margin:10px 0}
+.v30-welcome h1 em{font-style:normal;color:#e3c17b}
+.v30-welcome p{font-size:13px;line-height:2;color:#d9e0e9;max-width:570px;margin:0 0 17px}
+.v30-welcome-actions{display:flex;gap:9px;flex-wrap:wrap}
+.v30-welcome-actions .v30-outline-button{background:transparent;border:1px solid #ffffff80}
+.v30-welcome-note{margin-top:13px;color:#bac6d4;font-size:10px}
+.v30-welcome-art{position:relative;min-height:220px;display:grid;place-items:center}
+.v30-art-window{width:min(100%,360px);padding:13px 15px 15px;border:1px solid #ffffff30;border-radius:15px;background:#ffffff12;box-shadow:0 18px 50px #08142655;backdrop-filter:blur(7px);transform:rotate(-2deg)}
+.v30-art-window-top{display:flex;align-items:center;gap:5px;color:#dce5ef;font-size:10px;padding-bottom:12px;border-bottom:1px solid #ffffff20}
+.v30-art-window-top i{width:6px;height:6px;border-radius:50%;background:#e2c17c}
+.v30-art-window-top span{margin-right:auto}
+.v30-art-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.v30-art-stats b{padding:9px 7px;border-radius:8px;background:#ffffff13;font-size:17px;color:#fff}
+.v30-art-stats small{display:block;font-size:9px;font-weight:400;color:#cbd5e1;margin-bottom:5px}
+.v30-art-bars{height:74px;display:flex;align-items:end;gap:9px;padding:8px 14px;border-radius:9px;background:#ffffff0d}
+.v30-art-bars span{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(#e4c47f,#9e7a3d)}
+.v30-art-caption{text-align:center;color:#e4c47f;font-size:10px;margin-top:10px}
+.v30-art-bubble{position:absolute;right:4%;bottom:3%;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#e4c47f;color:#17263c;font-weight:900;box-shadow:0 9px 25px #0003;transform:rotate(8deg)}
+.v30-feature-section{padding:35px 0 10px}
+.v30-section-heading{text-align:center;margin:0 auto 20px}
+.v30-section-heading>span{font-size:10px;font-weight:800;color:#a67a35}
+.v30-section-heading h2{font-size:22px;margin:6px 0;color:#1d2b42}
+.v30-section-heading p{font-size:12px;color:#788396;margin:0}
+.v30-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.v30-feature-card{min-width:0;padding:16px 17px;border:1px solid #e6e9ef;border-radius:13px;background:#fff;box-shadow:0 5px 18px #17263c08}
+.v30-feature-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f5efdf;color:#98702e;font-size:18px}
+.v30-feature-card h3{font-size:13px;margin:11px 0 5px;color:#26364d}
+.v30-feature-card p{font-size:11px;line-height:1.9;color:#7a8493;margin:0}
+.v30-customer-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0;padding:15px;background:#fff;border:1px solid #e8ebf0;border-radius:14px}
+.v30-customer-steps>div{display:grid;grid-template-columns:32px 1fr;column-gap:9px;align-items:center;min-width:0}
+.v30-step-number{grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1d304b;color:#e7c77f;font-size:12px;font-weight:800}
+.v30-customer-steps b{font-size:11px;color:#2c3b50}
+.v30-customer-steps small{font-size:10px;color:#8590a0;line-height:1.6}
+.v30-about-section{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center;padding:24px 27px;background:#eef1f6;border-radius:16px}
+.v30-about-copy h2{font-size:19px;color:#1e2d43;margin:7px 0}
+.v30-about-copy p{font-size:11px;line-height:2;color:#647084;margin:7px 0}
+.v30-about-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.v30-about-points span{padding:10px;border:1px solid #dfe4eb;border-radius:9px;background:#fff;font-size:10px;color:#47566b}
+.v30-account-section{padding:28px 0 10px;scroll-margin-top:15px}
+.v30-account-heading{max-width:520px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.v30-account-heading h2{font-size:18px;margin:4px 0;color:#1d2b42}
+.v30-account-heading p{font-size:11px;color:#778396;margin:0}
+.v30-close-account{background:transparent!important;color:#6b7584!important;border:1px solid #d8dee8!important;padding:7px 11px!important;box-shadow:none!important}
+.v30-account-section .auth-card{width:min(100%,520px);box-sizing:border-box;margin:0 auto;padding:21px;background:#fff;border:1px solid #e2e6ed;border-radius:16px;box-shadow:0 9px 30px #17263c0d}
+.v30-account-section .auth-brand{font-size:21px}
+.v30-account-section .auth-note{font-size:10px;line-height:1.8}
+.v30-public-footer{text-align:center;padding:22px 15px 27px;color:#687487;font-size:11px}
+.v30-public-footer span{display:block;margin-top:5px;color:#929baa;font-size:10px}
+@media(max-width:760px){
+ .v30-public-header{padding:13px 15px;flex-wrap:wrap}
+ .v30-top-nav{order:3;width:100%;justify-content:center;gap:19px;padding-top:5px}
+ .v30-public-main{padding:7px 14px 22px}
+ .v30-welcome{grid-template-columns:1fr;padding:25px 22px;gap:12px}
+ .v30-welcome-art{min-height:175px}
+ .v30-art-window{max-width:330px}
+ .v30-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .v30-customer-steps{grid-template-columns:1fr;gap:13px}
+ .v30-about-section{grid-template-columns:1fr;padding:20px}
+}
+@media(max-width:440px){
+ .v30-brand{font-size:20px}
+ .v30-account-button{padding:9px 12px;font-size:11px}
+ .v30-top-nav{justify-content:space-between;gap:8px}
+ .v30-top-nav a{font-size:11px}
+ .v30-welcome{padding:22px 17px;border-radius:16px}
+ .v30-welcome h1{font-size:25px}
+ .v30-welcome p{font-size:12px}
+ .v30-feature-grid{grid-template-columns:1fr}
+ .v30-feature-card{padding:13px 14px}
+ .v30-section-heading h2{font-size:19px}
+ .v30-about-points{grid-template-columns:1fr}
+ .v30-account-heading{align-items:flex-start}
+ .v30-account-section .auth-card{padding:17px 14px}
+}
+</style>
+
 </head>
 <body>
-<div id="authScreen" class="auth-screen">
-  <div class="auth-card">
-    <div class="auth-brand">Vitrin<span>Yar</span></div>
-    <p class="muted" style="text-align:center">ورود به حساب ویترین‌یار</p>
-    <div class="auth-tabs"><button id="loginTab" onclick="setAuthMode('login')">ورود</button><button id="registerTab" class="inactive" onclick="setAuthMode('register')">ثبت‌نام</button></div>
-    <div id="authLogin">
-      <label>نام کاربری</label><input id="loginUser" autocomplete="username" placeholder="نام کاربری">
-      <label>رمز عبور</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')loginAccount()">
-      <button style="width:100%;margin-top:16px" onclick="loginAccount()">ورود به حساب</button>
-    </div>
-    <div id="authRegister" class="hidden">
-      <div class="notice" style="margin-bottom:12px">ثبت‌نام عمومی فقط برای مشتریان فعال است. ساخت حساب مدیر از این صفحه امکان‌پذیر نیست.</div>
-      <label>نام کاربری</label><input id="registerUser" maxlength="24" autocomplete="username" placeholder="حداقل ۳ حرف یا عدد">
-      <label>رمز عبور</label><input id="registerPass" type="password" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر">
-      <label>تکرار رمز عبور</label><input id="registerPass2" type="password" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کن" onkeydown="if(event.key==='Enter')registerAccount()">
-      <button style="width:100%;margin-top:16px" onclick="registerAccount()">ساخت حساب</button>
-    </div>
-    <div id="authError" class="auth-error" role="alert"></div>
-    <div class="auth-note">این ورود و ثبت‌نام آزمایشی و مخصوص همین مرورگر است. حساب‌ها و اطلاعات روی همین دستگاه ذخیره می‌شوند و به سرور یا دستگاه‌های دیگر منتقل نمی‌شوند. برای حساب واقعی و امن باید بعداً سرویس احراز هویت و پایگاه داده متصل شود. از رمز عبور مهم یا تکراری استفاده نکن.</div>
-    <section class="v30-public-info" aria-label="معرفی ویترین‌یار">
-      <h1>ویترین‌یار؛ پنل فارسی مدیریت فروشگاه</h1>
-      <p>ویترین‌یار ابزاری تحت وب برای سامان‌دهی کارهای روزمره فروشگاه است. در این پنل می‌توان محصولات و موجودی را مدیریت کرد، سفارش‌ها را پیگیری کرد و اطلاعات فروشگاه را در قالب یک ویترین آنلاین نمایش داد.</p>
-      <h2>امکانات مدیریت فروشگاه</h2>
-      <ul>
-        <li>ثبت و مدیریت محصولات، دسته‌بندی، قیمت، تخفیف و موجودی</li>
-        <li>نمایش ویترین محصولات و صفحه جزئیات محصول</li>
-        <li>ثبت و پیگیری سفارش‌ها، مشتریان و درخواست‌های پشتیبانی</li>
-        <li>ابزارهای گزارش‌گیری، امور مالی، انبار و مدیریت ارتباط با مشتری</li>
-        <li>پشتیبان‌گیری و بازیابی اطلاعات فروشگاه در مرورگر</li>
-      </ul>
-      <h2>شروع استفاده</h2>
-      <p>برای مشاهده محیط آزمایشی، از فرم ورود یا ثبت‌نام بالای همین صفحه استفاده کنید. این نسخه نمایشی است و اطلاعات در حافظه مرورگر همان دستگاه ذخیره می‌شود.</p>
-      <p class="v30-disclaimer">توجه: این نسخه هنوز به سرور و پایگاه داده مشترک متصل نیست؛ بنابراین حساب‌ها و سفارش‌ها بین دستگاه‌ها همگام‌سازی نمی‌شوند و پرداخت آنلاین واقعی انجام نمی‌شود.</p>
+<div id="authScreen" class="v30-public-shell">
+  <header class="v30-public-header">
+    <a class="v30-brand" href="#publicHome" aria-label="ویترین‌یار، صفحه اصلی">Vitrin<span>Yar</span></a>
+    <nav class="v30-top-nav" aria-label="منوی اصلی">
+      <a href="#publicHome">خانه</a>
+      <a href="#publicFeatures">امکانات</a>
+      <a href="#publicAbout">درباره ویترین‌یار</a>
+    </nav>
+    <button class="v30-account-button" type="button" onclick="openAccountPanel('login')">ورود / ثبت‌نام</button>
+  </header>
+
+  <main id="publicHome" class="v30-public-main">
+    <section class="v30-welcome">
+      <div class="v30-welcome-copy">
+        <span class="v30-eyebrow">مدیریت هوشمند فروشگاه، ساده و یکپارچه</span>
+        <h1>همه چیز فروشگاهت، <em>یک‌جا</em></h1>
+        <p>با ویترین‌یار محصولات، سفارش‌ها و ارتباط با مشتریانت را در یک محیط منظم مدیریت کن؛ و تجربه خرید راحت‌تری برای مشتریانت بساز.</p>
+        <div class="v30-welcome-actions">
+          <button type="button" onclick="openAccountPanel('register')">ساخت حساب مشتری</button>
+          <button class="v30-outline-button" type="button" onclick="openAccountPanel('login')">ورود به حساب</button>
+        </div>
+        <div class="v30-welcome-note">شروع استفاده در همین مرورگر · نسخه آزمایشی</div>
+      </div>
+      <div class="v30-welcome-art" aria-hidden="true">
+        <div class="v30-art-window">
+          <div class="v30-art-window-top"><i></i><i></i><i></i><span>نمای کلی فروشگاه</span></div>
+          <div class="v30-art-stats"><b><small>سفارش‌ها</small>۱۲۸</b><b><small>محصولات</small>۴۸</b><b><small>مشتریان</small>۹۶</b></div>
+          <div class="v30-art-bars"><span style="height:34%"></span><span style="height:58%"></span><span style="height:46%"></span><span style="height:78%"></span><span style="height:63%"></span><span style="height:92%"></span><span style="height:72%"></span></div>
+          <div class="v30-art-caption">مدیریت ساده‌تر، دید بهتر</div>
+        </div>
+        <div class="v30-art-bubble">VY</div>
+      </div>
     </section>
-  </div>
+
+    <section id="publicFeatures" class="v30-feature-section">
+      <div class="v30-section-heading">
+        <span>امکانات اصلی</span>
+        <h2>ابزارهای موردنیاز فروشگاهت</h2>
+        <p>بخش‌های مهم کسب‌وکارت را در یک داشبورد مرتب دنبال کن.</p>
+      </div>
+      <div class="v30-feature-grid">
+        <article class="v30-feature-card"><span class="v30-feature-icon">▦</span><h3>مدیریت محصولات</h3><p>ثبت محصول، دسته‌بندی، قیمت، تخفیف و کنترل موجودی.</p></article>
+        <article class="v30-feature-card"><span class="v30-feature-icon">▤</span><h3>پیگیری سفارش‌ها</h3><p>مشاهده سفارش‌ها و دنبال‌کردن وضعیت آماده‌سازی و ارسال.</p></article>
+        <article class="v30-feature-card"><span class="v30-feature-icon">♙</span><h3>ارتباط با مشتری</h3><p>مدیریت مشتریان، پیام‌ها، پشتیبانی و بازخوردها.</p></article>
+        <article class="v30-feature-card"><span class="v30-feature-icon">▥</span><h3>گزارش و آمار</h3><p>مرور خلاصه عملکرد فروشگاه و گزارش‌های مدیریتی.</p></article>
+        <article class="v30-feature-card"><span class="v30-feature-icon">◈</span><h3>ویترین آنلاین</h3><p>نمایش محصولات در یک ویترین قابل مرور برای خریداران.</p></article>
+        <article class="v30-feature-card"><span class="v30-feature-icon">⌁</span><h3>پشتیبان‌گیری</h3><p>تهیه نسخه پشتیبان از داده‌های ذخیره‌شده در مرورگر.</p></article>
+      </div>
+    </section>
+
+    <section class="v30-customer-steps">
+      <div><span class="v30-step-number">۱</span><b>حساب بساز</b><small>ثبت‌نام مشتری از بخش حساب کاربری</small></div>
+      <div><span class="v30-step-number">۲</span><b>فروشگاه را ببین</b><small>محصولات و اطلاعات فروشگاه را مرور کن</small></div>
+      <div><span class="v30-step-number">۳</span><b>خریدهایت را مدیریت کن</b><small>سفارش‌ها و علاقه‌مندی‌ها را پیگیری کن</small></div>
+    </section>
+
+    <section id="publicAbout" class="v30-about-section">
+      <div class="v30-about-copy">
+        <span class="v30-eyebrow">درباره VitrinYar</span>
+        <h2>یک فضای منظم برای مدیریت فروشگاه آنلاین</h2>
+        <p>ویترین‌یار یک نرم‌افزار تحت وب فارسی برای سامان‌دهی فعالیت‌های فروشگاهی است. این سامانه ابزارهایی برای مدیریت محصولات و موجودی، سفارش‌ها، مشتریان، پشتیبانی و نمایش ویترین آنلاین فراهم می‌کند.</p>
+        <p>هدف ویترین‌یار ساده‌تر کردن کارهای روزمره فروشگاه و فراهم کردن تجربه‌ای روشن‌تر برای مدیران و مشتریان است.</p>
+      </div>
+      <div class="v30-about-points"><span>✓ مدیریت کالا و موجودی</span><span>✓ مشاهده و پیگیری سفارش</span><span>✓ پنل اختصاصی مشتری</span><span>✓ گزارش‌ها و ابزارهای مدیریتی</span></div>
+    </section>
+
+    <section id="accountPanel" class="v30-account-section hidden" aria-label="ورود و ثبت‌نام">
+      <div class="v30-account-heading"><div><span class="v30-eyebrow">حساب کاربری</span><h2>به ویترین‌یار خوش آمدی</h2><p>برای ورود یا ساخت حساب مشتری، فرم زیر را تکمیل کن.</p></div><button type="button" class="v30-close-account" onclick="closeAccountPanel()">بستن ×</button></div>
+      <div class="auth-card">
+        <div class="auth-brand">Vitrin<span>Yar</span></div>
+        <p class="muted" style="text-align:center">ورود یا ساخت حساب مشتری</p>
+        <div class="auth-tabs"><button id="loginTab" onclick="setAuthMode('login')">ورود</button><button id="registerTab" class="inactive" onclick="setAuthMode('register')">ثبت‌نام</button></div>
+        <div id="authLogin">
+          <label>نام کاربری</label><input id="loginUser" autocomplete="username" placeholder="نام کاربری">
+          <label>رمز عبور</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')loginAccount()">
+          <button style="width:100%;margin-top:16px" onclick="loginAccount()">ورود به حساب</button>
+        </div>
+        <div id="authRegister" class="hidden">
+          <div class="notice" style="margin-bottom:12px">ثبت‌نام عمومی فقط برای مشتریان فعال است. ساخت حساب مدیر از این صفحه امکان‌پذیر نیست.</div>
+          <label>نام کاربری</label><input id="registerUser" maxlength="24" autocomplete="username" placeholder="حداقل ۳ حرف یا عدد">
+          <label>رمز عبور</label><input id="registerPass" type="password" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر">
+          <label>تکرار رمز عبور</label><input id="registerPass2" type="password" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کن" onkeydown="if(event.key==='Enter')registerAccount()">
+          <button style="width:100%;margin-top:16px" onclick="registerAccount()">ساخت حساب</button>
+        </div>
+        <div id="authError" class="auth-error" role="alert"></div>
+        <div class="auth-note">این ورود و ثبت‌نام آزمایشی و مخصوص همین مرورگر است. حساب‌ها و اطلاعات روی همین دستگاه ذخیره می‌شوند و به سرور یا دستگاه‌های دیگر منتقل نمی‌شوند. برای حساب واقعی و امن باید بعداً سرویس احراز هویت و پایگاه داده متصل شود. از رمز عبور مهم یا تکراری استفاده نکن.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="v30-public-footer">VitrinYar · ویترین‌یار <span>مدیریت فروشگاه و تجربه خرید، در یک محیط یکپارچه</span></footer>
 </div>
 
 <div id="appRoot" class="app">
@@ -1965,5 +2112,24 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7180ed;box-sh
  document.addEventListener('change',e=>{if(e.target&&e.target.closest('#page-design'))v28Preview();});
 })();
 </script>
+
+<script id="v30-public-dashboard-controls">
+function openAccountPanel(mode){
+  const panel=document.getElementById('accountPanel');
+  if(!panel)return;
+  panel.classList.remove('hidden');
+  if(typeof setAuthMode==='function')setAuthMode(mode==='register'?'register':'login');
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+  const field=document.getElementById(mode==='register'?'registerUser':'loginUser');
+  if(field)setTimeout(()=>field.focus({preventScroll:true}),250);
+}
+function closeAccountPanel(){
+  const panel=document.getElementById('accountPanel');
+  if(panel)panel.classList.add('hidden');
+  const error=document.getElementById('authError');
+  if(error)error.textContent='';
+}
+</script>
+
 </body>
 </html>
