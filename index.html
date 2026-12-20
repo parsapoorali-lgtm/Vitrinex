@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ویترین‌یار | بازار اینترنتی چندفروشنده‌ای</title>
+<title>ویترین‌یار | بازار اینترنتی محصولات و فروشگاه‌ها</title>
 <meta name="description" content="ویترین‌یار؛ پیش‌نمایش بازار اینترنتی چندفروشنده‌ای برای کشف محصولات، مرور دسته‌بندی‌ها و آشنایی با غرفه‌های فروشندگان. نسخه نمایشی؛ سفارش و پرداخت واقعی هنوز فعال نیست.">
 <meta name="theme-color" content="#101b2d">
 <meta name="application-name" content="VitrinYar v31">
@@ -626,196 +626,81 @@ body{background:var(--vy-bg)}
 }
 </style>
 
-
-<style id="v33-integrated-marketplace-design">
-/* VitrinYar v33 — unified marketplace + customer workspace */
-html,body{max-width:100%;overflow-x:hidden}
-#authScreen.vy-marketplace{width:100%;max-width:100%;overflow-x:clip}
-#authScreen.vy-marketplace *{box-sizing:border-box;min-width:0}
-.vy-header{position:sticky;top:0;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);box-shadow:0 3px 18px rgba(24,39,59,.045)}
-.vy-header-main{max-width:1320px;padding:12px clamp(12px,2.4vw,30px);grid-template-columns:150px minmax(0,1fr) auto;gap:16px}
-.vy-logo{font-size:25px}
-.vy-search{height:44px;border-radius:12px;background:#f6f7f9;border-color:#e8ebef}
-.vy-search input{font-size:13px;min-width:0}
-.vy-header-actions{display:flex;align-items:center;gap:8px}
-.vy-header-actions button{white-space:nowrap;border-radius:10px;padding:10px 13px;font-size:12px}
-.vy-nav{max-width:1320px;margin:auto;padding:0 clamp(12px,2.4vw,30px);display:flex;gap:5px;align-items:center;overflow-x:auto;scrollbar-width:none}
-.vy-nav::-webkit-scrollbar{display:none}
-.vy-nav button{padding:10px 12px;font-size:11px;white-space:nowrap}
-.vy-market-main{max-width:1320px;padding:20px clamp(12px,2.4vw,30px) 36px;margin:auto}
-.vy-hero{min-height:270px;border-radius:20px;padding:30px clamp(20px,4vw,52px);box-shadow:0 12px 30px rgba(23,39,59,.08)}
-.vy-hero h1{font-size:clamp(25px,3vw,38px);line-height:1.55}
-.vy-hero p{font-size:13px;line-height:2;max-width:520px}
-.vy-benefits{margin:16px 0 24px;padding:14px 16px;border:1px solid #e9edf1;border-radius:14px;background:#fff;box-shadow:0 5px 20px rgba(23,39,59,.035)}
-.vy-benefits>div{gap:9px}
-.vy-benefits i{width:32px;height:32px;border-radius:10px}
-.vy-section-title{margin:0 0 14px}
-.vy-section-title h2{font-size:19px;letter-spacing:-.2px}
-.vy-section-title>small,.vy-section-title small{font-size:10px;color:#929baa}
-.vy-category-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.vy-category-grid button{min-width:0;padding:13px 8px;border:1px solid #e9edf1;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(23,39,59,.025);transition:transform .18s,border-color .18s}
-.vy-category-grid button:hover{transform:translateY(-2px);border-color:#d6bd8b}
-.vy-category-grid button i{width:34px;height:34px;margin-bottom:8px;border-radius:10px;font-size:17px}
-.vy-category-grid button b{font-size:11px;line-height:1.6}
-.vy-category-grid button small{font-size:9px;line-height:1.6}
-.vy-products-section{margin-top:30px}
-.vy-product-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
-.vy-market-product{min-width:0;overflow:hidden;position:relative;background:#fff;border:1px solid #e8ecf1;border-radius:14px;cursor:pointer;box-shadow:0 4px 16px rgba(28,43,62,.035);transition:transform .18s,box-shadow .18s,border-color .18s}
-.vy-market-product:hover{transform:translateY(-3px);box-shadow:0 12px 25px rgba(28,43,62,.09);border-color:#d9c69e}
-.vy-market-product-art{height:clamp(112px,12vw,155px);display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff 0,#f6f5f0 54%,#eceff2 100%)}
-.vy-market-product-art:after{content:"";position:absolute;inset:auto 18% 9px;height:12px;border-radius:50%;background:#29384a12;filter:blur(7px)}
-.vy-market-product-art>span:last-child{font-size:clamp(42px,5vw,58px);filter:drop-shadow(0 8px 7px rgba(32,43,58,.12));z-index:1;transition:transform .2s}
-.vy-market-product:hover .vy-market-product-art>span:last-child{transform:scale(1.07) translateY(-2px)}
-.vy-market-product-art .vy-discount{z-index:2;top:9px;right:9px;background:#c84f55;color:#fff;border-radius:6px;padding:4px 7px;font-size:9px;font-weight:800}
-.vy-market-product-info{padding:11px 12px 12px}
-.vy-market-product-info h3{height:38px;overflow:hidden;font-size:11px;line-height:1.8;font-weight:700;color:#2d3b50;margin:0 0 5px}
-.vy-market-seller{font-size:9px;color:#858f9e;margin-bottom:6px}
-.vy-market-rating{font-size:9px;margin-bottom:8px;color:#a77b32}
-.vy-market-price{font-size:12px;font-weight:900;color:#1f3048;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.vy-market-old-price{font-size:9px;color:#9da5b0;text-decoration:line-through;margin:0}
-.vy-market-product-info .vy-add-cart{width:100%;margin-top:10px;padding:8px 5px;border:1px solid #e9dfca!important;border-radius:8px;background:#f8f4eb!important;color:#765a28!important;font-size:10px;font-weight:800}
-.vy-market-product-info .vy-add-cart:hover{background:#efe5d0!important}
-.vy-seller-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.vy-seller-card{border:1px solid #e8ecf1;border-radius:13px;padding:13px;background:#fff;box-shadow:0 4px 15px rgba(28,43,62,.03)}
-.vy-seller-card button{border-radius:8px;font-size:10px;padding:8px 11px}
-.vy-seller-cta{margin-top:22px;border-radius:16px;padding:22px 25px}
-.vy-footer{max-width:1320px;margin:auto;padding:25px clamp(12px,2.4vw,30px);display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:20px}
-.vy-footer-bottom{grid-column:1/-1}
-.vy-modal{z-index:100}
-.vy-modal-backdrop{backdrop-filter:blur(3px)}
-.vy-auth-modal-card,.vy-product-modal-card,.vy-cart-modal-card{max-width:min(94vw,560px);max-height:90dvh;overflow:auto;border-radius:17px}
-.vy-product-detail-layout{gap:20px}
-.vy-product-detail-art{min-height:220px;border-radius:14px;background:linear-gradient(145deg,#f8f6f0,#e9edf1)}
-.vy-toast{z-index:120}
-
-/* Integrated customer account: it is a workspace in the same marketplace, not a second site. */
-#customerRoot.vy-customer-workspace{display:block;width:100%;max-width:100%;min-height:calc(100vh - 105px);padding:20px clamp(12px,2.5vw,30px) 36px;background:#f5f6f8;color:#25344a;direction:rtl}
-.vy-customer-workspace .customer-wrap{max-width:1260px;margin:0 auto}
-.vy-customer-workspace .customer-header{background:#fff;border:1px solid #e8ecf1;border-radius:14px;box-shadow:0 4px 18px rgba(25,41,60,.04);padding:13px 18px}
-.vy-customer-workspace .customer-brand{font-size:22px;color:#20334d}
-.vy-customer-workspace .customer-subtitle{color:#8791a0}
-.vy-customer-workspace .customer-head-actions{gap:8px;flex-wrap:wrap}
-.vy-customer-workspace .customer-head-actions button{font-size:11px;border-radius:9px;padding:8px 12px}
-.vy-customer-workspace .customer-hero{margin:14px 0;padding:24px 28px;border-radius:16px;background:linear-gradient(115deg,#182b45,#2c4563 72%,#80653b);min-height:170px}
-.vy-customer-workspace .customer-hero h1{font-size:clamp(21px,2.6vw,29px)}
-.vy-customer-workspace .customer-hero p{font-size:12px}
-.vy-customer-workspace .customer-hero-mark{width:105px;height:105px;font-size:54px}
-.vy-customer-workspace .customer-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow:visible;padding:10px;margin:0 0 18px;border:1px solid #e8ecf1;border-radius:13px;background:#fff;box-shadow:0 4px 16px rgba(25,41,60,.035)}
-.vy-customer-workspace .customer-nav button{white-space:normal;min-width:0;width:100%;min-height:38px;flex:initial;padding:8px 6px;border:1px solid transparent;border-radius:8px;font-size:10px;line-height:1.5;color:#566276}
-.vy-customer-workspace .customer-nav button:hover,.vy-customer-workspace .customer-nav button.active{background:#f4efe4;color:#795d2b;border-color:#eee3cc}
-.vy-customer-workspace .customer-section-heading{margin:10px 0 13px}
-.vy-customer-workspace .customer-section-heading h2{font-size:18px;color:#23364e}
-.vy-customer-workspace .customer-section-heading p{font-size:11px;line-height:1.8}
-.vy-customer-workspace .customer-stats{gap:10px;margin-bottom:22px}
-.vy-customer-workspace .customer-stats article,.vy-customer-workspace .customer-info-card,.vy-customer-workspace .customer-profile-card{background:#fff;border:1px solid #e8ecf1;border-radius:12px;padding:14px;box-shadow:0 4px 15px rgba(25,41,60,.025)}
-.vy-customer-workspace .customer-stats article strong{font-size:20px}
-.vy-customer-workspace .customer-home-bottom{gap:10px}
-.vy-customer-workspace .customer-product-card{border:1px solid #e7ebf0;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(25,41,60,.035)}
-.vy-customer-workspace .customer-product-card .product-image{height:clamp(110px,13vw,160px)}
-.vy-customer-workspace .customer-product-card .product-info{padding:10px}
-.vy-customer-workspace .customer-product-card h3{font-size:11px;line-height:1.7}
-.vy-customer-workspace .customer-footer{margin-top:25px;padding:16px;text-align:center;border-top:1px solid #e6eaf0;color:#7f8998;font-size:10px;background:transparent}
-.vy-customer-workspace .customer-footer span{display:block;margin-top:5px}
-.vy-customer-workspace .customer-filters{grid-template-columns:minmax(0,2fr) minmax(120px,1fr) minmax(120px,1fr);gap:8px}
-.vy-customer-workspace input,.vy-customer-workspace select,.vy-customer-workspace textarea{max-width:100%;min-width:0}
-.vy-customer-workspace .customer-page{min-width:0}
-.vy-customer-workspace .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.vy-customer-workspace .customer-support-grid{gap:12px}
-#authScreen.vy-marketplace.vy-customer-mode .vy-market-main,
-#authScreen.vy-marketplace.vy-customer-mode .vy-footer{display:none!important}
-#authScreen.vy-marketplace.vy-customer-mode .vy-header{position:sticky;top:0}
-#authScreen.vy-marketplace.vy-customer-mode .vy-nav{display:none}
-#authScreen.vy-marketplace.vy-customer-mode .vy-login-trigger{background:#f5f1e8!important;color:#735728!important;border:1px solid #e9dfcc!important}
-.vy-customer-workspace .customer-page .empty{padding:22px;border:1px dashed #d9e0e8;border-radius:12px;background:#fff;color:#7e8998;text-align:center}
-@media(max-width:1000px){
- .vy-header-main{grid-template-columns:125px minmax(0,1fr) auto;gap:10px}
- .vy-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
- .vy-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .vy-customer-workspace .customer-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
- .vy-customer-workspace .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:700px){
- .vy-header{position:relative}
- .vy-header-main{grid-template-columns:auto minmax(0,1fr);gap:9px;padding:10px 12px}
- .vy-logo{font-size:20px}
- .vy-search{grid-column:1/-1;grid-row:2;height:40px}
- .vy-search button{padding:7px 10px;font-size:10px}
- .vy-header-actions{grid-column:2;grid-row:1;justify-content:flex-end}
- .vy-header-actions button{padding:8px 9px;font-size:10px}
- .vy-nav{gap:3px;padding:0 10px}
- .vy-nav button{padding:9px 10px;font-size:10px}
- .vy-market-main{padding:12px 11px 25px}
- .vy-hero{grid-template-columns:1fr;min-height:0;padding:22px 18px;border-radius:15px}
- .vy-hero h1{font-size:24px}
- .vy-hero p{font-size:11px}
- .vy-hero-visual{min-height:125px}
- .vy-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:11px}
- .vy-benefits>div{min-width:0}
- .vy-benefits small{font-size:9px}
- .vy-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
- .vy-category-grid button{padding:10px 5px}
- .vy-category-grid button b{font-size:10px}
- .vy-category-grid button small{font-size:8px}
- .vy-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .vy-market-product{border-radius:11px}
- .vy-market-product-art{height:clamp(105px,34vw,145px)}
- .vy-market-product-art>span:last-child{font-size:45px}
- .vy-market-product-info{padding:9px}
- .vy-market-product-info h3{font-size:10px;height:36px}
- .vy-market-price{font-size:10px}
- .vy-market-product-info .vy-add-cart{font-size:9px;padding:8px 4px}
- .vy-seller-grid{grid-template-columns:1fr;gap:8px}
- .vy-seller-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px}
- .vy-seller-card button{font-size:9px;padding:7px}
- .vy-seller-cta{padding:17px;border-radius:13px}
- .vy-seller-cta h2{font-size:16px}
- .vy-footer{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:20px 14px}
- .vy-footer-brand{grid-column:1/-1}
- #customerRoot.vy-customer-workspace{padding:12px 10px 28px;min-height:calc(100vh - 90px)}
- .vy-customer-workspace .customer-header{padding:11px 12px;border-radius:12px}
- .vy-customer-workspace .customer-brand{font-size:19px}
- .vy-customer-workspace .customer-subtitle{font-size:9px}
- .vy-customer-workspace .customer-head-actions{gap:5px}
- .vy-customer-workspace .customer-head-actions #customerAccountLabel{display:none}
- .vy-customer-workspace .customer-head-actions button{font-size:9px;padding:7px 8px}
- .vy-customer-workspace .customer-hero{padding:18px 16px;margin:10px 0;border-radius:13px}
- .vy-customer-workspace .customer-hero h1{font-size:21px}
- .vy-customer-workspace .customer-hero p{font-size:10px}
- .vy-customer-workspace .customer-hero-mark{width:65px;height:65px;font-size:34px}
- .vy-customer-workspace .customer-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px;margin-bottom:13px;border-radius:11px}
- .vy-customer-workspace .customer-nav button{min-height:36px;padding:7px 3px;font-size:9px;line-height:1.45}
- .vy-customer-workspace .customer-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .vy-customer-workspace .customer-stats article{padding:11px}
- .vy-customer-workspace .customer-stats article strong{font-size:17px;margin:7px 0}
- .vy-customer-workspace .customer-stats article span,.vy-customer-workspace .customer-stats article small{font-size:9px}
- .vy-customer-workspace .customer-section-heading h2{font-size:16px}
- .vy-customer-workspace .customer-section-heading p{font-size:10px}
- .vy-customer-workspace .customer-home-bottom{grid-template-columns:1fr}
- .vy-customer-workspace .customer-filters{grid-template-columns:1fr 1fr}
- .vy-customer-workspace .customer-filters input{grid-column:1/-1}
- .vy-customer-workspace .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .vy-customer-workspace .customer-product-card .product-image{height:clamp(105px,32vw,140px)}
- .vy-customer-workspace .customer-product-card .product-info{padding:8px}
- .vy-customer-workspace .customer-product-card h3{font-size:10px}
- .vy-customer-workspace .customer-support-grid{grid-template-columns:1fr}
- .vy-customer-workspace .customer-section-heading{align-items:flex-start}
- .vy-customer-workspace .customer-section-heading>button{font-size:9px;padding:7px 9px}
- .vy-customer-workspace .customer-profile-card{padding:12px}
- .vy-customer-workspace .customer-footer{font-size:9px}
- .vy-auth-modal-card,.vy-product-modal-card,.vy-cart-modal-card{width:calc(100vw - 22px);max-width:calc(100vw - 22px);max-height:88dvh;padding:14px}
- .vy-product-detail-layout{grid-template-columns:1fr;gap:12px}
- .vy-product-detail-art{min-height:150px}
-}
-@media(max-width:380px){
- .vy-header-actions button{padding:7px 7px;font-size:9px}
- .vy-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .vy-customer-workspace .customer-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
- .vy-customer-workspace .customer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
- .vy-customer-workspace .customer-filters{grid-template-columns:1fr}
- .vy-customer-workspace .customer-filters input{grid-column:auto}
+<style id="vy-v34-mobile-right">
+/* VitrinYar v34: original v32 layout with right-aligned mobile cards */
+@media (max-width: 640px) {
+  .customer-nav {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    overflow: visible !important;
+    direction: rtl !important;
+    padding: 9px !important;
+  }
+  .customer-nav button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    text-align: right !important;
+    direction: rtl !important;
+    border: 1px solid #e8dfce !important;
+    border-radius: 12px !important;
+    background: #fffdf8 !important;
+    padding: 12px 14px !important;
+  }
+  .customer-nav button.active {
+    background: #f3ead7 !important;
+    border-color: #d7c49c !important;
+  }
+  .customer-nav .nav-count {
+    margin-right: 7px !important;
+    margin-left: 0 !important;
+  }
+  #customerProducts,
+  #customerFeatured,
+  #customerFavorites {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    direction: rtl !important;
+    width: 100% !important;
+  }
+  .customer-product-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: right !important;
+  }
+  .customer-product-card .product-image {
+    height: 210px !important;
+  }
+  .customer-product-actions {
+    direction: rtl !important;
+    flex-wrap: wrap !important;
+  }
+  .customer-product-actions button {
+    min-width: 0 !important;
+  }
+  .customer-filters {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+  }
+  .customer-section-heading {
+    text-align: right !important;
+    direction: rtl !important;
+  }
+  .customer-wrap,
+  .customer-shell,
+  .customer-page {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  html, body {
+    overflow-x: hidden !important;
+  }
 }
 </style>
-
 </head>
 <body>
 <div id="authScreen" class="auth-screen vy-marketplace">
@@ -1255,11 +1140,11 @@ html,body{max-width:100%;overflow-x:hidden}
 </main>
 </div>
 
-<div id="customerRoot" class="hidden customer-shell vy-customer-workspace">
+<div id="customerRoot" class="hidden customer-shell">
   <div class="customer-wrap">
     <header class="customer-header">
       <div><div class="customer-brand">Vitrin<span>Yar</span></div><div class="customer-subtitle">باشگاه مشتریان و خرید آنلاین</div></div>
-      <div class="customer-head-actions"><span id="customerAccountLabel" class="muted"></span><button class="secondary small vy-back-market" onclick="showMarketplaceHome()">بازگشت به بازار</button><button class="secondary small" onclick="logoutAccount()">خروج از حساب</button></div>
+      <div class="customer-head-actions"><span id="customerAccountLabel" class="muted"></span><button class="secondary small" onclick="logoutAccount()">خروج از حساب</button></div>
     </header>
     <section class="customer-hero">
       <div><span class="customer-eyebrow">تجربه خرید آسان‌تر</span><h1 id="customerWelcome">به فروشگاه خوش آمدی</h1><p id="customerHeroDescription">محصولات را ببین، سفارش بده و وضعیت خریدهایت را پیگیری کن.</p><button onclick="showCustomerPage('shop')">مشاهده محصولات <span aria-hidden="true">←</span></button></div>
@@ -1319,7 +1204,7 @@ html,body{max-width:100%;overflow-x:hidden}
     </section>
 
     <section id="customer-detail-page" class="customer-page hidden"><div id="customerProductDetail"></div></section>
-    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۳۳ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
+    <footer class="customer-footer">ویترین‌یار · پنل مشتریان <span>نسخه ۳۰ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
   </div>
 </div>
 <script>
@@ -1400,7 +1285,7 @@ function enterApp(account){
     $("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");
     customerRoot.classList.remove("hidden");
     $("customerAccountLabel").textContent="حساب: "+account.username;
-    showCustomerPage("home");
+    showCustomerPage("shop");
     return;
   }
   $("authScreen").classList.add("hidden");
@@ -2527,80 +2412,6 @@ function showSellerNotice(name){vyToast("غرفه «"+name+"» فعلاً نمو
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMarketAuth();closeMarketProduct();closeMarketCart();}});
 document.addEventListener("DOMContentLoaded",filterMarketProducts);
 filterMarketProducts();
-</script>
-
-
-<script id="v33-integrated-customer-workspace">
-(function(){
-  const $v=id=>document.getElementById(id);
-  let vyCustomerLoggedIn=false;
-  function setMarketHeaderForCustomer(isCustomer,inWorkspace){
-    const trigger=document.querySelector(".vy-login-trigger");
-    if(trigger){
-      trigger.textContent=isCustomer?(inWorkspace?"بازار":"پنل من"):"ورود | ثبت‌نام";
-      trigger.onclick=isCustomer?(inWorkspace?showMarketplaceHome:openCustomerWorkspace):function(){openMarketAuth("login")};
-    }
-    const nav=document.querySelector(".vy-nav");
-    if(nav)nav.style.display=(isCustomer&&inWorkspace)?"none":"";
-  }
-  window.showMarketplaceHome=function(){
-    const root=$v("customerRoot"),main=document.querySelector(".vy-market-main"),footer=document.querySelector(".vy-footer");
-    if(root)root.classList.add("hidden");
-    if(main)main.style.display="";
-    if(footer)footer.style.display="";
-    const shell=$v("authScreen");if(shell)shell.classList.remove("vy-customer-mode");
-    setMarketHeaderForCustomer(vyCustomerLoggedIn,false);
-    window.scrollTo({top:0,behavior:"smooth"});
-  };
-  window.openCustomerWorkspace=function(){
-    if(!vyCustomerLoggedIn){openMarketAuth("login");return;}
-    const root=$v("customerRoot"),main=document.querySelector(".vy-market-main"),footer=document.querySelector(".vy-footer");
-    if(root)root.classList.remove("hidden");
-    if(main)main.style.display="none";
-    if(footer)footer.style.display="none";
-    const shell=$v("authScreen");if(shell)shell.classList.add("vy-customer-mode");
-    if(typeof showCustomerPage==="function")showCustomerPage("home");
-    window.scrollTo({top:0,behavior:"smooth"});
-  };
-  const oldEnter=window.enterApp;
-  if(typeof oldEnter==="function"){
-    window.enterApp=function(account){
-      oldEnter(account);
-      if(account&&account.accountType==="customer"){
-        vyCustomerLoggedIn=true;
-        const root=$v("customerRoot"),header=document.querySelector(".vy-header");
-        if(root&&header&&root.parentElement!==$v("authScreen"))header.after(root);
-        if(root)root.classList.remove("hidden");
-        const main=document.querySelector(".vy-market-main"),footer=document.querySelector(".vy-footer");
-        if(main)main.style.display="none";
-        if(footer)footer.style.display="none";
-        const shell=$v("authScreen");if(shell)shell.classList.add("vy-customer-mode");
-        setMarketHeaderForCustomer(true,true);
-        const back=root&&root.querySelector(".vy-back-market");
-        if(back)back.textContent="بازار";
-        window.scrollTo({top:0,behavior:"smooth"});
-      }
-    };
-  }
-  const oldLogout=window.logoutAccount;
-  if(typeof oldLogout==="function"){
-    window.logoutAccount=function(){
-      oldLogout();
-      vyCustomerLoggedIn=false;
-      const main=document.querySelector(".vy-market-main"),footer=document.querySelector(".vy-footer"),root=$v("customerRoot"),shell=$v("authScreen");
-      if(main)main.style.display="";
-      if(footer)footer.style.display="";
-      if(root)root.classList.add("hidden");
-      if(shell)shell.classList.remove("vy-customer-mode");
-      setMarketHeaderForCustomer(false,false);
-    };
-  }
-  // Existing customer navigation remains intact; each section is rendered inside the same marketplace shell.
-  document.addEventListener("DOMContentLoaded",function(){
-    setMarketHeaderForCustomer(false,false);
-    document.querySelectorAll(".vy-market-product").forEach(card=>card.setAttribute("tabindex","0"));
-  });
-})();
 </script>
 
 </body>
