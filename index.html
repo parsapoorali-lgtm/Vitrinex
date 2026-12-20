@@ -713,7 +713,7 @@ body{background:var(--vy-bg)}
         <button type="button" onclick="filterMarketProducts()">جست‌وجو</button>
       </div>
       <div class="vy-header-actions">
-        <button class="vy-login-trigger" type="button" onclick="openMarketAuth('login')">ورود | ثبت‌نام</button>
+        <button id="vyAccountAction" class="vy-login-trigger" type="button" onclick="openMarketAuth('login')">ورود | ثبت‌نام</button>
         <button class="vy-cart-trigger" type="button" onclick="showMarketCart()">سبد خرید <b id="marketCartCount">۰</b></button>
       </div>
     </div>
@@ -2412,6 +2412,108 @@ function showSellerNotice(name){vyToast("غرفه «"+name+"» فعلاً نمو
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMarketAuth();closeMarketProduct();closeMarketCart();}});
 document.addEventListener("DOMContentLoaded",filterMarketProducts);
 filterMarketProducts();
+</script>
+
+
+<style id="vy-manager-marketplace-integration">
+/* پنل مدیریت داخل پوسته اصلی بازار */
+#authScreen.vy-manager-mode .vy-market-main,
+#authScreen.vy-manager-mode .vy-footer{display:none!important}
+#authScreen.vy-manager-mode #appRoot{
+  display:flex!important;visibility:visible!important;width:100%;max-width:100%;
+  min-height:calc(100vh - 105px);margin:0 auto;border-top:1px solid #e8ebf0;
+}
+#authScreen.vy-manager-mode .sidebar{flex:0 0 235px}
+#authScreen.vy-manager-mode .main{min-width:0;flex:1}
+#authScreen.vy-manager-mode .topbar{margin-top:0}
+@media(max-width:700px){
+ #authScreen.vy-manager-mode #appRoot{display:flex!important;flex-direction:column!important;min-height:calc(100vh - 100px)}
+ #authScreen.vy-manager-mode .sidebar{width:100%!important;max-width:100%!important;flex:0 0 auto}
+ #authScreen.vy-manager-mode .main{width:100%!important;max-width:100%!important}
+}
+</style>
+<script id="vy-manager-marketplace-integration-js">
+(function(){
+ const $=id=>document.getElementById(id);
+ const auth=$("authScreen"), header=auth&&auth.querySelector(".vy-header");
+ const app=$("appRoot"), accountBtn=$("vyAccountAction");
+ if(!auth||!header||!app||!accountBtn)return;
+
+ const originalEnter=window.enterApp;
+ const originalLogout=window.logoutAccount;
+
+ function setHeaderMode(mode){
+   if(mode==="manager"){
+     accountBtn.textContent="بازگشت به بازار";
+     accountBtn.onclick=window.vyManagerBackToMarket;
+   }else if(mode==="manager-market"){
+     accountBtn.textContent="پنل مدیریت";
+     accountBtn.onclick=window.vyManagerShowPanel;
+   }else{
+     accountBtn.textContent="ورود | ثبت‌نام";
+     accountBtn.onclick=()=>openMarketAuth("login");
+   }
+ }
+
+ window.vyManagerShowPanel=function(){
+   if(currentAccount?.accountType!=="manager")return;
+   if(app.parentElement!==auth)header.after(app);
+   auth.classList.add("vy-manager-mode");
+   auth.classList.remove("hidden");
+   app.classList.remove("hidden");
+   app.classList.add("visible");
+   $("customerRoot")?.classList.add("hidden");
+   setHeaderMode("manager");
+   refreshHeader();
+   renderDashboard();
+   window.scrollTo({top:0,behavior:"smooth"});
+ };
+
+ window.vyManagerBackToMarket=function(){
+   if(currentAccount?.accountType!=="manager")return;
+   app.classList.remove("visible");
+   app.classList.add("hidden");
+   auth.classList.remove("vy-manager-mode","hidden");
+   setHeaderMode("manager-market");
+   window.scrollTo({top:0,behavior:"smooth"});
+ };
+
+ window.enterApp=function(account){
+   if(account?.accountType!=="manager"){
+     return originalEnter.call(this,account);
+   }
+   try{workspace=loadWorkspace();}
+   catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return;}
+   currentAccount=account;
+   if(app.parentElement!==auth)header.after(app);
+   $("customerRoot")?.classList.add("hidden");
+   auth.classList.remove("hidden");
+   auth.classList.add("vy-manager-mode");
+   $("marketAuthModal")?.classList.add("hidden");
+   app.classList.remove("hidden");
+   app.classList.add("visible");
+   $("accountLabel").textContent="حساب مدیر: "+account.username;
+   setHeaderMode("manager");
+   refreshHeader();
+   renderDashboard();
+   window.scrollTo({top:0,behavior:"smooth"});
+ };
+
+ window.logoutAccount=function(){
+   const wasManager=currentAccount?.accountType==="manager";
+   originalLogout.call(this);
+   if(wasManager){
+     auth.classList.remove("vy-manager-mode");
+     setHeaderMode("guest");
+     if(app.parentElement!==document.body)document.body.appendChild(app);
+   }
+ };
+
+ // اگر مدیر از پنل به بازار برگردد، با همین دکمه دوباره پنل در دسترس است.
+ if(currentAccount?.accountType==="manager"){
+   setHeaderMode("manager");
+ }
+})();
 </script>
 
 </body>
