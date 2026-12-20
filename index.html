@@ -701,6 +701,11 @@ body{background:var(--vy-bg)}
   }
 }
 </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 </head>
 <body>
 <div id="authScreen" class="auth-screen vy-marketplace">
@@ -2431,6 +2436,22 @@ filterMarketProducts();
  #authScreen.vy-manager-mode .sidebar{width:100%!important;max-width:100%!important;flex:0 0 auto}
  #authScreen.vy-manager-mode .main{width:100%!important;max-width:100%!important}
 }
+
+/* VitrinYar v36 — typography and icon polish */
+:root{font-synthesis:none;text-rendering:optimizeLegibility}
+html{scroll-behavior:smooth}
+body,button,input,textarea,select{font-family:"Vazirmatn","IRANSansX",Tahoma,Arial,sans-serif}
+body{-webkit-font-smoothing:antialiased}
+button{font-weight:600;letter-spacing:0}
+input,textarea,select{font-weight:400}
+h1,h2,h3,h4,strong,b{font-weight:700}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
+button svg,a svg,[role="button"] svg{width:1.15em;height:1.15em;vertical-align:-.2em;flex:0 0 auto}
+button i,a i,[role="button"] i{line-height:1;vertical-align:middle}
+button .emoji,a .emoji{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;line-height:1}
+img{max-width:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style>
 <script id="vy-manager-marketplace-integration-js">
 (function(){
@@ -2513,6 +2534,28 @@ filterMarketProducts();
  if(currentAccount?.accountType==="manager"){
    setHeaderMode("manager");
  }
+})();
+</script>
+
+
+<script id="vy-v36-performance">
+(function(){
+  function tune(img){
+    if(!(img instanceof HTMLImageElement))return;
+    if(!img.hasAttribute("loading"))img.loading="lazy";
+    if(!img.hasAttribute("decoding"))img.decoding="async";
+    if(!img.hasAttribute("fetchpriority"))img.fetchPriority="low";
+  }
+  const imgs=[...document.images];
+  imgs.forEach(tune);
+  imgs.slice(0,2).forEach(img=>{img.loading="eager";img.fetchPriority="high"});
+  if("MutationObserver"in window){
+    new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{
+      if(n.nodeType!==1)return;
+      if(n.matches&&n.matches("img"))tune(n);
+      if(n.querySelectorAll)n.querySelectorAll("img").forEach(tune);
+    }))).observe(document.documentElement,{childList:true,subtree:true});
+  }
 })();
 </script>
 
