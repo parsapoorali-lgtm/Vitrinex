@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ویترین‌یار | نرم‌افزار مدیریت فروشگاه و محصولات</title>
-<meta name="description" content="ویترین‌یار یک پنل فارسی برای مدیریت محصولات، موجودی، سفارش‌ها، مشتریان، تخفیف‌ها و ویترین آنلاین فروشگاه است.">
+<title>ویترین‌یار | بازار اینترنتی محصولات و فروشگاه‌ها</title>
+<meta name="description" content="ویترین‌یار؛ پیش‌نمایش بازار اینترنتی چندفروشنده‌ای برای کشف محصولات، مرور دسته‌بندی‌ها و آشنایی با غرفه‌های فروشندگان. نسخه نمایشی؛ سفارش و پرداخت واقعی هنوز فعال نیست.">
 <meta name="theme-color" content="#101b2d">
-<meta name="application-name" content="VitrinYar v30">
+<meta name="application-name" content="VitrinYar v31">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="googlebot" content="index,follow">
 <link rel="canonical" href="https://parsapoorali-lgtm.github.io/VitrinYar/">
@@ -14,11 +14,11 @@
 <meta property="og:locale" content="fa_IR">
 <meta property="og:site_name" content="ویترین‌یار">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="ویترین‌یار | مدیریت هوشمند فروشگاه">
-<meta name="twitter:description" content="مدیریت محصولات، موجودی، سفارش‌ها و ویترین آنلاین در یک پنل فارسی.">
+<meta name="twitter:title" content="ویترین‌یار | بازار اینترنتی محصولات و فروشگاه‌ها">
+<meta name="twitter:description" content="بازار اینترنتی نمونه برای کشف محصولات و آشنایی با غرفه‌های فروشندگان؛ سفارش واقعی هنوز فعال نیست.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ویترین‌یار | مدیریت هوشمند فروشگاه اینترنتی">
-<meta property="og:description" content="مدیریت محصولات، موجودی، سفارش‌ها و ویترین آنلاین در یک پنل فارسی.">
+<meta property="og:title" content="ویترین‌یار | بازار اینترنتی محصولات و فروشگاه‌ها">
+<meta property="og:description" content="بازار اینترنتی نمونه برای کشف محصولات، دسته‌بندی‌ها و غرفه‌های فروشندگان.">
 <meta property="og:url" content="https://parsapoorali-lgtm.github.io/VitrinYar/">
 <script type="application/ld+json">
 {
@@ -30,7 +30,7 @@
   "operatingSystem": "Web",
   "inLanguage": "fa",
   "url": "https://parsapoorali-lgtm.github.io/VitrinYar/",
-  "description": "پنل فارسی مدیریت محصولات، موجودی، سفارش‌ها، مشتریان، تخفیف‌ها و ویترین آنلاین فروشگاه.",
+  "description": "پیش‌نمایش بازار اینترنتی چندفروشنده‌ای ویترین‌یار برای مرور محصولات و غرفه‌های فروشندگان؛ خرید واقعی هنوز فعال نیست.",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "description": "دسترسی آزمایشی؛ امکانات آنلاین و پرداخت واقعی ارائه نمی‌شود."}
 }
 </script>
@@ -118,8 +118,8 @@ th{color:var(--muted);font-weight:normal}
 .status-tag{font-size:11px;border-radius:20px;padding:4px 8px;background:#efeeff;color:var(--primary)}
 .support-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .notice{padding:12px;border-radius:10px;background:#fff7e8;color:#8b621d;font-size:12px;line-height:1.9;margin-bottom:15px}
-.auth-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:18px;padding:28px 18px 42px;background:linear-gradient(135deg,#24213f,#665be8)}
-.auth-card{width:min(100%,760px);background:#fff;border-radius:22px;padding:26px;box-shadow:0 18px 60px #0003}
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,#24213f,#665be8)}
+.auth-card{width:min(100%,430px);background:#fff;border-radius:22px;padding:26px;box-shadow:0 18px 60px #0003}
 .auth-brand{text-align:center;font-size:25px;font-weight:bold;margin-bottom:8px;color:#292644}
 .auth-brand span{color:#6558e8}
 .auth-tabs{display:flex;gap:8px;margin:18px 0}
@@ -380,175 +380,349 @@ input:focus,textarea:focus,select:focus{border-color:#8377f5;box-shadow:0 0 0 4p
 </style>
 
 <style id="v30-public-seo">
-.v30-public-info{display:block;width:min(100%,760px);box-sizing:border-box;margin:0 auto;padding:24px 28px;background:#fff;border:1px solid #e8e4d8;border-radius:18px;box-shadow:0 12px 35px #0002;color:#34364a;line-height:1.9}
+.v30-public-info{margin-top:22px;padding-top:18px;border-top:1px solid #e8e4d8;color:#34364a;line-height:1.9}
 .v30-public-info h1{font-size:19px;margin:0 0 8px;color:#24213f}
 .v30-public-info h2{font-size:15px;margin:16px 0 6px;color:#38345e}
 .v30-public-info p,.v30-public-info li{font-size:12px}
 .v30-public-info ul{padding-right:20px;margin:6px 0}
 .v30-disclaimer{background:#fff7e8;border-radius:9px;padding:9px;color:#735923}
-@media(max-width:520px){.auth-screen{padding:16px 10px 28px;gap:12px}.auth-card{padding:20px 16px}.v30-public-info{padding:19px 17px;line-height:1.8}.v30-public-info h1{font-size:17px}}
+@media(max-width:520px){.v30-public-info{line-height:1.8}.v30-public-info h1{font-size:17px}}
 </style>
 
-<style id="v30-public-dashboard-redesign">
-#authScreen.v30-public-shell{display:block;min-height:100vh;padding:0;background:#f6f7fb;color:#1c2940;direction:rtl;overflow:hidden}
-.v30-public-header{max-width:1180px;margin:0 auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
-.v30-brand{font-size:23px;font-weight:900;color:#17263c;text-decoration:none;letter-spacing:-.5px}
-.v30-brand span{color:#b88b3e}
-.v30-top-nav{display:flex;align-items:center;gap:24px}
-.v30-top-nav a{font-size:13px;color:#586477;text-decoration:none}
-.v30-top-nav a:hover{color:#9b712c}
-.v30-account-button,.v30-welcome-actions button{border:0;border-radius:10px;padding:10px 17px;background:#1c2e49;color:#fff;font-size:12px;font-weight:700;cursor:pointer;box-shadow:none}
-.v30-public-main{max-width:1180px;margin:0 auto;padding:8px 22px 30px}
-.v30-welcome{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);align-items:center;gap:30px;padding:38px 42px;min-height:310px;border-radius:22px;background:linear-gradient(115deg,#14243b,#263d59 65%,#46536b);color:white;overflow:hidden}
-.v30-welcome-copy{max-width:590px}
-.v30-eyebrow{display:inline-block;color:#b58a43;font-size:11px;font-weight:800;letter-spacing:.2px}
-.v30-welcome .v30-eyebrow{color:#e2c17c}
-.v30-welcome h1{font-size:clamp(25px,4vw,39px);line-height:1.5;margin:10px 0}
-.v30-welcome h1 em{font-style:normal;color:#e3c17b}
-.v30-welcome p{font-size:13px;line-height:2;color:#d9e0e9;max-width:570px;margin:0 0 17px}
-.v30-welcome-actions{display:flex;gap:9px;flex-wrap:wrap}
-.v30-welcome-actions .v30-outline-button{background:transparent;border:1px solid #ffffff80}
-.v30-welcome-note{margin-top:13px;color:#bac6d4;font-size:10px}
-.v30-welcome-art{position:relative;min-height:220px;display:grid;place-items:center}
-.v30-art-window{width:min(100%,360px);padding:13px 15px 15px;border:1px solid #ffffff30;border-radius:15px;background:#ffffff12;box-shadow:0 18px 50px #08142655;backdrop-filter:blur(7px);transform:rotate(-2deg)}
-.v30-art-window-top{display:flex;align-items:center;gap:5px;color:#dce5ef;font-size:10px;padding-bottom:12px;border-bottom:1px solid #ffffff20}
-.v30-art-window-top i{width:6px;height:6px;border-radius:50%;background:#e2c17c}
-.v30-art-window-top span{margin-right:auto}
-.v30-art-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
-.v30-art-stats b{padding:9px 7px;border-radius:8px;background:#ffffff13;font-size:17px;color:#fff}
-.v30-art-stats small{display:block;font-size:9px;font-weight:400;color:#cbd5e1;margin-bottom:5px}
-.v30-art-bars{height:74px;display:flex;align-items:end;gap:9px;padding:8px 14px;border-radius:9px;background:#ffffff0d}
-.v30-art-bars span{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(#e4c47f,#9e7a3d)}
-.v30-art-caption{text-align:center;color:#e4c47f;font-size:10px;margin-top:10px}
-.v30-art-bubble{position:absolute;right:4%;bottom:3%;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#e4c47f;color:#17263c;font-weight:900;box-shadow:0 9px 25px #0003;transform:rotate(8deg)}
-.v30-feature-section{padding:35px 0 10px}
-.v30-section-heading{text-align:center;margin:0 auto 20px}
-.v30-section-heading>span{font-size:10px;font-weight:800;color:#a67a35}
-.v30-section-heading h2{font-size:22px;margin:6px 0;color:#1d2b42}
-.v30-section-heading p{font-size:12px;color:#788396;margin:0}
-.v30-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.v30-feature-card{min-width:0;padding:16px 17px;border:1px solid #e6e9ef;border-radius:13px;background:#fff;box-shadow:0 5px 18px #17263c08}
-.v30-feature-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f5efdf;color:#98702e;font-size:18px}
-.v30-feature-card h3{font-size:13px;margin:11px 0 5px;color:#26364d}
-.v30-feature-card p{font-size:11px;line-height:1.9;color:#7a8493;margin:0}
-.v30-customer-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0;padding:15px;background:#fff;border:1px solid #e8ebf0;border-radius:14px}
-.v30-customer-steps>div{display:grid;grid-template-columns:32px 1fr;column-gap:9px;align-items:center;min-width:0}
-.v30-step-number{grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1d304b;color:#e7c77f;font-size:12px;font-weight:800}
-.v30-customer-steps b{font-size:11px;color:#2c3b50}
-.v30-customer-steps small{font-size:10px;color:#8590a0;line-height:1.6}
-.v30-about-section{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center;padding:24px 27px;background:#eef1f6;border-radius:16px}
-.v30-about-copy h2{font-size:19px;color:#1e2d43;margin:7px 0}
-.v30-about-copy p{font-size:11px;line-height:2;color:#647084;margin:7px 0}
-.v30-about-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.v30-about-points span{padding:10px;border:1px solid #dfe4eb;border-radius:9px;background:#fff;font-size:10px;color:#47566b}
-.v30-account-section{padding:28px 0 10px;scroll-margin-top:15px}
-.v30-account-heading{max-width:520px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.v30-account-heading h2{font-size:18px;margin:4px 0;color:#1d2b42}
-.v30-account-heading p{font-size:11px;color:#778396;margin:0}
-.v30-close-account{background:transparent!important;color:#6b7584!important;border:1px solid #d8dee8!important;padding:7px 11px!important;box-shadow:none!important}
-.v30-account-section .auth-card{width:min(100%,520px);box-sizing:border-box;margin:0 auto;padding:21px;background:#fff;border:1px solid #e2e6ed;border-radius:16px;box-shadow:0 9px 30px #17263c0d}
-.v30-account-section .auth-brand{font-size:21px}
-.v30-account-section .auth-note{font-size:10px;line-height:1.8}
-.v30-public-footer{text-align:center;padding:22px 15px 27px;color:#687487;font-size:11px}
-.v30-public-footer span{display:block;margin-top:5px;color:#929baa;font-size:10px}
-@media(max-width:760px){
- .v30-public-header{padding:13px 15px;flex-wrap:wrap}
- .v30-top-nav{order:3;width:100%;justify-content:center;gap:19px;padding-top:5px}
- .v30-public-main{padding:7px 14px 22px}
- .v30-welcome{grid-template-columns:1fr;padding:25px 22px;gap:12px}
- .v30-welcome-art{min-height:175px}
- .v30-art-window{max-width:330px}
- .v30-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .v30-customer-steps{grid-template-columns:1fr;gap:13px}
- .v30-about-section{grid-template-columns:1fr;padding:20px}
+<style id="vitrinyar-marketplace-v31">
+:root{--vy-ink:#263247;--vy-muted:#778397;--vy-line:#e9edf2;--vy-bg:#f5f6f8;--vy-gold:#d7a84b;--vy-navy:#1d304b;--vy-red:#d94b55}
+body{background:var(--vy-bg)}
+#authScreen.vy-marketplace{display:block;min-height:100vh;padding:0;background:#f5f6f8;color:var(--vy-ink);direction:rtl;overflow:visible}
+.vy-marketplace *{box-sizing:border-box}
+.vy-header{background:#fff;border-bottom:1px solid #e8ebf0;position:relative;z-index:5}
+.vy-header-main{max-width:1280px;margin:auto;padding:15px 24px;display:grid;grid-template-columns:175px minmax(250px,1fr) auto;gap:22px;align-items:center}
+.vy-logo{font-size:27px;font-weight:900;color:#21324a;text-decoration:none;white-space:nowrap;letter-spacing:-1px}
+.vy-logo span{color:#c28d32}
+.vy-search{height:46px;display:flex;align-items:center;gap:10px;padding:4px 7px 4px 5px;border:1px solid #e5e8ed;background:#f5f6f8;border-radius:11px}
+.vy-search>span{font-size:25px;color:#8b95a4;padding:0 7px}
+.vy-search input{border:0!important;background:transparent!important;outline:0!important;box-shadow:none!important;font-size:12px;min-width:0}
+.vy-search button{height:36px;border-radius:8px;padding:0 18px;background:#243953;font-size:11px;white-space:nowrap}
+.vy-header-actions{display:flex;align-items:center;gap:8px}
+.vy-header-actions button{height:40px;padding:0 13px;border-radius:9px;font-size:11px;white-space:nowrap}
+.vy-login-trigger{background:#fff!important;color:#293951!important;border:1px solid #dfe4eb!important}
+.vy-cart-trigger{background:#c28d32!important;color:white!important}
+.vy-cart-trigger b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-right:5px;border-radius:20px;background:#fff;color:#8d6526}
+.vy-nav{max-width:1280px;margin:auto;padding:0 24px;min-height:45px;display:flex;align-items:center;gap:25px;overflow-x:auto;white-space:nowrap}
+.vy-nav button{padding:10px 0;background:transparent!important;color:#536075!important;border-radius:0;font-size:11px}
+.vy-nav button:hover{color:#b17d28!important}
+.vy-nav-note{margin-right:auto;color:#9aa3b0;font-size:10px}
+.vy-market-main{max-width:1280px;margin:0 auto;padding:22px 24px 35px}
+.vy-hero{min-height:300px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;overflow:hidden;border-radius:17px;background:linear-gradient(110deg,#1b2c45,#304761 60%,#526176);color:white;padding:28px 48px;position:relative}
+.vy-hero-copy{position:relative;z-index:2}
+.vy-hero-tag{display:inline-block;color:#e5c27e;font-size:11px;font-weight:700}
+.vy-hero h1{font-size:clamp(25px,3vw,38px);line-height:1.55;margin:10px 0 7px}
+.vy-hero h1 strong{color:#e6c27b}
+.vy-hero p{max-width:470px;color:#d4dce6;font-size:12px;line-height:2;margin:0 0 17px}
+.vy-hero-copy>button{background:#d7a84b;color:#1c2b40;padding:11px 20px;font-size:11px;font-weight:800;border-radius:8px}
+.vy-hero-copy>button span{margin-right:12px}
+.vy-hero-copy>small{display:block;color:#aebdcd;font-size:9px;margin-top:12px}
+.vy-hero-visual{height:240px;position:relative;display:grid;place-items:center}
+.vy-hero-orbit{position:absolute;border:1px solid #ffffff25;border-radius:50%;transform:rotate(-25deg)}
+.vy-orbit-one{width:280px;height:180px}.vy-orbit-two{width:220px;height:240px;transform:rotate(40deg)}
+.vy-hero-bag{width:135px;height:145px;border-radius:24px 24px 35px 35px;background:linear-gradient(145deg,#eacb8d,#b98738);display:grid;place-items:center;color:#24354c;font-size:38px;font-weight:900;box-shadow:0 25px 55px #101c2b88;transform:rotate(-8deg);position:relative}
+.vy-hero-bag:before{content:"";position:absolute;top:-25px;width:55px;height:45px;border:7px solid #d9b66f;border-bottom:0;border-radius:40px 40px 0 0}
+.vy-float-card{position:absolute;z-index:2;display:grid;gap:4px;padding:11px 15px;border:1px solid #ffffff35;border-radius:10px;background:#ffffffed;color:#26364b;box-shadow:0 10px 30px #15243b40}
+.vy-float-card b{font-size:11px}.vy-float-card span{font-size:9px;color:#778397}
+.vy-float-top{top:18px;right:4%}.vy-float-bottom{bottom:15px;left:2%}
+.vy-benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 28px;padding:15px 18px;background:white;border:1px solid #edf0f3;border-radius:12px}
+.vy-benefits>div{display:flex;align-items:center;gap:10px;padding:4px 12px;border-left:1px solid #edf0f3}
+.vy-benefits>div:last-child{border-left:0}
+.vy-benefits i{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#f8f2e7;color:#b48635;font-style:normal;font-size:17px}
+.vy-benefits span{display:grid;gap:4px}.vy-benefits b{font-size:10px}.vy-benefits small{font-size:9px;color:#8993a2}
+.vy-category-section,.vy-products-section,.vy-sellers-section{margin-top:27px}
+.vy-section-title{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:14px}
+.vy-section-title>div>span{font-size:9px;color:#b08032;font-weight:800}
+.vy-section-title h2{font-size:19px;color:#26364b;margin:4px 0 0}
+.vy-section-title>small{font-size:10px;color:#8a94a3}
+.vy-category-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.vy-category-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px 14px;background:white!important;color:#29394f!important;border:1px solid #e9edf1;border-radius:11px;text-align:right;min-width:0;transition:.18s}
+.vy-category-grid button:hover{border-color:#d6b36f;transform:translateY(-2px)}
+.vy-category-grid i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#f7f1e5;color:#aa7a2c;font-size:18px;font-style:normal}
+.vy-category-grid b{font-size:10px}.vy-category-grid small{font-size:9px;color:#8a94a3}
+.vy-product-tools{display:flex;align-items:center;gap:8px}
+.vy-product-tools select{width:auto;min-width:135px;padding:8px 10px;font-size:10px;border-radius:8px}
+.vy-clear-filter{background:#fff!important;color:#59677a!important;border:1px solid #e3e7ed!important;padding:8px 11px;font-size:10px}
+.vy-active-filter{font-size:9px;color:#929baa;margin:-5px 0 12px}
+.vy-product-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.vy-market-product{min-width:0;overflow:hidden;background:#fff;border:1px solid #e8ecf1;border-radius:11px;transition:.18s;cursor:pointer}
+.vy-market-product:hover{transform:translateY(-3px);box-shadow:0 8px 24px #26364b12;border-color:#dce1e8}
+.vy-market-product-art{height:145px;display:grid;place-items:center;position:relative;background:linear-gradient(140deg,#f5f3ed,#e9edf1);font-size:54px}
+.vy-market-product-art .vy-discount{position:absolute;top:9px;right:9px;background:#d94b55;color:#fff;border-radius:5px;padding:4px 6px;font-size:9px}
+.vy-market-product-info{padding:11px}
+.vy-market-product-info h3{height:35px;overflow:hidden;font-size:10px;line-height:1.8;font-weight:600;color:#36445a;margin:0 0 8px}
+.vy-market-seller{font-size:9px;color:#929baa;margin-bottom:8px}
+.vy-market-rating{color:#b08335;font-size:9px;margin-bottom:7px}
+.vy-market-price{font-size:12px;font-weight:900;color:#25364c}
+.vy-market-old-price{font-size:9px;color:#a0a8b4;text-decoration:line-through;margin-right:5px}
+.vy-market-product-info .vy-add-cart{width:100%;margin-top:10px;padding:8px 5px;background:#f7f1e6!important;color:#946a25!important;font-size:9px;border-radius:7px}
+.vy-no-products{padding:30px;text-align:center;background:#fff;border:1px dashed #d9dfe7;border-radius:10px;color:#788497;font-size:12px}
+.vy-seller-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vy-seller-card{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:10px;padding:13px;background:#fff;border:1px solid #e8ecf1;border-radius:11px}
+.vy-seller-avatar{width:43px;height:43px;display:grid;place-items:center;border-radius:12px;font-size:18px;font-weight:900}
+.vy-seller-a{background:#f6eadb;color:#956c36}.vy-seller-b{background:#e8eef8;color:#496b9d}.vy-seller-c{background:#e9f1e9;color:#527b56}
+.vy-seller-card>div:nth-child(2){min-width:0;display:grid;gap:4px}
+.vy-seller-card b{font-size:11px}.vy-seller-card small,.vy-seller-card span{font-size:9px;color:#8590a0}
+.vy-seller-card span{color:#a67a32}
+.vy-seller-card button{padding:8px 9px;border:1px solid #e5e9ef;background:#fff!important;color:#526176!important;font-size:9px;white-space:nowrap}
+.vy-seller-cta{margin-top:26px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#f0ede6;border:1px solid #e8e1d3;border-radius:13px}
+.vy-seller-cta span{font-size:9px;color:#a67a32;font-weight:800}
+.vy-seller-cta h2{font-size:16px;margin:5px 0;color:#2d3a4e}
+.vy-seller-cta p{font-size:10px;color:#788394;margin:0;line-height:1.8}
+.vy-seller-cta button{background:#263a54;font-size:10px;white-space:nowrap}
+.vy-footer{max-width:1280px;margin:0 auto;padding:28px 24px 18px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:22px}
+.vy-footer>div{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.vy-footer .vy-logo{font-size:22px}
+.vy-footer p,.vy-footer a:not(.vy-logo),.vy-footer-note{font-size:10px;color:#7e8999;text-decoration:none;line-height:1.9}
+.vy-footer b{font-size:11px;color:#344258}
+.vy-footer-bottom{grid-column:1/-1;border-top:1px solid #e4e8ed;padding-top:13px;text-align:center;color:#9aa3af;font-size:9px}
+.vy-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px}
+.vy-modal.hidden{display:none!important}
+.vy-modal-backdrop{position:absolute;inset:0;background:#142236a8;backdrop-filter:blur(3px)}
+.vy-auth-modal-card,.vy-product-modal-card,.vy-cart-modal-card{position:relative;z-index:1;width:min(100%,440px);max-height:90vh;overflow:auto;background:white;border-radius:15px;padding:23px;box-shadow:0 20px 70px #09152555}
+.vy-modal-close{position:absolute;top:9px;left:10px;width:30px;height:30px;padding:0;background:#f0f2f5!important;color:#566174!important;font-size:20px;line-height:1}
+.vy-auth-modal-card .auth-card{width:100%;padding:0;border:0;box-shadow:none;border-radius:0;background:white}
+.vy-auth-modal-card .auth-brand{text-align:center;font-size:22px}
+.vy-auth-modal-card .auth-note{font-size:9px;line-height:1.8}
+.vy-product-modal-card{width:min(100%,650px)}
+.vy-product-detail-layout{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start;padding-top:18px}
+.vy-product-detail-art{min-height:190px;border-radius:12px;background:#f1f3f5;display:grid;place-items:center;font-size:75px}
+.vy-product-detail-layout h2{font-size:17px;line-height:1.8;margin:0 0 8px}
+.vy-product-detail-layout p{font-size:11px;line-height:2;color:#758194}
+.vy-product-detail-layout button{margin-top:12px;font-size:10px}
+.vy-cart-modal-card{width:min(100%,500px)}
+.vy-cart-modal-card h2{font-size:18px;margin:4px 0 16px}
+.vy-cart-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf0f3;font-size:11px}
+.vy-cart-warning{font-size:10px;line-height:1.9;color:#946d2c;background:#fbf5e9;padding:10px;border-radius:8px}
+.vy-toast{position:fixed;z-index:1100;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#20344e;color:white;padding:10px 16px;border-radius:9px;font-size:11px;transition:.2s}
+.vy-toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:950px){
+ .vy-header-main{grid-template-columns:140px 1fr;gap:12px;padding:12px 16px}
+ .vy-header-actions{grid-column:1/-1;justify-content:flex-end}
+ .vy-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .vy-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .vy-market-main{padding:16px}
 }
-@media(max-width:440px){
- .v30-brand{font-size:20px}
- .v30-account-button{padding:9px 12px;font-size:11px}
- .v30-top-nav{justify-content:space-between;gap:8px}
- .v30-top-nav a{font-size:11px}
- .v30-welcome{padding:22px 17px;border-radius:16px}
- .v30-welcome h1{font-size:25px}
- .v30-welcome p{font-size:12px}
- .v30-feature-grid{grid-template-columns:1fr}
- .v30-feature-card{padding:13px 14px}
- .v30-section-heading h2{font-size:19px}
- .v30-about-points{grid-template-columns:1fr}
- .v30-account-heading{align-items:flex-start}
- .v30-account-section .auth-card{padding:17px 14px}
+@media(max-width:650px){
+ .vy-header-main{grid-template-columns:1fr auto}
+ .vy-logo{font-size:23px}
+ .vy-search{grid-column:1/-1;grid-row:2}
+ .vy-header-actions{grid-column:auto;grid-row:1}
+ .vy-header-actions button{font-size:9px;padding:0 9px;height:35px}
+ .vy-nav{padding:0 14px;gap:18px}
+ .vy-nav-note{display:none}
+ .vy-market-main{padding:12px 12px 25px}
+ .vy-hero{grid-template-columns:1fr;padding:24px 20px;min-height:0}
+ .vy-hero h1{font-size:25px}
+ .vy-hero-visual{height:185px}
+ .vy-hero-bag{width:100px;height:110px;font-size:28px}
+ .vy-hero-orbit.vy-orbit-one{width:220px;height:140px}
+ .vy-hero-orbit.vy-orbit-two{width:180px;height:190px}
+ .vy-float-top{top:7px;right:0}.vy-float-bottom{bottom:2px;left:0}
+ .vy-benefits{grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
+ .vy-benefits>div{border:0;padding:3px}
+ .vy-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .vy-category-grid button{padding:10px 8px}
+ .vy-category-grid b{font-size:9px}.vy-category-grid small{font-size:8px}
+ .vy-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .vy-market-product-art{height:125px;font-size:45px}
+ .vy-market-product-info{padding:9px}
+ .vy-market-product-info h3{font-size:9px}
+ .vy-section-title h2{font-size:16px}
+ .vy-section-title>small{display:none}
+ .vy-product-tools select{min-width:105px;font-size:9px}
+ .vy-clear-filter{display:none}
+ .vy-seller-grid{grid-template-columns:1fr}
+ .vy-seller-cta{align-items:flex-start;flex-direction:column;padding:17px}
+ .vy-footer{grid-template-columns:1fr 1fr;padding:24px 16px;gap:20px}
+ .vy-footer-brand{grid-column:1/-1}
+ .vy-product-detail-layout{grid-template-columns:1fr}
+ .vy-product-detail-art{min-height:130px}
+}
+@media(max-width:370px){
+ .vy-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vy-section-title{align-items:flex-start;flex-direction:column}
+ .vy-product-tools{width:100%}
+}
+</style>
+
+
+<style id="v31-marketplace-customer-integration">
+/* Customer dashboard is an inline part of the marketplace page */
+#customerRoot.customer-shell{
+  display:block!important;position:relative;min-height:0;padding:14px 18px 22px;
+  margin:0 auto 10px;max-width:1220px;background:#f6f7fa;border:1px solid #e7eaf0;
+  border-radius:0 0 16px 16px;box-shadow:0 8px 24px #17263c08;
+}
+#customerRoot.customer-shell.hidden{display:none!important}
+#customerRoot .customer-wrap{max-width:1180px}
+#customerRoot .customer-header{display:none}
+#customerRoot .customer-hero{margin:0 0 12px;padding:20px 24px;border-radius:13px;min-height:130px}
+#customerRoot .customer-hero h1{font-size:clamp(19px,2.4vw,27px);margin:5px 0}
+#customerRoot .customer-hero p{font-size:11px;margin-bottom:10px}
+#customerRoot .customer-hero-mark{width:88px;height:88px;font-size:43px}
+#customerRoot .customer-nav{display:flex;flex-wrap:wrap;gap:6px;padding:9px;margin:0 0 14px;background:#fff;border:1px solid #e8ebf0;border-radius:11px;overflow:visible}
+#customerRoot .customer-nav button{flex:0 0 auto;padding:8px 11px;border:1px solid #edf0f4;border-radius:8px;background:#fafbfc;color:#526074;font-size:10px}
+#customerRoot .customer-nav button.active{background:#1d304b;color:#fff;border-color:#1d304b}
+#customerRoot .customer-page{padding:0}
+#customerRoot .customer-section-heading{margin:4px 0 12px}
+#customerRoot .customer-section-heading h2{font-size:18px}
+#customerRoot .customer-product-grid,
+#customerRoot .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+#customerRoot .customer-product-card{
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#fff;
+  border:1px solid #e6eaf0;border-radius:11px;box-shadow:0 3px 12px #17263c07;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+#customerRoot .customer-product-card:hover{transform:translateY(-2px);border-color:#d6dce5;box-shadow:0 8px 19px #17263c10}
+#customerRoot .customer-product-card .product-image{height:142px;min-height:142px;background:linear-gradient(145deg,#f6f7f9,#edf0f4);display:grid;place-items:center}
+#customerRoot .customer-product-card .product-image img{width:100%;height:100%;object-fit:contain;padding:10px;box-sizing:border-box}
+#customerRoot .customer-product-card .product-info{padding:10px 11px 11px;display:flex;flex-direction:column;flex:1}
+#customerRoot .customer-product-card h3{font-size:11px;line-height:1.8;height:39px;overflow:hidden;margin:0 0 5px;color:#2d3b50}
+#customerRoot .customer-product-card .muted{font-size:9px}
+#customerRoot .customer-product-card .customer-rating{font-size:9px;margin:4px 0}
+#customerRoot .customer-product-card .price{font-size:12px;font-weight:800;margin:5px 0;color:#25364c}
+#customerRoot .customer-product-card .customer-product-actions{display:grid;grid-template-columns:1fr 34px;gap:6px;margin-top:auto;padding-top:9px}
+#customerRoot .customer-product-card .customer-product-actions button{min-width:0;padding:7px 5px;font-size:9px;border-radius:7px}
+#customerRoot .customer-product-card .customer-product-actions button:first-child{grid-column:1/-1}
+#customerRoot .customer-product-card .customer-product-actions .favorite-btn{grid-column:2;grid-row:2}
+#customerRoot .customer-product-card .customer-product-actions button:nth-child(2){grid-column:1;grid-row:2}
+#customerRoot .customer-order-card,#customerRoot .customer-cart-row,#customerRoot .customer-ticket-card{border-radius:10px;box-shadow:none}
+#customerRoot .customer-footer{padding:16px 5px 0}
+.vy-product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important}
+.vy-market-product{
+  display:flex;flex-direction:column;min-width:0;border:1px solid #e7eaf0;border-radius:12px;
+  background:#fff;box-shadow:0 3px 13px #17263c08;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.vy-market-product:hover{transform:translateY(-3px);box-shadow:0 10px 23px #17263c12;border-color:#d9dfe8}
+.vy-market-product-art{height:154px!important;min-height:154px;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#f7f8fa,#edf0f4)!important;font-size:47px!important}
+.vy-market-product-art>span:not(.vy-discount){filter:drop-shadow(0 5px 7px #26364b14)}
+.vy-market-product-art .vy-discount{top:8px;right:8px;border-radius:5px;padding:4px 7px;font-size:9px;font-weight:700}
+.vy-market-product-info{display:flex;flex-direction:column;flex:1;padding:11px 12px 12px!important}
+.vy-market-product-info h3{height:38px!important;font-size:11px!important;line-height:1.8!important;margin:0 0 5px!important;color:#26364b!important}
+.vy-market-seller{font-size:9px!important;margin-bottom:5px!important;color:#8791a0!important}
+.vy-market-rating{font-size:9px!important;margin-bottom:7px!important}
+.vy-market-price{font-size:13px!important;color:#24354c!important}
+.vy-market-old-price{font-size:9px!important}
+.vy-market-product-info .vy-add-cart{margin-top:auto!important;padding:8px 6px!important;border-radius:7px!important;font-size:9px!important}
+@media(max-width:900px){
+ .vy-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #customerRoot .customer-product-grid,#customerRoot .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ #customerRoot.customer-shell{padding:10px 10px 16px;margin:0 8px 10px}
+ #customerRoot .customer-hero{padding:15px 16px}
+ #customerRoot .customer-hero-mark{width:65px;height:65px;font-size:32px}
+ #customerRoot .customer-nav{gap:5px}
+ #customerRoot .customer-nav button{font-size:9px;padding:7px 8px}
+ .vy-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .vy-market-product-art{height:128px!important;min-height:128px;font-size:39px!important}
+ #customerRoot .customer-product-grid,#customerRoot .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #customerRoot .customer-product-card .product-image{height:120px;min-height:120px}
 }
 </style>
 
 </head>
 <body>
-<div id="authScreen" class="v30-public-shell">
-  <header class="v30-public-header">
-    <a class="v30-brand" href="#publicHome" aria-label="ویترین‌یار، صفحه اصلی">Vitrin<span>Yar</span></a>
-    <nav class="v30-top-nav" aria-label="منوی اصلی">
-      <a href="#publicHome">خانه</a>
-      <a href="#publicFeatures">امکانات</a>
-      <a href="#publicAbout">درباره ویترین‌یار</a>
+<div id="authScreen" class="auth-screen vy-marketplace">
+  <header class="vy-header">
+    <div class="vy-header-main">
+      <a class="vy-logo" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">ویترین<span>یار</span></a>
+      <div class="vy-search">
+        <span>⌕</span>
+        <input id="marketSearch" type="search" placeholder="نام کالا، دسته‌بندی یا فروشگاه را جست‌وجو کن..." oninput="filterMarketProducts()">
+        <button type="button" onclick="filterMarketProducts()">جست‌وجو</button>
+      </div>
+      <div class="vy-header-actions">
+        <button class="vy-login-trigger" type="button" onclick="openMarketAuth('login')">ورود | ثبت‌نام</button>
+        <button class="vy-cart-trigger" type="button" onclick="showMarketCart()">سبد خرید <b id="marketCartCount">۰</b></button>
+      </div>
+    </div>
+    <nav class="vy-nav">
+      <button type="button" onclick="selectMarketCategory('همه')">همه کالاها</button>
+      <button type="button" onclick="selectMarketCategory('دیجیتال')">کالای دیجیتال</button>
+      <button type="button" onclick="selectMarketCategory('خانه و آشپزخانه')">خانه و آشپزخانه</button>
+      <button type="button" onclick="selectMarketCategory('مد و پوشاک')">مد و پوشاک</button>
+      <button type="button" onclick="selectMarketCategory('زیبایی و سلامت')">زیبایی و سلامت</button>
+      <button type="button" onclick="document.getElementById('marketSellers').scrollIntoView({behavior:'smooth'})">غرفه‌های فروشندگان</button>
+      <span class="vy-nav-note">بازار آنلاین ویترین‌یار</span>
     </nav>
-    <button class="v30-account-button" type="button" onclick="openAccountPanel('login')">ورود / ثبت‌نام</button>
   </header>
 
-  <main id="publicHome" class="v30-public-main">
-    <section class="v30-welcome">
-      <div class="v30-welcome-copy">
-        <span class="v30-eyebrow">مدیریت هوشمند فروشگاه، ساده و یکپارچه</span>
-        <h1>همه چیز فروشگاهت، <em>یک‌جا</em></h1>
-        <p>با ویترین‌یار محصولات، سفارش‌ها و ارتباط با مشتریانت را در یک محیط منظم مدیریت کن؛ و تجربه خرید راحت‌تری برای مشتریانت بساز.</p>
-        <div class="v30-welcome-actions">
-          <button type="button" onclick="openAccountPanel('register')">ساخت حساب مشتری</button>
-          <button class="v30-outline-button" type="button" onclick="openAccountPanel('login')">ورود به حساب</button>
-        </div>
-        <div class="v30-welcome-note">شروع استفاده در همین مرورگر · نسخه آزمایشی</div>
+  <main class="vy-market-main">
+    <section class="vy-hero">
+      <div class="vy-hero-copy">
+        <span class="vy-hero-tag">بازار بزرگ ویترین‌یار</span>
+        <h1>از فروشگاه‌های مختلف،<br><strong>با خیال راحت انتخاب کن</strong></h1>
+        <p>محصولات متنوع را پیدا کن، فروشگاه‌ها را بشناس و انتخابت را در یک ویترین یکپارچه انجام بده.</p>
+        <button type="button" onclick="document.getElementById('marketProducts').scrollIntoView({behavior:'smooth'})">دیدن محصولات <span>←</span></button>
+        <small>نسخه نمایشی بازار · خرید آنلاین واقعی هنوز فعال نیست</small>
       </div>
-      <div class="v30-welcome-art" aria-hidden="true">
-        <div class="v30-art-window">
-          <div class="v30-art-window-top"><i></i><i></i><i></i><span>نمای کلی فروشگاه</span></div>
-          <div class="v30-art-stats"><b><small>سفارش‌ها</small>۱۲۸</b><b><small>محصولات</small>۴۸</b><b><small>مشتریان</small>۹۶</b></div>
-          <div class="v30-art-bars"><span style="height:34%"></span><span style="height:58%"></span><span style="height:46%"></span><span style="height:78%"></span><span style="height:63%"></span><span style="height:92%"></span><span style="height:72%"></span></div>
-          <div class="v30-art-caption">مدیریت ساده‌تر، دید بهتر</div>
-        </div>
-        <div class="v30-art-bubble">VY</div>
+      <div class="vy-hero-visual" aria-hidden="true">
+        <div class="vy-hero-orbit vy-orbit-one"></div><div class="vy-hero-orbit vy-orbit-two"></div>
+        <div class="vy-hero-bag">VY</div>
+        <div class="vy-float-card vy-float-top"><b>تنوع انتخاب</b><span>محصولات در یک جا</span></div>
+        <div class="vy-float-card vy-float-bottom"><b>غرفه‌های متنوع</b><span>خرید از فروشندگان</span></div>
       </div>
     </section>
 
-    <section id="publicFeatures" class="v30-feature-section">
-      <div class="v30-section-heading">
-        <span>امکانات اصلی</span>
-        <h2>ابزارهای موردنیاز فروشگاهت</h2>
-        <p>بخش‌های مهم کسب‌وکارت را در یک داشبورد مرتب دنبال کن.</p>
-      </div>
-      <div class="v30-feature-grid">
-        <article class="v30-feature-card"><span class="v30-feature-icon">▦</span><h3>مدیریت محصولات</h3><p>ثبت محصول، دسته‌بندی، قیمت، تخفیف و کنترل موجودی.</p></article>
-        <article class="v30-feature-card"><span class="v30-feature-icon">▤</span><h3>پیگیری سفارش‌ها</h3><p>مشاهده سفارش‌ها و دنبال‌کردن وضعیت آماده‌سازی و ارسال.</p></article>
-        <article class="v30-feature-card"><span class="v30-feature-icon">♙</span><h3>ارتباط با مشتری</h3><p>مدیریت مشتریان، پیام‌ها، پشتیبانی و بازخوردها.</p></article>
-        <article class="v30-feature-card"><span class="v30-feature-icon">▥</span><h3>گزارش و آمار</h3><p>مرور خلاصه عملکرد فروشگاه و گزارش‌های مدیریتی.</p></article>
-        <article class="v30-feature-card"><span class="v30-feature-icon">◈</span><h3>ویترین آنلاین</h3><p>نمایش محصولات در یک ویترین قابل مرور برای خریداران.</p></article>
-        <article class="v30-feature-card"><span class="v30-feature-icon">⌁</span><h3>پشتیبان‌گیری</h3><p>تهیه نسخه پشتیبان از داده‌های ذخیره‌شده در مرورگر.</p></article>
+    <section class="vy-benefits" aria-label="مزایای بازار">
+      <div><i>✓</i><span><b>تنوع محصولات</b><small>دسته‌بندی‌های گوناگون</small></span></div>
+      <div><i>⌂</i><span><b>غرفه فروشندگان</b><small>آشنایی با فروشگاه‌ها</small></span></div>
+      <div><i>♡</i><span><b>انتخاب آسان</b><small>جست‌وجو و مرور ساده</small></span></div>
+      <div><i>◷</i><span><b>پیگیری سفارش</b><small>از پنل حساب کاربری</small></span></div>
+    </section>
+
+    <section class="vy-category-section">
+      <div class="vy-section-title"><div><span>دسته‌بندی‌ها</span><h2>از کجا شروع کنیم؟</h2></div><small>یک دسته را انتخاب کن</small></div>
+      <div class="vy-category-grid">
+        <button type="button" onclick="selectMarketCategory('دیجیتال')"><i>▣</i><b>کالای دیجیتال</b><small>موبایل، لوازم جانبی</small></button>
+        <button type="button" onclick="selectMarketCategory('خانه و آشپزخانه')"><i>⌂</i><b>خانه و آشپزخانه</b><small>لوازم خانه و دکور</small></button>
+        <button type="button" onclick="selectMarketCategory('مد و پوشاک')"><i>◇</i><b>مد و پوشاک</b><small>لباس و اکسسوری</small></button>
+        <button type="button" onclick="selectMarketCategory('زیبایی و سلامت')"><i>✿</i><b>زیبایی و سلامت</b><small>مراقبت و بهداشت</small></button>
+        <button type="button" onclick="selectMarketCategory('خوراکی')"><i>❖</i><b>خوراکی و سوغات</b><small>محصولات محلی</small></button>
+        <button type="button" onclick="selectMarketCategory('هنر و دست‌ساز')"><i>✧</i><b>هنر و دست‌ساز</b><small>ساخته‌های هنری</small></button>
       </div>
     </section>
 
-    <section class="v30-customer-steps">
-      <div><span class="v30-step-number">۱</span><b>حساب بساز</b><small>ثبت‌نام مشتری از بخش حساب کاربری</small></div>
-      <div><span class="v30-step-number">۲</span><b>فروشگاه را ببین</b><small>محصولات و اطلاعات فروشگاه را مرور کن</small></div>
-      <div><span class="v30-step-number">۳</span><b>خریدهایت را مدیریت کن</b><small>سفارش‌ها و علاقه‌مندی‌ها را پیگیری کن</small></div>
+    <section id="marketProducts" class="vy-products-section">
+      <div class="vy-section-title"><div><span>ویترین بازار</span><h2>محصولات منتخب</h2></div><div class="vy-product-tools"><select id="marketSort" onchange="filterMarketProducts()"><option value="popular">پیشنهاد ویترین‌یار</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select><button type="button" class="vy-clear-filter" onclick="selectMarketCategory('همه')">همه محصولات</button></div></div>
+      <div class="vy-active-filter" id="marketActiveFilter">نمایش محصولات نمونه برای پیش‌نمایش طراحی بازار</div>
+      <div id="marketProductGrid" class="vy-product-grid"></div>
+      <div id="marketNoProducts" class="vy-no-products hidden">محصولی با این مشخصات پیدا نشد. عبارت جست‌وجو یا دسته‌بندی را تغییر بده.</div>
     </section>
 
-    <section id="publicAbout" class="v30-about-section">
-      <div class="v30-about-copy">
-        <span class="v30-eyebrow">درباره VitrinYar</span>
-        <h2>یک فضای منظم برای مدیریت فروشگاه آنلاین</h2>
-        <p>ویترین‌یار یک نرم‌افزار تحت وب فارسی برای سامان‌دهی فعالیت‌های فروشگاهی است. این سامانه ابزارهایی برای مدیریت محصولات و موجودی، سفارش‌ها، مشتریان، پشتیبانی و نمایش ویترین آنلاین فراهم می‌کند.</p>
-        <p>هدف ویترین‌یار ساده‌تر کردن کارهای روزمره فروشگاه و فراهم کردن تجربه‌ای روشن‌تر برای مدیران و مشتریان است.</p>
+    <section id="marketSellers" class="vy-sellers-section">
+      <div class="vy-section-title"><div><span>آشنایی با فروشندگان</span><h2>غرفه‌های پیشنهادی</h2></div><small>نمونه نمایشی غرفه‌ها</small></div>
+      <div class="vy-seller-grid">
+        <article class="vy-seller-card"><div class="vy-seller-avatar vy-seller-a">ن</div><div><b>نیک‌آرا</b><small>لوازم خانه و دکور</small><span>★ ۴٫۸ · غرفه نمونه</span></div><button type="button" onclick="showSellerNotice('نیک‌آرا')">مشاهده غرفه</button></article>
+        <article class="vy-seller-card"><div class="vy-seller-avatar vy-seller-b">ت</div><div><b>تک‌زون</b><small>لوازم دیجیتال</small><span>★ ۴٫۷ · غرفه نمونه</span></div><button type="button" onclick="showSellerNotice('تک‌زون')">مشاهده غرفه</button></article>
+        <article class="vy-seller-card"><div class="vy-seller-avatar vy-seller-c">د</div><div><b>دست‌سازه</b><small>هنر و محصولات دست‌ساز</small><span>★ ۴٫۹ · غرفه نمونه</span></div><button type="button" onclick="showSellerNotice('دست‌سازه')">مشاهده غرفه</button></article>
       </div>
-      <div class="v30-about-points"><span>✓ مدیریت کالا و موجودی</span><span>✓ مشاهده و پیگیری سفارش</span><span>✓ پنل اختصاصی مشتری</span><span>✓ گزارش‌ها و ابزارهای مدیریتی</span></div>
     </section>
 
-    <section id="accountPanel" class="v30-account-section hidden" aria-label="ورود و ثبت‌نام">
-      <div class="v30-account-heading"><div><span class="v30-eyebrow">حساب کاربری</span><h2>به ویترین‌یار خوش آمدی</h2><p>برای ورود یا ساخت حساب مشتری، فرم زیر را تکمیل کن.</p></div><button type="button" class="v30-close-account" onclick="closeAccountPanel()">بستن ×</button></div>
+    <section class="vy-seller-cta">
+      <div><span>برای فروشندگان</span><h2>می‌خواهی فروشگاهت را به ویترین‌یار بیاوری؟</h2><p>در نسخه نهایی، فروشندگان می‌توانند درخواست ساخت غرفه بدهند و پس از تأیید مدیر فعالیت کنند.</p></div>
+      <button type="button" onclick="openMarketAuth('register')">ساخت حساب مشتری</button>
+    </section>
+  </main>
+
+  <footer class="vy-footer">
+    <div class="vy-footer-brand"><a class="vy-logo" href="#">ویترین<span>یار</span></a><p>بازاری یکپارچه برای کشف محصولات و آشنایی با فروشندگان.</p></div>
+    <div><b>راهنمای خرید</b><a href="#marketProducts">جست‌وجوی محصولات</a><a href="#marketSellers">غرفه‌های فروشندگان</a><a href="#" onclick="openMarketAuth('login');return false">حساب کاربری</a></div>
+    <div><b>درباره ویترین‌یار</b><a href="#marketAbout">معرفی بازار</a><a href="#marketAbout">قوانین و راهنما</a><a href="#marketAbout">پشتیبانی</a></div>
+    <div class="vy-footer-note">نسخه نمایشی VitrinYar<br>پرداخت و سفارش واقعی هنوز فعال نیست.</div>
+    <div id="marketAbout" class="vy-footer-bottom">© ویترین‌یار · بازار اینترنتی چندفروشنده‌ای</div>
+  </footer>
+
+  <div id="marketAuthModal" class="vy-modal hidden" role="dialog" aria-modal="true" aria-label="ورود و ثبت‌نام">
+    <div class="vy-modal-backdrop" onclick="closeMarketAuth()"></div>
+    <div class="vy-auth-modal-card">
+      <button class="vy-modal-close" type="button" onclick="closeMarketAuth()" aria-label="بستن">×</button>
       <div class="auth-card">
         <div class="auth-brand">Vitrin<span>Yar</span></div>
         <p class="muted" style="text-align:center">ورود یا ساخت حساب مشتری</p>
@@ -566,12 +740,18 @@ input:focus,textarea:focus,select:focus{border-color:#8377f5;box-shadow:0 0 0 4p
           <button style="width:100%;margin-top:16px" onclick="registerAccount()">ساخت حساب</button>
         </div>
         <div id="authError" class="auth-error" role="alert"></div>
-        <div class="auth-note">این ورود و ثبت‌نام آزمایشی و مخصوص همین مرورگر است. حساب‌ها و اطلاعات روی همین دستگاه ذخیره می‌شوند و به سرور یا دستگاه‌های دیگر منتقل نمی‌شوند. برای حساب واقعی و امن باید بعداً سرویس احراز هویت و پایگاه داده متصل شود. از رمز عبور مهم یا تکراری استفاده نکن.</div>
+        <div class="auth-note">این نسخه نمایشی است؛ حساب‌ها فقط در همین مرورگر ذخیره می‌شوند. برای حساب مشترک، ثبت سفارش و پرداخت واقعی، اتصال به سرور و پایگاه داده امن لازم است. از رمز عبور مهم یا تکراری استفاده نکن.</div>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <footer class="v30-public-footer">VitrinYar · ویترین‌یار <span>مدیریت فروشگاه و تجربه خرید، در یک محیط یکپارچه</span></footer>
+  <div id="marketProductModal" class="vy-modal hidden" role="dialog" aria-modal="true" aria-label="جزئیات محصول">
+    <div class="vy-modal-backdrop" onclick="closeMarketProduct()"></div><div class="vy-product-modal-card"><button class="vy-modal-close" type="button" onclick="closeMarketProduct()">×</button><div id="marketProductDetail"></div></div>
+  </div>
+  <div id="marketCartModal" class="vy-modal hidden" role="dialog" aria-modal="true" aria-label="سبد خرید نمایشی">
+    <div class="vy-modal-backdrop" onclick="closeMarketCart()"></div><div class="vy-cart-modal-card"><button class="vy-modal-close" type="button" onclick="closeMarketCart()">×</button><h2>سبد خرید نمایشی</h2><div id="marketCartItems"></div><p class="vy-cart-warning">این سبد فقط برای پیش‌نمایش رابط کاربری است و سفارش یا پرداخت واقعی ثبت نمی‌کند.</p></div>
+  </div>
+  <div id="marketToast" class="vy-toast" role="status"></div>
 </div>
 
 <div id="appRoot" class="app">
@@ -1020,14 +1200,20 @@ function enterApp(account){
   try{workspace=loadWorkspace();}
   catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return;}
   currentAccount=account;
-  $("authScreen").classList.add("hidden");
   if(account.accountType==="customer"){
+    // داشبورد مشتری داخل همان صفحه بازار نمایش داده می‌شود؛ بازار زیر آن همچنان در دسترس است.
+    const customerRoot=$("customerRoot");
+    const marketHeader=$("authScreen").querySelector(".vy-header");
+    if(customerRoot&&marketHeader&&customerRoot.parentElement!==$("authScreen"))marketHeader.after(customerRoot);
+    $("authScreen").classList.remove("hidden");
+    $("marketAuthModal").classList.add("hidden");
     $("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");
-    $("customerRoot").classList.remove("hidden");
+    customerRoot.classList.remove("hidden");
     $("customerAccountLabel").textContent="حساب: "+account.username;
     showCustomerPage("home");
     return;
   }
+  $("authScreen").classList.add("hidden");
   $("customerRoot").classList.add("hidden");
   $("appRoot").classList.remove("hidden");
   $("appRoot").classList.add("visible");
@@ -1098,7 +1284,7 @@ async function loginAccount(){
 function logoutAccount(){
   if(!confirm("از حساب خارج می‌شوی؟"))return;
   currentAccount=null;$("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");$("customerRoot").classList.add("hidden");$("authScreen").classList.remove("hidden");
-  $("loginPass").value="";setAuthMode("login");
+  $("loginPass").value="";closeMarketAuth();setAuthMode("login");
 }
 
 const customerKey=()=>"vitrinyar_customer_"+(currentAccount?.username||"guest").toLowerCase();
@@ -2113,22 +2299,44 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7180ed;box-sh
 })();
 </script>
 
-<script id="v30-public-dashboard-controls">
-function openAccountPanel(mode){
-  const panel=document.getElementById('accountPanel');
-  if(!panel)return;
-  panel.classList.remove('hidden');
-  if(typeof setAuthMode==='function')setAuthMode(mode==='register'?'register':'login');
-  panel.scrollIntoView({behavior:'smooth',block:'start'});
-  const field=document.getElementById(mode==='register'?'registerUser':'loginUser');
-  if(field)setTimeout(()=>field.focus({preventScroll:true}),250);
+<script id="vitrinyar-marketplace-v31-js">
+const vyMarketItems=[
+{id:1,name:"هدفون بی‌سیم مدل AirSound",category:"دیجیتال",seller:"تک‌زون",price:1890000,old:2290000,discount:"۱۷٪",rating:"۴٫۸",icon:"🎧",desc:"هدفون بی‌سیم نمونه با طراحی سبک و مناسب استفاده روزمره. این کالا صرفاً برای نمایش رابط بازار درج شده است."},
+{id:2,name:"چراغ رومیزی مینیمال چوبی",category:"خانه و آشپزخانه",seller:"نیک‌آرا",price:845000,old:0,discount:"",rating:"۴٫۹",icon:"💡",desc:"چراغ رومیزی دکوراتیو با ظاهر ساده و گرم؛ نمونه نمایشی محصول."},
+{id:3,name:"کیف دستی روزمره",category:"مد و پوشاک",seller:"ماه‌پوش",price:1260000,old:1490000,discount:"۱۵٪",rating:"۴٫۷",icon:"👜",desc:"کیف دستی نمونه برای نمایش کارت محصول و صفحه جزئیات."},
+{id:4,name:"ماگ سرامیکی دست‌ساز",category:"هنر و دست‌ساز",seller:"دست‌سازه",price:285000,old:0,discount:"",rating:"۵٫۰",icon:"☕",desc:"ماگ سرامیکی دست‌ساز نمونه؛ اطلاعات فروشنده و قیمت واقعی نیست."},
+{id:5,name:"پایه نگهدارنده موبایل",category:"دیجیتال",seller:"تک‌زون",price:315000,old:390000,discount:"۱۹٪",rating:"۴٫۶",icon:"📱",desc:"پایه نگهدارنده موبایل نمونه برای پیش‌نمایش بازار."},
+{id:6,name:"گلدان دکوراتیو",category:"خانه و آشپزخانه",seller:"نیک‌آرا",price:420000,old:0,discount:"",rating:"۴٫۸",icon:"🪴",desc:"گلدان دکوراتیو نمونه برای نمایش چیدمان کارت‌ها."},
+{id:7,name:"کرم مرطوب‌کننده",category:"زیبایی و سلامت",seller:"زیباآرا",price:395000,old:460000,discount:"۱۴٪",rating:"۴٫۵",icon:"🧴",desc:"محصول نمونه در دسته زیبایی و سلامت؛ برای خرید واقعی ارائه نشده است."},
+{id:8,name:"جعبه شیرینی محلی",category:"خوراکی",seller:"سوغات‌خانه",price:510000,old:0,discount:"",rating:"۴٫۹",icon:"🍪",desc:"محصول خوراکی نمونه برای نمایش غرفه‌های متنوع."},
+{id:9,name:"دفتر یادداشت پارچه‌ای",category:"هنر و دست‌ساز",seller:"دست‌سازه",price:195000,old:240000,discount:"۱۹٪",rating:"۴٫۸",icon:"📔",desc:"دفتر یادداشت نمونه با جلد پارچه‌ای."},
+{id:10,name:"شال سبک روزمره",category:"مد و پوشاک",seller:"ماه‌پوش",price:590000,old:0,discount:"",rating:"۴٫۷",icon:"🧣",desc:"شال نمونه برای نمایش دسته پوشاک."}
+];
+let vyMarketCategory="همه",vyMarketCart=[];
+const vyFaNumber=n=>Number(n).toLocaleString("fa-IR");
+const vyPrice=n=>vyFaNumber(n)+" تومان";
+function vyToast(msg){const t=document.getElementById("marketToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(window.vyToastTimer);window.vyToastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
+function filterMarketProducts(){
+ const q=(document.getElementById("marketSearch")?.value||"").trim().toLowerCase(),sort=document.getElementById("marketSort")?.value||"popular";
+ let items=vyMarketItems.filter(p=>(vyMarketCategory==="همه"||p.category===vyMarketCategory)&&[p.name,p.category,p.seller].join(" ").toLowerCase().includes(q));
+ if(sort==="low")items.sort((a,b)=>a.price-b.price);if(sort==="high")items.sort((a,b)=>b.price-a.price);
+ const grid=document.getElementById("marketProductGrid");if(!grid)return;
+ grid.innerHTML=items.map(p=>`<article class="vy-market-product" onclick="openMarketProduct(${p.id})"><div class="vy-market-product-art">${p.discount?`<span class="vy-discount">${p.discount} تخفیف</span>`:""}<span>${p.icon}</span></div><div class="vy-market-product-info"><h3>${p.name}</h3><div class="vy-market-seller">فروشنده: ${p.seller}</div><div class="vy-market-rating">★ ${p.rating} <span style="color:#9aa3af">· نمونه نمایشی</span></div><div class="vy-market-price">${vyPrice(p.price)} ${p.old?`<span class="vy-market-old-price">${vyPrice(p.old)}</span>`:""}</div><button class="vy-add-cart" type="button" onclick="event.stopPropagation();addMarketCart(${p.id})">افزودن به سبد نمایشی</button></div></article>`).join("");
+ document.getElementById("marketNoProducts").classList.toggle("hidden",items.length>0);
+ document.getElementById("marketActiveFilter").textContent=(vyMarketCategory==="همه"?"همه دسته‌ها":vyMarketCategory)+" · "+vyFaNumber(items.length)+" محصول نمونه";
 }
-function closeAccountPanel(){
-  const panel=document.getElementById('accountPanel');
-  if(panel)panel.classList.add('hidden');
-  const error=document.getElementById('authError');
-  if(error)error.textContent='';
-}
+function selectMarketCategory(category){vyMarketCategory=category;const s=document.getElementById("marketSearch");if(s)s.value="";filterMarketProducts();document.getElementById("marketProducts").scrollIntoView({behavior:"smooth",block:"start"});}
+function openMarketAuth(mode){document.getElementById("marketAuthModal").classList.remove("hidden");setAuthMode(mode==="register"?"register":"login");}
+function closeMarketAuth(){document.getElementById("marketAuthModal").classList.add("hidden");}
+function openMarketProduct(id){const p=vyMarketItems.find(x=>x.id===id);if(!p)return;document.getElementById("marketProductDetail").innerHTML=`<div class="vy-product-detail-layout"><div class="vy-product-detail-art">${p.icon}</div><div><div class="vy-market-seller">فروشنده نمونه: ${p.seller}</div><h2>${p.name}</h2><div class="vy-market-rating">★ ${p.rating} · امتیاز نمونه</div><p>${p.desc}</p><h3 style="font-size:16px">${vyPrice(p.price)}</h3><p style="color:#9a762f">این کالا و مشخصات آن برای نمایش طراحی هستند و فروش واقعی ندارند.</p><button onclick="addMarketCart(${p.id});closeMarketProduct()">افزودن به سبد نمایشی</button></div></div>`;document.getElementById("marketProductModal").classList.remove("hidden");}
+function closeMarketProduct(){document.getElementById("marketProductModal").classList.add("hidden");}
+function addMarketCart(id){const p=vyMarketItems.find(x=>x.id===id);if(!p)return;const found=vyMarketCart.find(x=>x.id===id);if(found)found.qty++;else vyMarketCart.push({id,qty:1});document.getElementById("marketCartCount").textContent=vyFaNumber(vyMarketCart.reduce((s,x)=>s+x.qty,0));vyToast("به سبد نمایشی اضافه شد؛ سفارش واقعی ثبت نمی‌شود.");}
+function showMarketCart(){const box=document.getElementById("marketCartItems");if(!vyMarketCart.length)box.innerHTML='<p class="muted">سبد نمایشی خالی است.</p>';else box.innerHTML=vyMarketCart.map(x=>{const p=vyMarketItems.find(y=>y.id===x.id);return `<div class="vy-cart-row"><span>${p.icon} ${p.name} × ${vyFaNumber(x.qty)}</span><b>${vyPrice(p.price*x.qty)}</b></div>`}).join("")+`<p style="font-size:12px;font-weight:bold">جمع نمایشی: ${vyPrice(vyMarketCart.reduce((s,x)=>s+vyMarketItems.find(y=>y.id===x.id).price*x.qty,0))}</p>`;document.getElementById("marketCartModal").classList.remove("hidden");}
+function closeMarketCart(){document.getElementById("marketCartModal").classList.add("hidden");}
+function showSellerNotice(name){vyToast("غرفه «"+name+"» فعلاً نمونه نمایشی است؛ پنل فروشندگان در مرحله بعد ساخته می‌شود.");}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMarketAuth();closeMarketProduct();closeMarketCart();}});
+document.addEventListener("DOMContentLoaded",filterMarketProducts);
+filterMarketProducts();
 </script>
 
 </body>
