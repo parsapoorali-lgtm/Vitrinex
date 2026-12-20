@@ -6,7 +6,7 @@
 <title>ویترین‌یار | بازار اینترنتی محصولات و فروشگاه‌ها</title>
 <meta name="description" content="ویترین‌یار؛ پیش‌نمایش بازار اینترنتی چندفروشنده‌ای برای کشف محصولات، مرور دسته‌بندی‌ها و آشنایی با غرفه‌های فروشندگان. نسخه نمایشی؛ سفارش و پرداخت واقعی هنوز فعال نیست.">
 <meta name="theme-color" content="#101b2d">
-<meta name="application-name" content="VitrinYar v31">
+<meta name="application-name" content="VitrinYar">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="googlebot" content="index,follow">
 <link rel="canonical" href="https://parsapoorali-lgtm.github.io/VitrinYar/">
@@ -705,6 +705,196 @@ body{background:var(--vy-bg)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+
+<style id="vy-v37-market-redesign">
+/* VitrinYar v37 — marketplace storefront refresh; admin/customer logic untouched */
+:root{
+  --vy-market-ink:#17243a;
+  --vy-market-muted:#758196;
+  --vy-market-blue:#2456c5;
+  --vy-market-blue-dark:#173f9d;
+  --vy-market-line:#e8edf5;
+  --vy-market-bg:#f6f8fc;
+}
+body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif}
+button,input,textarea,select{font-family:inherit}
+.vy-marketplace{
+  min-height:100vh!important;
+  padding:0!important;
+  display:block!important;
+  align-items:initial!important;
+  justify-content:initial!important;
+  background:var(--vy-market-bg)!important;
+  color:var(--vy-market-ink)!important;
+}
+.vy-marketplace .vy-header{
+  position:sticky!important;top:0;z-index:40;
+  background:rgba(255,255,255,.97)!important;
+  border-bottom:1px solid var(--vy-market-line)!important;
+  box-shadow:0 5px 22px rgba(24,43,78,.055)!important;
+  backdrop-filter:blur(14px);
+}
+.vy-marketplace .vy-header-main{
+  width:min(1240px,calc(100% - 44px))!important;
+  min-height:92px!important;margin:auto!important;
+  display:grid!important;
+  grid-template-columns:190px minmax(240px,1fr) auto!important;
+  align-items:center!important;gap:24px!important;padding:16px 0!important;
+}
+.vy-marketplace .vy-logo{
+  font-size:29px!important;font-weight:900!important;
+  letter-spacing:-1px;color:#18345e!important;text-decoration:none!important;
+}
+.vy-marketplace .vy-logo span{color:var(--vy-market-blue)!important}
+.vy-marketplace .vy-search{
+  min-height:50px!important;border:1px solid #dfe6f1!important;
+  border-radius:13px!important;background:#f8faff!important;
+  display:flex!important;align-items:center!important;overflow:hidden!important;
+  box-shadow:inset 0 1px 2px #1c376008;
+}
+.vy-marketplace .vy-search>span{font-size:23px!important;color:#6b7890!important;padding:0 15px!important}
+.vy-marketplace .vy-search input{
+  min-width:0!important;border:0!important;box-shadow:none!important;
+  background:transparent!important;padding:12px 8px!important;font-size:14px!important;
+}
+.vy-marketplace .vy-search button{
+  align-self:stretch!important;border-radius:0!important;padding:0 22px!important;
+  background:var(--vy-market-blue)!important;color:white!important;
+  box-shadow:none!important;border:0!important;font-weight:700!important;
+}
+.vy-marketplace .vy-header-actions{display:flex!important;align-items:center!important;gap:9px!important}
+.vy-marketplace .vy-header-actions button{
+  min-height:43px!important;border-radius:11px!important;padding:9px 15px!important;
+  font-size:13px!important;font-weight:700!important;box-shadow:none!important;
+}
+.vy-marketplace .vy-login-trigger{background:#edf3ff!important;color:#214da9!important;border:1px solid #dce7ff!important}
+.vy-marketplace .vy-cart-trigger{background:var(--vy-market-blue)!important;color:#fff!important}
+.vy-marketplace .vy-cart-trigger b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:5px;border-radius:50%;background:#fff;color:var(--vy-market-blue)}
+.vy-marketplace .vy-nav{
+  width:min(1240px,calc(100% - 44px))!important;min-height:51px!important;
+  margin:auto!important;display:flex!important;align-items:center!important;
+  gap:7px!important;border-top:1px solid #f0f2f7!important;
+}
+.vy-marketplace .vy-nav button{
+  padding:10px 13px!important;background:transparent!important;color:#45536a!important;
+  border:0!important;border-radius:9px!important;box-shadow:none!important;
+  font-size:13px!important;font-weight:600!important;white-space:nowrap!important;
+}
+.vy-marketplace .vy-nav button:hover{background:#eff4ff!important;color:var(--vy-market-blue)!important;transform:none!important}
+.vy-marketplace .vy-nav-note{margin-right:auto!important;color:#8a96a9!important;font-size:12px!important}
+.vy-marketplace .vy-market-main{width:min(1240px,calc(100% - 44px))!important;margin:24px auto 0!important}
+.vy-marketplace .vy-hero{
+  min-height:270px!important;padding:38px 48px!important;border-radius:22px!important;
+  background:linear-gradient(112deg,#142c55 0%,#1d4b9f 55%,#3976d5 100%)!important;
+  box-shadow:0 16px 38px rgba(30,72,145,.16)!important;
+  overflow:hidden!important;
+}
+.vy-marketplace .vy-hero-copy{max-width:620px!important}
+.vy-marketplace .vy-hero-tag{color:#c9dcff!important;font-size:13px!important;font-weight:700!important}
+.vy-marketplace .vy-hero h1{color:#fff!important;font-size:clamp(25px,3vw,37px)!important;line-height:1.75!important;margin:10px 0!important}
+.vy-marketplace .vy-hero h1 strong{color:#ffe3a2!important}
+.vy-marketplace .vy-hero p{color:#e1eaff!important;font-size:14px!important;line-height:2!important}
+.vy-marketplace .vy-hero button{
+  background:#fff!important;color:#1f4da4!important;border:0!important;
+  border-radius:10px!important;padding:12px 19px!important;box-shadow:none!important;
+}
+.vy-marketplace .vy-hero small{display:block;color:#d4e2ff!important;margin-top:12px!important}
+.vy-marketplace .vy-hero-visual{opacity:.9!important}
+.vy-marketplace .vy-hero-bag{background:linear-gradient(145deg,#fff,#e5edff)!important;color:#2456c5!important;box-shadow:0 15px 40px #071b3d55!important}
+.vy-marketplace .vy-benefits{
+  margin:17px 0 28px!important;padding:17px 22px!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:15px!important;background:#fff!important;border:1px solid var(--vy-market-line)!important;
+  border-radius:16px!important;box-shadow:0 5px 18px #1b355008!important;
+}
+.vy-marketplace .vy-benefits>div{display:flex!important;align-items:center!important;gap:11px!important}
+.vy-marketplace .vy-benefits i{
+  width:40px!important;height:40px!important;display:grid!important;place-items:center!important;
+  flex:0 0 40px!important;border-radius:12px!important;background:#eef4ff!important;
+  color:var(--vy-market-blue)!important;font-style:normal!important;font-size:19px!important;
+}
+.vy-marketplace .vy-benefits b{display:block!important;color:#263751!important;font-size:13px!important}
+.vy-marketplace .vy-benefits small{display:block!important;color:#8a95a7!important;font-size:11px!important;margin-top:3px!important}
+.vy-marketplace .vy-category-section,.vy-marketplace .vy-products-section,.vy-marketplace #marketSellers{
+  margin:0 0 28px!important;padding:23px!important;background:#fff!important;
+  border:1px solid var(--vy-market-line)!important;border-radius:18px!important;
+  box-shadow:0 5px 18px #1b355008!important;
+}
+.vy-marketplace .vy-section-title{display:flex!important;align-items:end!important;justify-content:space-between!important;gap:14px!important;margin-bottom:18px!important}
+.vy-marketplace .vy-section-title>div>span{font-size:11px!important;color:var(--vy-market-blue)!important;font-weight:800!important}
+.vy-marketplace .vy-section-title h2{margin:4px 0 0!important;font-size:21px!important;color:#1c2d48!important;font-weight:800!important}
+.vy-marketplace .vy-section-title>small{color:#8a95a7!important;font-size:12px!important}
+.vy-marketplace .vy-category-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}
+.vy-marketplace .vy-category-grid button{
+  min-height:118px!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;gap:6px!important;
+  padding:15px!important;background:#fbfcff!important;color:#283852!important;
+  border:1px solid #edf0f6!important;border-radius:14px!important;box-shadow:none!important;
+  text-align:right!important;transform:none!important;
+}
+.vy-marketplace .vy-category-grid button:hover{border-color:#cbd9f5!important;background:#f4f7ff!important}
+.vy-marketplace .vy-category-grid i{
+  width:34px!important;height:34px!important;display:grid!important;place-items:center!important;
+  border-radius:10px!important;background:#eaf1ff!important;color:var(--vy-market-blue)!important;
+  font-size:18px!important;font-style:normal!important;
+}
+.vy-marketplace .vy-category-grid b{font-size:12px!important}
+.vy-marketplace .vy-category-grid small{font-size:10px!important;color:#8a95a7!important}
+.vy-marketplace .vy-product-tools{display:flex!important;align-items:center!important;gap:8px!important}
+.vy-marketplace .vy-product-tools select{width:auto!important;min-width:145px!important;padding:9px 12px!important;font-size:12px!important}
+.vy-marketplace .vy-clear-filter{background:#edf3ff!important;color:#2456b8!important;box-shadow:none!important;border:0!important}
+.vy-marketplace .vy-active-filter{font-size:11px!important;color:#8a95a7!important;margin:-5px 0 14px!important}
+.vy-marketplace .vy-product-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:15px!important}
+.vy-marketplace .vy-product-card,.vy-marketplace .vy-product-item{
+  min-width:0!important;background:#fff!important;border:1px solid #e9edf4!important;
+  border-radius:15px!important;overflow:hidden!important;box-shadow:0 4px 15px #1d35500a!important;
+  transition:transform .18s,box-shadow .18s,border-color .18s!important;
+}
+.vy-marketplace .vy-product-card:hover,.vy-marketplace .vy-product-item:hover{
+  transform:translateY(-3px)!important;border-color:#cbd8ef!important;
+  box-shadow:0 12px 25px #1d355018!important;
+}
+.vy-marketplace .vy-product-grid img{max-width:100%!important}
+.vy-marketplace .vy-product-grid button{box-shadow:none!important}
+.vy-marketplace .vy-footer{margin-top:30px!important}
+@media(max-width:900px){
+ .vy-marketplace .vy-header-main{grid-template-columns:150px minmax(180px,1fr)!important}
+ .vy-marketplace .vy-header-actions{grid-column:1/-1;justify-content:flex-end}
+ .vy-marketplace .vy-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .vy-marketplace .vy-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .vy-marketplace .vy-benefits{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ .vy-marketplace .vy-header{position:relative!important}
+ .vy-marketplace .vy-header-main{width:calc(100% - 24px)!important;display:flex!important;flex-wrap:wrap!important;gap:10px!important;padding:12px 0!important}
+ .vy-marketplace .vy-logo{font-size:23px!important;flex:1}
+ .vy-marketplace .vy-header-actions{grid-column:auto!important;gap:6px!important}
+ .vy-marketplace .vy-header-actions button{font-size:11px!important;padding:8px 10px!important;min-height:38px!important}
+ .vy-marketplace .vy-search{order:3;width:100%!important;min-height:45px!important}
+ .vy-marketplace .vy-search button{padding:0 13px!important}
+ .vy-marketplace .vy-nav{width:100%!important;padding:0 12px!important;overflow-x:auto!important;gap:3px!important}
+ .vy-marketplace .vy-nav button{font-size:11px!important;padding:9px 10px!important}
+ .vy-marketplace .vy-nav-note{display:none!important}
+ .vy-marketplace .vy-market-main{width:calc(100% - 20px)!important;margin:12px auto 0!important}
+ .vy-marketplace .vy-hero{min-height:230px!important;padding:24px 20px!important;border-radius:16px!important}
+ .vy-marketplace .vy-hero h1{font-size:23px!important;line-height:1.7!important}
+ .vy-marketplace .vy-hero p{font-size:12px!important;max-width:90%!important}
+ .vy-marketplace .vy-hero-visual{transform:scale(.62)!important;transform-origin:left center!important;opacity:.38!important}
+ .vy-marketplace .vy-benefits{padding:13px!important;gap:12px 8px!important;margin:12px 0 18px!important}
+ .vy-marketplace .vy-benefits i{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:16px!important}
+ .vy-marketplace .vy-benefits b{font-size:11px!important}
+ .vy-marketplace .vy-benefits small{font-size:9px!important}
+ .vy-marketplace .vy-category-section,.vy-marketplace .vy-products-section,.vy-marketplace #marketSellers{padding:14px!important;margin-bottom:16px!important;border-radius:14px!important}
+ .vy-marketplace .vy-section-title{align-items:flex-start!important;flex-wrap:wrap!important}
+ .vy-marketplace .vy-section-title h2{font-size:17px!important}
+ .vy-marketplace .vy-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .vy-marketplace .vy-category-grid button{min-height:95px!important;padding:11px!important}
+ .vy-marketplace .vy-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .vy-marketplace .vy-product-tools{width:100%!important;flex-wrap:wrap!important}
+ .vy-marketplace .vy-product-tools select{flex:1!important;min-width:0!important}
+}
+</style>
 
 </head>
 <body>
