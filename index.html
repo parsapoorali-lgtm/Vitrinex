@@ -2587,18 +2587,26 @@ const vyFaNumber=n=>Number(n).toLocaleString("fa-IR");
 const vyPrice=n=>vyFaNumber(n)+" تومان";
 function vyToast(msg){const t=document.getElementById("marketToast");if(!t)return;t.textContent=msg;t.classList.add("show");clearTimeout(window.vyToastTimer);window.vyToastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
 function filterMarketProducts(){
+ // V41: merge products saved in the main store into the one public marketplace list.
+ if(typeof workspace!=="undefined"&&workspace&&typeof activeStore==="function"){
+   const saved=activeStore()?.products||[];
+   saved.forEach((p,i)=>{
+     const id=1000000+i;
+     if(!vyMarketItems.some(x=>x.sourceProductId===p.id))vyMarketItems.push({id,name:p.name,category:p.category||"عمومی",seller:p.seller||p.addedBy||"فروشنده ویترینکس",price:Number(p.price)||0,old:0,discount:p.discount?String(p.discount):"",rating:"جدید",icon:"📦",desc:p.description||"",image:p.image||"",sourceProductId:p.id});
+   });
+ }
  const q=(document.getElementById("marketSearch")?.value||"").trim().toLowerCase(),sort=document.getElementById("marketSort")?.value||"popular";
  let items=vyMarketItems.filter(p=>(vyMarketCategory==="همه"||p.category===vyMarketCategory)&&[p.name,p.category,p.seller].join(" ").toLowerCase().includes(q));
  if(sort==="low")items.sort((a,b)=>a.price-b.price);if(sort==="high")items.sort((a,b)=>b.price-a.price);
  const grid=document.getElementById("marketProductGrid");if(!grid)return;
- grid.innerHTML=items.map(p=>`<article class="vy-market-product" onclick="openMarketProduct(${p.id})"><div class="vy-market-product-art">${p.discount?`<span class="vy-discount">${p.discount} تخفیف</span>`:""}<span>${p.icon}</span></div><div class="vy-market-product-info"><h3>${p.name}</h3><div class="vy-market-seller">فروشنده: ${p.seller}</div><div class="vy-market-rating">★ ${p.rating} <span style="color:#9aa3af">· نمونه نمایشی</span></div><div class="vy-market-price">${vyPrice(p.price)} ${p.old?`<span class="vy-market-old-price">${vyPrice(p.old)}</span>`:""}</div><button class="vy-add-cart" type="button" onclick="event.stopPropagation();addMarketCart(${p.id})">افزودن به سبد نمایشی</button></div></article>`).join("");
+ grid.innerHTML=items.map(p=>`<article class="vy-market-product" onclick="openMarketProduct(${p.id})"><div class="vy-market-product-art">${p.discount?`<span class="vy-discount">${p.discount} تخفیف</span>`:""}<span>${p.image?`<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain">`:p.icon}</span></div><div class="vy-market-product-info"><h3>${p.name}</h3><div class="vy-market-seller">فروشنده: ${p.seller}</div><div class="vy-market-rating">★ ${p.rating} <span style="color:#9aa3af">· نمونه نمایشی</span></div><div class="vy-market-price">${vyPrice(p.price)} ${p.old?`<span class="vy-market-old-price">${vyPrice(p.old)}</span>`:""}</div><button class="vy-add-cart" type="button" onclick="event.stopPropagation();addMarketCart(${p.id})">افزودن به سبد نمایشی</button></div></article>`).join("");
  document.getElementById("marketNoProducts").classList.toggle("hidden",items.length>0);
  document.getElementById("marketActiveFilter").textContent=(vyMarketCategory==="همه"?"همه دسته‌ها":vyMarketCategory)+" · "+vyFaNumber(items.length)+" محصول نمونه";
 }
 function selectMarketCategory(category){vyMarketCategory=category;const s=document.getElementById("marketSearch");if(s)s.value="";filterMarketProducts();document.getElementById("marketProducts").scrollIntoView({behavior:"smooth",block:"start"});}
 function openMarketAuth(mode){document.getElementById("marketAuthModal").classList.remove("hidden");setAuthMode(mode==="register"?"register":"login");}
 function closeMarketAuth(){document.getElementById("marketAuthModal").classList.add("hidden");}
-function openMarketProduct(id){const p=vyMarketItems.find(x=>x.id===id);if(!p)return;document.getElementById("marketProductDetail").innerHTML=`<div class="vy-product-detail-layout"><div class="vy-product-detail-art">${p.icon}</div><div><div class="vy-market-seller">فروشنده نمونه: ${p.seller}</div><h2>${p.name}</h2><div class="vy-market-rating">★ ${p.rating} · امتیاز نمونه</div><p>${p.desc}</p><h3 style="font-size:16px">${vyPrice(p.price)}</h3><p style="color:#9a762f">این کالا و مشخصات آن برای نمایش طراحی هستند و فروش واقعی ندارند.</p><button onclick="addMarketCart(${p.id});closeMarketProduct()">افزودن به سبد نمایشی</button></div></div>`;document.getElementById("marketProductModal").classList.remove("hidden");}
+function openMarketProduct(id){const p=vyMarketItems.find(x=>x.id===id);if(!p)return;document.getElementById("marketProductDetail").innerHTML=`<div class="vy-product-detail-layout"><div class="vy-product-detail-art">${p.image?`<img src="${p.image}" alt="${p.name}" style="max-width:100%;max-height:100%;object-fit:contain">`:p.icon}</div><div><div class="vy-market-seller">فروشنده نمونه: ${p.seller}</div><h2>${p.name}</h2><div class="vy-market-rating">★ ${p.rating} · امتیاز نمونه</div><p>${p.desc}</p><h3 style="font-size:16px">${vyPrice(p.price)}</h3><p style="color:#9a762f">این کالا و مشخصات آن برای نمایش طراحی هستند و فروش واقعی ندارند.</p><button onclick="addMarketCart(${p.id});closeMarketProduct()">افزودن به سبد نمایشی</button></div></div>`;document.getElementById("marketProductModal").classList.remove("hidden");}
 function closeMarketProduct(){document.getElementById("marketProductModal").classList.add("hidden");}
 function addMarketCart(id){const p=vyMarketItems.find(x=>x.id===id);if(!p)return;const found=vyMarketCart.find(x=>x.id===id);if(found)found.qty++;else vyMarketCart.push({id,qty:1});document.getElementById("marketCartCount").textContent=vyFaNumber(vyMarketCart.reduce((s,x)=>s+x.qty,0));vyToast("به سبد نمایشی اضافه شد؛ سفارش واقعی ثبت نمی‌شود.");}
 function showMarketCart(){const box=document.getElementById("marketCartItems");if(!vyMarketCart.length)box.innerHTML='<p class="muted">سبد نمایشی خالی است.</p>';else box.innerHTML=vyMarketCart.map(x=>{const p=vyMarketItems.find(y=>y.id===x.id);return `<div class="vy-cart-row"><span>${p.icon} ${p.name} × ${vyFaNumber(x.qty)}</span><b>${vyPrice(p.price*x.qty)}</b></div>`}).join("")+`<p style="font-size:12px;font-weight:bold">جمع نمایشی: ${vyPrice(vyMarketCart.reduce((s,x)=>s+vyMarketItems.find(y=>y.id===x.id).price*x.qty,0))}</p>`;document.getElementById("marketCartModal").classList.remove("hidden");}
@@ -2952,75 +2960,95 @@ img{max-width:100%}
  #customerRoot .customer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
-<script id="vitrinex-v40-integrated-customer-js">
+<style id="vitrinex-v41-single-market">
+/* One marketplace only. Customer tools are compact shortcuts; only the chosen tool is shown. */
+#customerRoot.v41-customer-tools{display:block!important;width:min(1180px,calc(100% - 32px));max-width:1180px;margin:12px auto 18px;padding:0;background:transparent;border:0;box-shadow:none}
+#customerRoot.v41-customer-tools .customer-wrap{width:100%;max-width:none;margin:0;padding:0;background:transparent}
+#customerRoot.v41-customer-tools .customer-header,#customerRoot.v41-customer-tools .customer-hero,#customerRoot.v41-customer-tools .customer-nav{display:none!important}
+#customerRoot.v41-customer-tools .customer-page{display:none!important;margin:12px 0;padding:20px;background:#fff;border:1px solid #e7ebf1;border-radius:15px;box-shadow:0 5px 20px #14233c0b}
+#customerRoot.v41-customer-tools .customer-page.v41-active{display:block!important}
+#customerRoot.v41-customer-tools #customer-shop-page{display:none!important}
+#v41CustomerBar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;margin:12px auto;background:#fff;border:1px solid #e8edf3;border-radius:14px;max-width:1180px}
+#authScreen.v41-customer-logged #v41CustomerBar{display:flex}
+#authScreen.v41-customer-logged #vyAccountAction,#authScreen.v41-customer-logged .vy-cart-trigger{display:none!important}
+#v41CustomerBar .v41-label{font-size:12px;font-weight:800;color:#33445b;margin-left:5px}
+#v41CustomerBar button{border:1px solid #dce4ee;background:#f7f9fc;color:#34445a;border-radius:9px;padding:9px 12px;font-size:11px;cursor:pointer}
+#v41CustomerBar button.active{background:#263e5c;color:#fff;border-color:#263e5c}
+#v41CustomerBar .v41-exit{margin-right:auto;background:#fff8f0;color:#8a5a22;border-color:#f0dfc8}
+#v41AddProductPanel{display:none;max-width:1180px;margin:12px auto;padding:18px;background:#fff;border:1px solid #e5eaf1;border-radius:14px}
+#v41AddProductPanel.open{display:block}
+#v41AddProductPanel .v41-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#v41AddProductPanel label{display:block;font-size:11px;font-weight:700;color:#536176;margin-bottom:5px}
+#v41AddProductPanel input,#v41AddProductPanel textarea{width:100%;padding:10px;border:1px solid #dfe5ed;border-radius:8px;font:inherit;font-size:12px}
+#v41AddProductPanel textarea{min-height:75px;grid-column:1/-1}
+#v41AddProductPanel .v41-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#v41AddProductPanel .v41-actions button{padding:10px 16px;border-radius:8px;border:0;background:#263e5c;color:white;cursor:pointer}
+#v41AddProductPanel .v41-actions button.secondary{background:#eef2f7;color:#34445a}
+@media(max-width:700px){#customerRoot.v41-customer-tools{width:calc(100% - 20px)}#v41AddProductPanel{margin:10px;padding:13px}#v41AddProductPanel .v41-form{grid-template-columns:1fr 1fr}#v41CustomerBar{margin:10px;padding:10px}#v41CustomerBar button{flex:1 1 auto}}
+</style>
+<script id="vitrinex-v41-single-market-js">
 (function(){
- const $=id=>document.getElementById(id);
- const root=$("customerRoot"),auth=$("authScreen");
+ const $=id=>document.getElementById(id),root=$('customerRoot'),auth=$('authScreen');
  if(!root||!auth)return;
- const baseEnter=window.enterApp;
- const baseLogout=window.logoutAccount;
- const baseShow=window.showCustomerPage;
- const pages=["home","cart","orders","billing","offers","notifications","favorites","support","profile","my-store","rewards","compare","returns","addresses"];
- function place(){
-   const footer=auth.querySelector(".vy-footer");
-   if(footer)auth.insertBefore(root,footer); else auth.appendChild(root);
-   root.classList.add("v39-customer-inline");
-   let heading=root.querySelector(".v40-customer-heading");
-   if(!heading){
-     heading=document.createElement("div");
-     heading.className="v40-customer-heading";
-     heading.innerHTML='<div><h2>خدمات حساب شما</h2><p>سبد خرید، سفارش‌ها، نشانی‌ها و سایر امکانات در ادامه همین صفحه اصلی قرار دارند.</p></div><span class="v40-account-chip" id="v40AccountChip">حساب مشتری فعال</span>';
-     root.insertBefore(heading,root.firstChild);
+ const baseEnter=window.enterApp,baseLogout=window.logoutAccount,baseShow=window.showCustomerPage;
+ const customerPages=['home','cart','orders','billing','offers','notifications','favorites','support','profile','my-store','rewards','compare','returns','addresses'];
+ let selectedPhoto='';
+ function buildControls(){
+   let bar=$('v41CustomerBar');
+   if(!bar){bar=document.createElement('nav');bar.id='v41CustomerBar';bar.setAttribute('aria-label','امکانات حساب');
+    bar.innerHTML='<span class="v41-label">امکانات حساب:</span><button type="button" data-v41="add">＋ افزودن محصول</button><button type="button" data-v41="cart">🛒 سبد خرید</button><button type="button" data-v41="orders">سفارش‌ها</button><button type="button" data-v41="favorites">علاقه‌مندی‌ها</button><button type="button" data-v41="notifications">اعلان‌ها</button><button type="button" data-v41="profile">حساب من</button><button type="button" data-v41="support">پشتیبانی</button><button type="button" data-v41="billing">صورتحساب‌ها</button><button type="button" data-v41="addresses">نشانی‌ها</button><button type="button" class="v41-exit" data-v41="logout">خروج</button>';
+    const header=auth.querySelector('.vy-header');if(header)header.after(bar);else auth.prepend(bar);
+    bar.addEventListener('click',e=>{const b=e.target.closest('button[data-v41]');if(!b)return;const action=b.dataset.v41;if(action==='logout'){logoutAccount();return;}if(action==='add'){toggleAddProduct();return;}showFeature(action);});
+   }
+   let form=$('v41AddProductPanel');if(!form){form=document.createElement('section');form.id='v41AddProductPanel';form.innerHTML='<h3 style="margin:0 0 12px">افزودن محصول به همین ویترین بازار</h3><p style="font-size:11px;color:#78869a;margin:0 0 14px">محصول پس از ذخیره در همان فهرست محصولات صفحه اصلی نمایش داده می‌شود؛ فروشگاه دومی ساخته نمی‌شود.</p><div class="v41-form"><div><label for="v41Name">نام محصول</label><input id="v41Name" maxlength="90" placeholder="نام محصول"></div><div><label for="v41Price">قیمت (تومان)</label><input id="v41Price" type="number" min="0" placeholder="قیمت"></div><div><label for="v41Stock">موجودی</label><input id="v41Stock" type="number" min="0" value="1"></div><div><label for="v41Category">دسته‌بندی</label><input id="v41Category" maxlength="50" placeholder="مثلاً دیجیتال"></div><div><label for="v41Seller">نام فروشنده</label><input id="v41Seller" maxlength="50" placeholder="نام فروشگاه یا فروشنده"></div><div><label for="v41Image">تصویر محصول (اختیاری)</label><input id="v41Image" type="file" accept="image/*"></div><textarea id="v41Desc" maxlength="1200" placeholder="توضیحات محصول"></textarea></div><div class="v41-actions"><button type="button" id="v41SaveProduct">ثبت در ویترین اصلی</button><button type="button" class="secondary" id="v41CancelProduct">انصراف</button></div>';
+    const main=auth.querySelector('.vy-market-main');if(main)main.before(form);else bar.after(form);
+    $('v41Image').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];selectedPhoto='';if(!f)return;if(!f.type.startsWith('image/')){alert('فقط فایل تصویر انتخاب کن.');e.target.value='';return;}if(f.size>5*1024*1024){alert('حجم تصویر باید کمتر از ۵ مگابایت باشد.');e.target.value='';return;}try{selectedPhoto=await compressImage(f);}catch(_){alert('خواندن تصویر انجام نشد.');}});
+    $('v41SaveProduct').addEventListener('click',saveCustomerProduct);$('v41CancelProduct').addEventListener('click',()=>form.classList.remove('open'));
    }
  }
- function renderAll(){
-   // Reuse each existing renderer and preserve all existing customer data/functions.
-   pages.forEach(page=>{try{baseShow.call(window,page)}catch(e){console.warn("Customer section render:",page,e)}});
-   root.querySelectorAll(".customer-page").forEach(el=>{
-     if(el.id==="customer-shop-page")return;
-     el.classList.remove("hidden");
-     el.style.removeProperty("display");
-   });
-   const shop=$("customer-shop-page");if(shop)shop.style.display="none";
+ function placeRoot(){const bar=$('v41CustomerBar');if(bar&&root.previousElementSibling!==bar)bar.after(root);root.classList.add('v41-customer-tools');}
+ function showFeature(page){
+   if(currentAccount?.accountType!=='customer')return;
+   const pageMap={cart:'cart',orders:'orders',favorites:'favorites',notifications:'notifications',profile:'profile',support:'support',billing:'billing',addresses:'addresses'};
+   const targetPage=pageMap[page]||'home';
+   try{baseShow.call(window,targetPage)}catch(e){console.warn(e)}
+   root.querySelectorAll('.customer-page').forEach(el=>el.classList.remove('v41-active'));
+   const target=$('customer-'+targetPage+'-page');if(target)target.classList.add('v41-active');
+   $('v41AddProductPanel')?.classList.remove('open');
+   document.querySelectorAll('#v41CustomerBar button[data-v41]').forEach(b=>b.classList.toggle('active',b.dataset.v41===page));
+   (target||$('marketProducts'))?.scrollIntoView({behavior:'smooth',block:'start'});
  }
- window.showCustomerPage=function(page){
-   if(currentAccount?.accountType!=="customer")return;
-   if(!pages.includes(page))page="home";
-   try{baseShow.call(window,page)}catch(e){}
-   root.querySelectorAll(".customer-page").forEach(el=>{
-     if(el.id==="customer-shop-page")return;
-     el.classList.remove("hidden");
-     el.style.removeProperty("display");
-   });
-   const shop=$("customer-shop-page");if(shop)shop.style.display="none";
-   const target=$("customer-"+page+"-page");
-   if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
- };
+ function toggleAddProduct(){if(currentAccount?.accountType!=='customer')return;const f=$('v41AddProductPanel');if(!f)return;root.querySelectorAll('.customer-page').forEach(el=>el.classList.remove('v41-active'));f.classList.toggle('open');document.querySelectorAll('#v41CustomerBar button[data-v41]').forEach(b=>b.classList.toggle('active',b.dataset.v41==='add'));if(f.classList.contains('open'))f.scrollIntoView({behavior:'smooth',block:'start'});}
+ async function saveCustomerProduct(){
+   if(currentAccount?.accountType!=='customer')return alert('ابتدا وارد حساب مشتری شو.');
+   const name=$('v41Name').value.trim(),price=Number($('v41Price').value),stock=Number($('v41Stock').value),category=$('v41Category').value.trim()||'عمومی',seller=$('v41Seller').value.trim()||currentAccount.username,desc=$('v41Desc').value.trim();
+   if(!name||!Number.isFinite(price)||price<=0||!Number.isFinite(stock)||stock<0)return alert('نام، قیمت معتبر و موجودی را وارد کن.');
+   if(!workspace)try{workspace=loadWorkspace()}catch(e){return alert(e.message)}
+   const store=activeStore();if(!store)return alert('فروشگاه اصلی در دسترس نیست.');
+   const id='cust-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+   store.products.push({id,name,price,cost:0,stock,category,discount:0,description:desc,image:selectedPhoto,addedBy:currentAccount.username,seller});
+   if(!saveData())return;
+   const marketId=1000000+vyMarketItems.length;
+   vyMarketItems.push({id:marketId,name,category,seller,price,old:0,discount:'',rating:'جدید',icon:'📦',desc:desc||'محصول تازه ثبت‌شده در ویترین اصلی ویترینکس.',image:selectedPhoto,sourceProductId:id});
+   $('v41Name').value='';$('v41Price').value='';$('v41Stock').value='1';$('v41Category').value='';$('v41Seller').value='';$('v41Desc').value='';$('v41Image').value='';selectedPhoto='';
+   filterMarketProducts();$('v41AddProductPanel').classList.remove('open');
+   document.querySelectorAll('#v41CustomerBar button').forEach(b=>b.classList.remove('active'));
+   $('marketProducts')?.scrollIntoView({behavior:'smooth',block:'start'});
+   if(typeof vyToast==='function')vyToast('محصول به فهرست همین ویترین اصلی اضافه شد.');else alert('محصول در ویترین اصلی ثبت شد.');
+ }
+ window.showCustomerPage=showFeature;
  window.enterApp=function(account){
-   if(account?.accountType!=="customer")return baseEnter.call(this,account);
-   try{workspace=loadWorkspace()}catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return}
-   currentAccount=account;
-   auth.classList.remove("hidden","vy-manager-mode");
-   $("marketAuthModal")?.classList.add("hidden");
-   $("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");
-   place();
-   root.classList.remove("hidden");
-   const chip=$("v40AccountChip");if(chip)chip.textContent="حساب: "+account.username;
-   const action=$("vyAccountAction");
-   if(action){action.textContent="حساب مشتری";action.onclick=()=>root.scrollIntoView({behavior:"smooth",block:"start"})}
-   renderAll();
-   window.scrollTo({top:0,behavior:"smooth"});
+   if(account?.accountType!=='customer')return baseEnter.call(this,account);
+   try{workspace=loadWorkspace()}catch(e){$('authError').textContent=e.message||'اطلاعات فروشگاه قابل خواندن نیست.';return;}
+   currentAccount=account;auth.classList.add('v41-customer-logged');auth.classList.remove('hidden','vy-manager-mode');$('marketAuthModal')?.classList.add('hidden');$('appRoot').classList.remove('visible');$('appRoot').classList.add('hidden');
+   buildControls();placeRoot();root.classList.remove('hidden');
+   const action=$('vyAccountAction');if(action){action.textContent='حساب مشتری';action.onclick=()=>showFeature('profile');}
+   root.querySelectorAll('.customer-page').forEach(el=>el.classList.remove('v41-active'));
+   $('v41AddProductPanel')?.classList.remove('open');filterMarketProducts();
+   window.scrollTo({top:0,behavior:'smooth'});
  };
- window.logoutAccount=function(){
-   const was=currentAccount?.accountType==="customer";
-   baseLogout.call(this);
-   if(was){
-     root.classList.add("hidden");
-     const action=$("vyAccountAction");
-     if(action){action.textContent="ورود | ثبت‌نام";action.onclick=()=>openMarketAuth("login")}
-   }
- };
- // On first load, keep the customer area dormant until a customer signs in.
+ window.logoutAccount=function(){const was=currentAccount?.accountType==='customer';baseLogout.call(this);if(was){auth.classList.remove('v41-customer-logged');root.classList.add('hidden');$('v41CustomerBar')?.remove();$('v41AddProductPanel')?.remove();const action=$('vyAccountAction');if(action){action.textContent='ورود | ثبت‌نام';action.onclick=()=>openMarketAuth('login');}}};
+ buildControls();
 })();
 </script>
 
