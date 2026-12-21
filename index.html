@@ -2917,3 +2917,110 @@ img{max-width:100%}
 
 </body>
 </html>
+
+<style id="vitrinex-v40-integrated-customer">
+/* V40: customer tools are integrated into the marketplace page, not shown as a separate portal */
+#customerRoot.v39-customer-inline{
+  display:block!important; width:min(1180px,calc(100% - 32px)); max-width:1180px;
+  margin:24px auto 34px; padding:0; background:transparent; border:0; box-shadow:none;
+}
+#customerRoot .customer-wrap{max-width:none;width:100%;margin:0;padding:0;background:transparent}
+#customerRoot .customer-header,#customerRoot .customer-hero,#customerRoot .customer-nav{display:none!important}
+#customerRoot .customer-page{display:block!important;visibility:visible!important;margin:18px 0;padding:22px;background:var(--panel,#fff);border:1px solid #e7ebf1;border-radius:18px;box-shadow:0 5px 22px rgba(20,35,60,.045)}
+#customerRoot .customer-page.hidden{display:block!important}
+#customerRoot #customer-shop-page{display:none!important}
+#customerRoot #customer-home-page{border:0;background:transparent;box-shadow:none;padding:0}
+#customerRoot #customer-home-page .customer-section-heading:first-child{padding:18px 20px;background:#f4f7fc;border:1px solid #e7edf6;border-radius:16px}
+#customerRoot .customer-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#customerRoot .customer-section-heading h2{font-size:19px}
+#customerRoot .customer-page:not(#customer-home-page)::before{
+  content:"امکانات حساب مشتری";display:block;margin:0 0 14px;color:#718096;font-size:11px;font-weight:800
+}
+#customerRoot .customer-stats{margin:16px 0}
+#customerRoot .customer-home-bottom{margin-top:18px}
+#customerRoot .customer-page .customer-profile-card,
+#customerRoot .customer-page .customer-info-card{background:#fff}
+#customerRoot .customer-page .customer-section-heading{margin-bottom:14px}
+#customerRoot .customer-page .customer-filters{margin-bottom:14px}
+#customerRoot .v40-customer-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px;padding:0 2px}
+#customerRoot .v40-customer-heading h2{margin:0;font-size:20px}
+#customerRoot .v40-customer-heading p{margin:5px 0 0;color:#748096;font-size:12px}
+#customerRoot .v40-customer-heading .v40-account-chip{font-size:11px;padding:7px 12px;border-radius:999px;background:#edf4ff;color:#2857a4}
+@media(max-width:700px){
+ #customerRoot.v39-customer-inline{width:calc(100% - 20px);margin:18px auto;padding:0}
+ #customerRoot .customer-page{padding:14px;margin:12px 0}
+ #customerRoot .customer-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+<script id="vitrinex-v40-integrated-customer-js">
+(function(){
+ const $=id=>document.getElementById(id);
+ const root=$("customerRoot"),auth=$("authScreen");
+ if(!root||!auth)return;
+ const baseEnter=window.enterApp;
+ const baseLogout=window.logoutAccount;
+ const baseShow=window.showCustomerPage;
+ const pages=["home","cart","orders","billing","offers","notifications","favorites","support","profile","my-store","rewards","compare","returns","addresses"];
+ function place(){
+   const footer=auth.querySelector(".vy-footer");
+   if(footer)auth.insertBefore(root,footer); else auth.appendChild(root);
+   root.classList.add("v39-customer-inline");
+   let heading=root.querySelector(".v40-customer-heading");
+   if(!heading){
+     heading=document.createElement("div");
+     heading.className="v40-customer-heading";
+     heading.innerHTML='<div><h2>خدمات حساب شما</h2><p>سبد خرید، سفارش‌ها، نشانی‌ها و سایر امکانات در ادامه همین صفحه اصلی قرار دارند.</p></div><span class="v40-account-chip" id="v40AccountChip">حساب مشتری فعال</span>';
+     root.insertBefore(heading,root.firstChild);
+   }
+ }
+ function renderAll(){
+   // Reuse each existing renderer and preserve all existing customer data/functions.
+   pages.forEach(page=>{try{baseShow.call(window,page)}catch(e){console.warn("Customer section render:",page,e)}});
+   root.querySelectorAll(".customer-page").forEach(el=>{
+     if(el.id==="customer-shop-page")return;
+     el.classList.remove("hidden");
+     el.style.removeProperty("display");
+   });
+   const shop=$("customer-shop-page");if(shop)shop.style.display="none";
+ }
+ window.showCustomerPage=function(page){
+   if(currentAccount?.accountType!=="customer")return;
+   if(!pages.includes(page))page="home";
+   try{baseShow.call(window,page)}catch(e){}
+   root.querySelectorAll(".customer-page").forEach(el=>{
+     if(el.id==="customer-shop-page")return;
+     el.classList.remove("hidden");
+     el.style.removeProperty("display");
+   });
+   const shop=$("customer-shop-page");if(shop)shop.style.display="none";
+   const target=$("customer-"+page+"-page");
+   if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+ };
+ window.enterApp=function(account){
+   if(account?.accountType!=="customer")return baseEnter.call(this,account);
+   try{workspace=loadWorkspace()}catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return}
+   currentAccount=account;
+   auth.classList.remove("hidden","vy-manager-mode");
+   $("marketAuthModal")?.classList.add("hidden");
+   $("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");
+   place();
+   root.classList.remove("hidden");
+   const chip=$("v40AccountChip");if(chip)chip.textContent="حساب: "+account.username;
+   const action=$("vyAccountAction");
+   if(action){action.textContent="حساب مشتری";action.onclick=()=>root.scrollIntoView({behavior:"smooth",block:"start"})}
+   renderAll();
+   window.scrollTo({top:0,behavior:"smooth"});
+ };
+ window.logoutAccount=function(){
+   const was=currentAccount?.accountType==="customer";
+   baseLogout.call(this);
+   if(was){
+     root.classList.add("hidden");
+     const action=$("vyAccountAction");
+     if(action){action.textContent="ورود | ثبت‌نام";action.onclick=()=>openMarketAuth("login")}
+   }
+ };
+ // On first load, keep the customer area dormant until a customer signs in.
+})();
+</script>
+
