@@ -2968,13 +2968,16 @@ img{max-width:100%}
 #customerRoot.v41-customer-tools .customer-page{display:none!important;margin:12px 0;padding:20px;background:#fff;border:1px solid #e7ebf1;border-radius:15px;box-shadow:0 5px 20px #14233c0b}
 #customerRoot.v41-customer-tools .customer-page.v41-active{display:block!important}
 #customerRoot.v41-customer-tools #customer-shop-page{display:none!important}
-#v41CustomerBar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;margin:12px auto;background:#fff;border:1px solid #e8edf3;border-radius:14px;max-width:1180px}
+#v41CustomerBar{display:none;align-items:center;gap:13px;flex:0 0 auto;padding:0;margin:0;background:transparent;border:0;border-radius:0;max-width:none;white-space:nowrap}
 #authScreen.v41-customer-logged #v41CustomerBar{display:flex}
+#authScreen.v41-customer-logged .vy-nav{gap:15px}
+#v41CustomerBar .v41-label{display:none}
 #authScreen.v41-customer-logged #vyAccountAction,#authScreen.v41-customer-logged .vy-cart-trigger{display:none!important}
 #v41CustomerBar .v41-label{font-size:12px;font-weight:800;color:#33445b;margin-left:5px}
-#v41CustomerBar button{border:1px solid #dce4ee;background:#f7f9fc;color:#34445a;border-radius:9px;padding:9px 12px;font-size:11px;cursor:pointer}
+#v41CustomerBar button{border:0;background:transparent;color:#536075;border-radius:0;padding:10px 0;font-size:11px;font-family:inherit;cursor:pointer;box-shadow:none}
+#v41CustomerBar button:hover,#v41CustomerBar button.active{background:transparent;color:#b17d28;border-bottom:2px solid #b17d28}
 #v41CustomerBar button.active{background:#263e5c;color:#fff;border-color:#263e5c}
-#v41CustomerBar .v41-exit{margin-right:auto;background:#fff8f0;color:#8a5a22;border-color:#f0dfc8}
+#v41CustomerBar .v41-exit{margin-right:0;background:transparent;color:#9a5d42;border:0}
 #v41AddProductPanel{display:none;max-width:1180px;margin:12px auto;padding:18px;background:#fff;border:1px solid #e5eaf1;border-radius:14px}
 #v41AddProductPanel.open{display:block}
 #v41AddProductPanel .v41-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -2984,7 +2987,7 @@ img{max-width:100%}
 #v41AddProductPanel .v41-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #v41AddProductPanel .v41-actions button{padding:10px 16px;border-radius:8px;border:0;background:#263e5c;color:white;cursor:pointer}
 #v41AddProductPanel .v41-actions button.secondary{background:#eef2f7;color:#34445a}
-@media(max-width:700px){#customerRoot.v41-customer-tools{width:calc(100% - 20px)}#v41AddProductPanel{margin:10px;padding:13px}#v41AddProductPanel .v41-form{grid-template-columns:1fr 1fr}#v41CustomerBar{margin:10px;padding:10px}#v41CustomerBar button{flex:1 1 auto}}
+@media(max-width:700px){#customerRoot.v41-customer-tools{width:calc(100% - 20px)}#v41AddProductPanel{margin:10px;padding:13px}#v41AddProductPanel .v41-form{grid-template-columns:1fr 1fr}#v41CustomerBar{gap:12px}#v41CustomerBar button{flex:0 0 auto;font-size:10px;padding:9px 0}}
 </style>
 <script id="vitrinex-v41-single-market-js">
 (function(){
@@ -2996,8 +2999,8 @@ img{max-width:100%}
  function buildControls(){
    let bar=$('v41CustomerBar');
    if(!bar){bar=document.createElement('nav');bar.id='v41CustomerBar';bar.setAttribute('aria-label','امکانات حساب');
-    bar.innerHTML='<span class="v41-label">امکانات حساب:</span><button type="button" data-v41="add">＋ افزودن محصول</button><button type="button" data-v41="cart">🛒 سبد خرید</button><button type="button" data-v41="orders">سفارش‌ها</button><button type="button" data-v41="favorites">علاقه‌مندی‌ها</button><button type="button" data-v41="notifications">اعلان‌ها</button><button type="button" data-v41="profile">حساب من</button><button type="button" data-v41="support">پشتیبانی</button><button type="button" data-v41="billing">صورتحساب‌ها</button><button type="button" data-v41="addresses">نشانی‌ها</button><button type="button" class="v41-exit" data-v41="logout">خروج</button>';
-    const header=auth.querySelector('.vy-header');if(header)header.after(bar);else auth.prepend(bar);
+    bar.innerHTML='<span class="v41-label">امکانات حساب:</span><button type="button" data-v41="add">＋ افزودن محصول</button><button type="button" data-v41="cart">🛒 سبد خرید</button><button type="button" data-v41="orders">سفارش‌ها</button><button type="button" data-v41="favorites">♡ علاقه‌مندی‌ها</button><button type="button" data-v41="notifications">اعلان‌ها</button><button type="button" data-v41="profile">حساب من</button><button type="button" data-v41="support">پشتیبانی</button><button type="button" data-v41="billing">صورتحساب‌ها</button><button type="button" data-v41="addresses">نشانی‌ها</button><button type="button" data-v41="logout" class="v41-exit">خروج</button>';
+    const marketNav=auth.querySelector('.vy-nav');if(marketNav){const note=marketNav.querySelector('.vy-nav-note');if(note)marketNav.insertBefore(bar,note);else marketNav.appendChild(bar);}else{const header=auth.querySelector('.vy-header');if(header)header.after(bar);else auth.prepend(bar);}
     bar.addEventListener('click',e=>{const b=e.target.closest('button[data-v41]');if(!b)return;const action=b.dataset.v41;if(action==='logout'){logoutAccount();return;}if(action==='add'){toggleAddProduct();return;}showFeature(action);});
    }
    let form=$('v41AddProductPanel');if(!form){form=document.createElement('section');form.id='v41AddProductPanel';form.innerHTML='<h3 style="margin:0 0 12px">افزودن محصول به همین ویترین بازار</h3><p style="font-size:11px;color:#78869a;margin:0 0 14px">محصول پس از ذخیره در همان فهرست محصولات صفحه اصلی نمایش داده می‌شود؛ فروشگاه دومی ساخته نمی‌شود.</p><div class="v41-form"><div><label for="v41Name">نام محصول</label><input id="v41Name" maxlength="90" placeholder="نام محصول"></div><div><label for="v41Price">قیمت (تومان)</label><input id="v41Price" type="number" min="0" placeholder="قیمت"></div><div><label for="v41Stock">موجودی</label><input id="v41Stock" type="number" min="0" value="1"></div><div><label for="v41Category">دسته‌بندی</label><input id="v41Category" maxlength="50" placeholder="مثلاً دیجیتال"></div><div><label for="v41Seller">نام فروشنده</label><input id="v41Seller" maxlength="50" placeholder="نام فروشگاه یا فروشنده"></div><div><label for="v41Image">تصویر محصول (اختیاری)</label><input id="v41Image" type="file" accept="image/*"></div><textarea id="v41Desc" maxlength="1200" placeholder="توضیحات محصول"></textarea></div><div class="v41-actions"><button type="button" id="v41SaveProduct">ثبت در ویترین اصلی</button><button type="button" class="secondary" id="v41CancelProduct">انصراف</button></div>';
@@ -3006,7 +3009,7 @@ img{max-width:100%}
     $('v41SaveProduct').addEventListener('click',saveCustomerProduct);$('v41CancelProduct').addEventListener('click',()=>form.classList.remove('open'));
    }
  }
- function placeRoot(){const bar=$('v41CustomerBar');if(bar&&root.previousElementSibling!==bar)bar.after(root);root.classList.add('v41-customer-tools');}
+ function placeRoot(){const main=auth.querySelector('.vy-market-main');if(main&&root.parentElement!==auth)main.after(root);else if(main&&root.previousElementSibling!==main)main.after(root);root.classList.add('v41-customer-tools');}
  function showFeature(page){
    if(currentAccount?.accountType!=='customer')return;
    const pageMap={cart:'cart',orders:'orders',favorites:'favorites',notifications:'notifications',profile:'profile',support:'support',billing:'billing',addresses:'addresses'};
