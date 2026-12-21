@@ -3055,3 +3055,175 @@ img{max-width:100%}
 })();
 </script>
 
+<style id="vitrinex-v43-unified-navigation">
+/* One compact navigation row shared by marketplace categories and customer tools. */
+#authScreen .vy-nav{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  gap:5px!important;min-height:54px!important;padding:7px 22px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;
+  scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;
+}
+#authScreen .vy-nav>button,
+#authScreen #v41CustomerBar button{
+  flex:0 0 auto!important;height:36px!important;min-height:36px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;padding:0 12px!important;margin:0!important;
+  border:1px solid transparent!important;border-radius:9px!important;
+  background:transparent!important;color:#536176!important;
+  font-family:inherit!important;font-size:11px!important;font-weight:650!important;
+  line-height:1!important;white-space:nowrap!important;box-shadow:none!important;
+  transition:background .18s,border-color .18s,color .18s!important;
+}
+#authScreen .vy-nav>button:hover,
+#authScreen #v41CustomerBar button:hover{
+  background:#f0f4fa!important;border-color:#e4eaf2!important;color:#24466f!important;
+  transform:none!important;
+}
+#authScreen #v41CustomerBar{display:contents!important}
+#authScreen #v41CustomerBar .v41-label{display:none!important}
+#authScreen #v41CustomerBar button[data-v43-feature]::before{
+  content:"";width:4px;height:4px;border-radius:50%;background:#c5ceda;display:inline-block;
+}
+#authScreen #v41CustomerBar button.active,
+#authScreen #v41CustomerBar button[data-v43-feature]:focus-visible{
+  background:#eaf1fb!important;border-color:#d7e3f3!important;color:#244f83!important;
+}
+#authScreen #v41CustomerBar .v41-exit{color:#a24b4b!important}
+#authScreen .vy-nav .vy-nav-note{display:none!important}
+#authScreen .vy-nav::-webkit-scrollbar{height:5px}
+#authScreen .vy-nav::-webkit-scrollbar-thumb{background:#d6deea;border-radius:9px}
+
+/* Customer feature views use the same clean blue/white visual language as the marketplace. */
+#authScreen #customerRoot.v41-customer-tools{
+  width:min(1180px,calc(100% - 44px))!important;margin:18px auto 30px!important;
+}
+#authScreen #customerRoot.v41-customer-tools .customer-page.v41-active{
+  display:block!important;background:#fff!important;color:#263247!important;
+  border:1px solid #e6ebf2!important;border-radius:16px!important;
+  padding:clamp(16px,2.2vw,26px)!important;
+  box-shadow:0 8px 26px rgba(28,48,77,.055)!important;
+  animation:v43FeatureIn .18s ease both;
+}
+#authScreen #customerRoot .customer-page,
+#authScreen #customerRoot .customer-page *{font-family:inherit}
+#authScreen #customerRoot .customer-page h1,
+#authScreen #customerRoot .customer-page h2,
+#authScreen #customerRoot .customer-page h3{color:#24364f!important;letter-spacing:-.2px}
+#authScreen #customerRoot .customer-page p,
+#authScreen #customerRoot .customer-page .muted{color:#718096}
+#authScreen #customerRoot .customer-page button,
+#authScreen #customerRoot .customer-page .button{
+  border-radius:9px!important;font-family:inherit!important;font-weight:650!important;
+}
+#authScreen #customerRoot .customer-page input,
+#authScreen #customerRoot .customer-page select,
+#authScreen #customerRoot .customer-page textarea{
+  border:1px solid #dfe6ef!important;border-radius:9px!important;
+  background:#fbfcfe!important;color:#263247!important;box-shadow:none!important;
+  font-family:inherit!important;
+}
+#authScreen #customerRoot .customer-page article,
+#authScreen #customerRoot .customer-page .customer-info-card,
+#authScreen #customerRoot .customer-page .customer-profile-card,
+#authScreen #customerRoot .customer-page .customer-stats article{
+  background:#fff!important;border:1px solid #e7edf4!important;
+  border-radius:13px!important;box-shadow:0 4px 14px rgba(31,52,81,.035)!important;
+}
+#v41AddProductPanel{
+  width:min(1180px,calc(100% - 44px))!important;margin:18px auto!important;
+  padding:clamp(16px,2.2vw,26px)!important;background:#fff!important;
+  border:1px solid #e6ebf2!important;border-radius:16px!important;
+  box-shadow:0 8px 26px rgba(28,48,77,.055)!important;color:#263247!important;
+}
+#v41AddProductPanel h3{font-size:20px!important;color:#24364f!important}
+#v41AddProductPanel .v41-actions button{border-radius:9px!important}
+@keyframes v43FeatureIn{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:700px){
+ #authScreen .vy-nav{padding:7px 10px!important;gap:3px!important;min-height:49px!important}
+ #authScreen .vy-nav>button,#authScreen #v41CustomerBar button{height:34px!important;min-height:34px!important;padding:0 9px!important;font-size:10px!important}
+ #authScreen #customerRoot.v41-customer-tools,#v41AddProductPanel{width:calc(100% - 20px)!important}
+}
+</style>
+<script id="vitrinex-v43-unified-navigation-js">
+(function(){
+ const $=id=>document.getElementById(id);
+ const auth=$('authScreen'),root=$('customerRoot');
+ if(!auth||!root)return;
+ const previousEnter=window.enterApp;
+ const previousLogout=window.logoutAccount;
+ let pendingFeature='';
+ const featureLabels=[
+  ['add','＋ افزودن محصول'],['cart','🛒 سبد خرید'],['orders','سفارش‌ها'],
+  ['billing','صورتحساب‌ها'],['offers','پیشنهادهای من'],['notifications','اعلان‌ها'],
+  ['favorites','علاقه‌مندی‌ها'],['compare','مقایسه محصولات'],['returns','درخواست مرجوعی'],
+  ['addresses','نشانی‌ها'],['my-store','فروشگاه اختصاصی'],['rewards','امتیازها'],
+  ['support','پشتیبانی'],['profile','حساب من']
+ ];
+ function openLogin(){
+   if(typeof window.openMarketAuth==='function')window.openMarketAuth('login');
+   else $('marketAuthModal')?.classList.remove('hidden');
+ }
+ function renderNav(){
+   let bar=$('v41CustomerBar');
+   if(!bar){bar=document.createElement('nav');bar.id='v41CustomerBar';const nav=auth.querySelector('.vy-nav');if(nav){const note=nav.querySelector('.vy-nav-note');if(note)nav.insertBefore(bar,note);else nav.appendChild(bar);}}
+   // Remove the old click handler by replacing the bar with a clean clone.
+   const fresh=bar.cloneNode(false);
+   fresh.id='v41CustomerBar';fresh.setAttribute('aria-label','امکانات مشتری');
+   featureLabels.forEach(([key,label])=>{
+     const b=document.createElement('button');b.type='button';b.dataset.v43Feature=key;b.dataset.v41=key;b.textContent=label;
+     fresh.appendChild(b);
+   });
+   bar.replaceWith(fresh);
+   fresh.addEventListener('click',e=>{
+     const b=e.target.closest('button[data-v43-feature]');if(!b)return;
+     const key=b.dataset.v43Feature;
+     if(key==='add'){
+       if(currentAccount?.accountType!=='customer'){pendingFeature=key;openLogin();return;}
+       window.vitrinexShowCustomerFeature('add');return;
+     }
+     if(currentAccount?.accountType!=='customer'){pendingFeature=key;openLogin();return;}
+     window.vitrinexShowCustomerFeature(key);
+   });
+   // Keep the customer actions in the exact same horizontal category strip.
+   const nav=auth.querySelector('.vy-nav');
+   if(nav&&fresh.parentElement!==nav){
+     const note=nav.querySelector('.vy-nav-note');
+     if(note)nav.insertBefore(fresh,note);else nav.appendChild(fresh);
+   }
+ }
+ window.vitrinexShowCustomerFeature=function(key){
+   if(currentAccount?.accountType!=='customer'){pendingFeature=key;openLogin();return;}
+   const form=$('v41AddProductPanel');
+   if(key==='add'){
+     root.querySelectorAll('.customer-page').forEach(el=>el.classList.remove('v41-active'));
+     form?.classList.add('open');
+   }else{
+     form?.classList.remove('open');
+     const allowed=['home','cart','orders','billing','offers','notifications','favorites','support','profile','my-store','rewards','compare','returns','addresses'];
+     const page=allowed.includes(key)?key:'home';
+     try{window.showCustomerPage(page)}catch(e){console.warn(e)}
+     root.querySelectorAll('.customer-page').forEach(el=>el.classList.remove('v41-active'));
+     $('customer-'+page+'-page')?.classList.add('v41-active');
+   }
+   document.querySelectorAll('#v41CustomerBar button[data-v43-feature]').forEach(b=>b.classList.toggle('active',b.dataset.v43Feature===key));
+   (key==='add'?form:$('customer-'+key+'-page'))?.scrollIntoView({behavior:'smooth',block:'start'});
+ };
+ window.enterApp=function(account){
+   previousEnter.call(this,account);
+   if(account?.accountType==='customer'){
+     renderNav();
+     if(pendingFeature){const next=pendingFeature;pendingFeature='';setTimeout(()=>window.vitrinexShowCustomerFeature(next),0);}
+   }
+ };
+ window.logoutAccount=function(){
+   previousLogout.call(this);
+   // Guest visitors still see the same customer feature shortcuts; using them asks for login.
+   auth.classList.remove('v41-customer-logged');
+   root.classList.add('hidden');
+   $('v41AddProductPanel')?.classList.remove('open');
+   renderNav();
+ };
+ renderNav();
+})();
+</script>
+
