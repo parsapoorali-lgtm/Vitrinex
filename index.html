@@ -2057,7 +2057,7 @@ function monthlyStorePrice(){const n=Number(localStorage.getItem(SUBSCRIPTION_PR
 function saveMonthlyPrice(){if(currentAccount?.accountType==="customer")return;const n=Number($("managerMonthlyPrice").value);if(!Number.isFinite(n)||n<0)return alert("مبلغ معتبر وارد کن.");localStorage.setItem(SUBSCRIPTION_PRICE_KEY,String(Math.round(n)));renderManagerStoreRequests();alert("مبلغ ماهانه ذخیره شد.")}
 function renderManagerReviews(){const host=$("managerReviewsList");if(!host)return;const all=allCustomerReviews(),rows=[];Object.entries(all).forEach(([pid,list])=>(list||[]).forEach(r=>rows.push({...r,productId:pid})));const pending=rows.filter(r=>r.status==="pending");host.innerHTML=pending.length?pending.map(r=>{const product=activeStore().products.find(p=>p.id===r.productId);return `<article class="customer-notice"><b>${esc(product?.name||"محصول حذف‌شده")}</b><div>مشتری: ${esc(r.username)} · ${"★".repeat(Number(r.rating)||0)}</div><p>${esc(r.comment)}</p><small>${r.date?new Date(r.date).toLocaleString("fa-IR"):""}</small><div class="row" style="margin-top:8px"><button class="small" onclick="moderateReview('${esc(r.productId)}','${esc(r.id)}','approved')">تأیید و انتشار</button><button class="small danger" onclick="moderateReview('${esc(r.productId)}','${esc(r.id)}','rejected')">رد نظر</button></div></article>`}).join(""):'<div class="empty">نظر در انتظار بررسی وجود ندارد.</div>';}
 function moderateReview(pid,rid,status){const all=allCustomerReviews(),rows=all[pid]||[],r=rows.find(x=>x.id===rid);if(!r)return;r.status=status;localStorage.setItem(CUSTOMER_REVIEWS_KEY,JSON.stringify(all));renderManagerReviews();alert(status==="approved"?"نظر تأیید و منتشر شد.":"نظر رد شد.")}
-function renderManagerStoreRequests(){const price=$("managerMonthlyPrice"),host=$("managerStoreRequests");if(price)price.value=monthlyStorePrice();if(!host)return;const rows=readStoreRequests();host.innerHTML=rows.length?rows.slice().reverse().map(r=>`<article class="customer-notice"><b>${esc(r.storeName)}</b><div>درخواست‌دهنده: ${esc(r.username)}</div><p>${esc(r.description||"بدون توضیح")}</p><div>هزینه ماهانه: ${money(r.monthlyPrice||monthlyStorePrice())}</div><div>وضعیت: <b>${esc(r.statusLabel||r.status)}</b></div>${r.status==="pending"?`<div class="row" style="margin-top:8px"><button class="small" onclick="decideStoreRequest('${r.id}','approved')">تأیید درخواست</button><button class="small danger" onclick="decideStoreRequest('${r.id}','rejected')">رد درخواست</button></div>`:r.status==="approved"?`<button class="small" style="margin-top:8px" onclick="activateDemoSubscription('${r.id}')">فعال‌سازی آزمایشی یک‌ماهه</button>`:r.status==="demo_active"?`<div class="muted">اعتبار آزمایشی تا ${new Date(r.expiresAt).toLocaleDateString("fa-IR")}</div>`:""}</article>`).join(""):'<div class="empty">هنوز درخواستی ثبت نشده است.</div>'}
+function renderManagerStoreRequests(){const price=$("managerMonthlyPrice"),host=$("managerStoreRequests");if(price)price.value=monthlyStorePrice();if(!host)return;const rows=readStoreRequests();host.innerHTML=rows.length?rows.slice().reverse().map(r=>`<article class="customer-notice" data-v45-store-request="${esc(r.id)}"><b>${esc(r.storeName)}</b><div>درخواست‌دهنده: ${esc(r.username)}</div><p>${esc(r.description||"بدون توضیح")}</p><div>هزینه ماهانه: ${money(r.monthlyPrice||monthlyStorePrice())}</div><div>وضعیت: <b>${esc(r.statusLabel||r.status)}</b></div>${r.status==="pending"?`<div class="row" style="margin-top:8px"><button class="small" onclick="decideStoreRequest('${r.id}','approved')">تأیید درخواست</button><button class="small danger" onclick="decideStoreRequest('${r.id}','rejected')">رد درخواست</button></div>`:r.status==="approved"?`<button class="small" style="margin-top:8px" onclick="activateDemoSubscription('${r.id}')">فعال‌سازی آزمایشی یک‌ماهه</button>`:r.status==="demo_active"?`<div class="muted">اعتبار آزمایشی تا ${new Date(r.expiresAt).toLocaleDateString("fa-IR")}</div><div class="row" style="margin-top:8px"><span class="v45-plus-state" data-v45-plus-state="${esc(r.id)}">Plus</span><button class="small" onclick="vitrinexAdminActivateCustomerPlus('${r.id}',30)">فعال‌سازی Plus یک‌ماهه</button><button class="small secondary" onclick="vitrinexAdminActivateCustomerPlus('${r.id}',90)">سه‌ماهه</button><button class="small danger" onclick="vitrinexAdminDeactivateCustomerPlus('${r.id}')">قطع Plus</button></div>`:""}</article>`).join(""):'<div class="empty">هنوز درخواستی ثبت نشده است.</div>'}
 function decideStoreRequest(id,status){const rows=readStoreRequests(),r=rows.find(x=>x.id===id);if(!r)return;r.status=status;r.statusLabel=status==="approved"?"تأیید مدیر؛ در انتظار پرداخت واقعی":"رد شده توسط مدیر";writeStoreRequests(rows);renderManagerStoreRequests()}
 function activateDemoSubscription(id){const rows=readStoreRequests(),r=rows.find(x=>x.id===id);if(!r||r.status!=="approved")return;const start=new Date(),end=new Date(start);end.setMonth(end.getMonth()+1);r.status="demo_active";r.statusLabel="فعال آزمایشی (بدون پرداخت)";r.startedAt=start.toISOString();r.expiresAt=end.toISOString();r.storefrontId=r.storefrontId||("vy-"+String(r.id).replace(/[^a-zA-Z0-9]/g,"").slice(-10));r.productsSnapshot=JSON.parse(JSON.stringify(activeStore()?.products||[]));writeStoreRequests(rows);renderManagerStoreRequests();}
 const STORE_PRODUCTS_KEY="vitrinyar_store_products_v1";
@@ -3171,6 +3171,11 @@ img{max-width:100%}
    fresh.id='v41CustomerBar';fresh.setAttribute('aria-label','امکانات مشتری');
    featureLabels.forEach(([key,label])=>{
      const b=document.createElement('button');b.type='button';b.dataset.v43Feature=key;b.dataset.v41=key;b.textContent=label;
+     if(key==='add'){
+       const activeStore = currentAccount?.accountType==='customer' && typeof findMyActiveStoreRequest==='function' ? findMyActiveStoreRequest() : null;
+       // No active dedicated store means no product-creation shortcut.
+       if(!activeStore) b.hidden=true;
+     }
      fresh.appendChild(b);
    });
    bar.replaceWith(fresh);
@@ -3178,7 +3183,9 @@ img{max-width:100%}
      const b=e.target.closest('button[data-v43-feature]');if(!b)return;
      const key=b.dataset.v43Feature;
      if(key==='add'){
-       if(currentAccount?.accountType!=='customer'){pendingFeature=key;openLogin();return;}
+       if(currentAccount?.accountType!=='customer'){return;}
+       const activeStore = typeof findMyActiveStoreRequest==='function' ? findMyActiveStoreRequest() : null;
+       if(!activeStore){b.hidden=true;return;}
        window.vitrinexShowCustomerFeature('add');return;
      }
      if(currentAccount?.accountType!=='customer'){pendingFeature=key;openLogin();return;}
@@ -3195,8 +3202,19 @@ img{max-width:100%}
    if(currentAccount?.accountType!=='customer'){pendingFeature=key;openLogin();return;}
    const form=$('v41AddProductPanel');
    if(key==='add'){
-     root.querySelectorAll('.customer-page').forEach(el=>el.classList.remove('v41-active'));
-     form?.classList.add('open');
+     const activeStore = typeof findMyActiveStoreRequest==='function' ? findMyActiveStoreRequest() : null;
+     if(!activeStore){
+       const addButton=$('#v41CustomerBar')?.querySelector('[data-v43-feature="add"]');
+       if(addButton)addButton.hidden=true;
+       alert('برای افزودن محصول ابتدا باید فروشگاه اختصاصی شما توسط مدیر فعال شده باشد.');
+       return;
+     }
+     form?.classList.remove('open');
+     try{window.showCustomerPage('my-store')}catch(e){}
+     setTimeout(()=>{
+       try{window.openMyDemoStore(activeStore.id)}catch(e){}
+       $('myDemoStorePreview')?.scrollIntoView({behavior:'smooth',block:'start'});
+     },80);
    }else{
      form?.classList.remove('open');
      const allowed=['home','cart','orders','billing','offers','notifications','favorites','support','profile','my-store','rewards','compare','returns','addresses'];
@@ -3224,6 +3242,122 @@ img{max-width:100%}
    renderNav();
  };
  renderNav();
+})();
+</script>
+
+<script id="vitrinex-v44-refresh-add-product-visibility">
+(function(){
+ const baseShow=window.showCustomerPage;
+ if(typeof baseShow==='function'){
+   window.showCustomerPage=function(page){
+     const result=baseShow.apply(this,arguments);
+     if(page==='my-store'){
+       setTimeout(()=>{
+         const bar=document.getElementById('v41CustomerBar');
+         const add=bar&&bar.querySelector('[data-v43-feature="add"]');
+         if(add) add.hidden=!(window.currentAccount?.accountType==='customer' && typeof findMyActiveStoreRequest==='function' && findMyActiveStoreRequest());
+       },0);
+     }
+     return result;
+   };
+ }
+})();
+</script>
+
+<style id="vitrinex-v45-store-management">
+.v45-store-dashboard{margin:16px 0;padding:18px;border:1px solid #e2eaf4;border-radius:16px;background:linear-gradient(145deg,#f8fbff,#fff)}
+.v45-store-dashboard h3,.v45-smart-card h3{margin:0 0 8px;color:#203a5a}
+.v45-store-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.v45-store-stat{padding:13px;border:1px solid #e5edf6;border-radius:12px;background:#fff}
+.v45-store-stat small{display:block;color:#74839a;font-size:11px}
+.v45-store-stat strong{display:block;margin-top:5px;font-size:20px;color:#244d7d}
+.v45-smart-card{margin-top:14px;padding:16px;border:1px solid #e5eaf2;border-radius:14px;background:#fff}
+.v45-smart-lock{padding:14px;border-radius:12px;background:#f4f6fa;color:#65748a}
+.v45-smart-card button{border-radius:9px}
+.v45-plus-state{font-size:11px;color:#61738a;padding:5px 8px;border-radius:8px;background:#f0f3f8}
+.v45-plus-state.active{background:#e7f7ef;color:#16734c}
+@media(max-width:620px){.v45-store-stats{grid-template-columns:1fr}.v45-store-stat{display:flex;justify-content:space-between;align-items:center}}
+</style>
+<script id="vitrinex-v45-store-management-plus">
+(function(){
+ const PLUS_KEY='vitrinex_plus_entitlements_v1',REQUEST_KEY='vitrinex_customer_plus_requests_v1',STORE_KEY='vitrinyar_store_requests_v1';
+ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'')||fallback}catch(e){return fallback}};
+ const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+ const plusKey=id=>'customer-store:'+String(id);
+ function plusFor(id){const row=read(PLUS_KEY,{})[plusKey(id)];return !!(row&&row.active===true&&(!row.expiresAt||Date.parse(row.expiresAt)>Date.now()));}
+ function requestPlus(id){
+   const store=typeof findMyActiveStoreRequest==='function'?findMyActiveStoreRequest():null;
+   if(!store||store.id!==id)return alert('فروشگاه فعال شما پیدا نشد.');
+   if(plusFor(id))return alert('اشتراک Plus این فروشگاه فعال است.');
+   const all=read(REQUEST_KEY,{});all[id]={storeId:id,username:currentAccount?.username||'',requestedAt:new Date().toISOString(),status:'pending'};write(REQUEST_KEY,all);
+   alert('درخواست اشتراک Plus ثبت شد. پرداخت آنلاین هنوز متصل نیست؛ فعلاً مدیر می‌تواند دسترسی آزمایشی را فعال کند.');
+   renderCustomerStoreManagement(id);
+ }
+ window.vitrinexRequestCustomerPlus=requestPlus;
+ window.vitrinexAdminActivateCustomerPlus=function(id,days){
+   if(currentAccount?.accountType!=='manager')return alert('فقط مدیر اصلی می‌تواند اشتراک را فعال کند.');
+   const rows=read(STORE_KEY,[]),r=rows.find(x=>x.id===id&&x.status==='demo_active');if(!r)return alert('فروشگاه فعال پیدا نشد.');
+   const d=Math.max(1,Math.min(365,Number(days)||30)),start=new Date(),end=new Date(start);end.setDate(end.getDate()+d);
+   const all=read(PLUS_KEY,{});all[plusKey(id)]={active:true,startedAt:start.toISOString(),expiresAt:end.toISOString(),days:d,activatedBy:currentAccount.username};write(PLUS_KEY,all);
+   const req=read(REQUEST_KEY,{});if(req[id])req[id].status='active';write(REQUEST_KEY,req);
+   alert('Plus برای فروشگاه اختصاصی فعال شد.');if(typeof renderManagerStoreRequests==='function')renderManagerStoreRequests();
+ };
+ window.vitrinexAdminDeactivateCustomerPlus=function(id){
+   if(currentAccount?.accountType!=='manager')return alert('فقط مدیر اصلی می‌تواند اشتراک را تغییر دهد.');
+   const all=read(PLUS_KEY,{});all[plusKey(id)]={...(all[plusKey(id)]||{}),active:false,expiresAt:null};write(PLUS_KEY,all);
+   alert('اشتراک Plus این فروشگاه غیرفعال شد.');if(typeof renderManagerStoreRequests==='function')renderManagerStoreRequests();
+ };
+ function renderCustomerStoreManagement(id){
+   const r=read(STORE_KEY,[]).find(x=>x.id===id&&x.username===currentAccount?.username&&x.status==='demo_active');
+   const host=document.getElementById('myDemoStorePreview');if(!r||!host)return;
+   const products=typeof myStoreProducts==='function'?myStoreProducts(r):[];
+   const stock=products.reduce((n,p)=>n+(Number(p.stock)||0),0),low=products.filter(p=>(Number(p.stock)||0)<=3).length;
+   const plus=plusFor(id),info=read(PLUS_KEY,{})[plusKey(id)],until=info?.expiresAt?new Date(info.expiresAt).toLocaleDateString('fa-IR'):'—';
+   let panel=document.getElementById('v45StoreManagement');
+   if(!panel){panel=document.createElement('section');panel.id='v45StoreManagement';panel.className='v45-store-dashboard';host.insertBefore(panel,host.firstChild);}
+   panel.innerHTML=`
+     <h3>مدیریت فروشگاه اختصاصی</h3>
+     <p class="muted">امکانات پایه مدیریت برای همه فروشگاه‌های فعال در دسترس است؛ ابزارهای هوشمند به Plus نیاز دارند.</p>
+     <div class="v45-store-stats">
+       <div class="v45-store-stat"><small>تعداد محصولات</small><strong>${products.length.toLocaleString('fa-IR')}</strong></div>
+       <div class="v45-store-stat"><small>مجموع موجودی</small><strong>${stock.toLocaleString('fa-IR')}</strong></div>
+       <div class="v45-store-stat"><small>محصولات با موجودی کم (۳ یا کمتر)</small><strong>${low.toLocaleString('fa-IR')}</strong></div>
+     </div>
+     <div class="v45-smart-card">
+       <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+         <h3>مدیریت هوشمند فروشگاه</h3><span class="v45-plus-state ${plus?'active':''}">${plus?'Plus فعال':'ویژه Vitrinex Plus'}</span>
+       </div>
+       ${plus?`
+         <p>گزارش‌های هوشمند مبتنی بر اطلاعات محصولات فروشگاه:</p>
+         <ul>
+           <li>محصولات کم‌موجودی: <b>${low.toLocaleString('fa-IR')}</b></li>
+           <li>محصولات بدون موجودی: <b>${products.filter(p=>(Number(p.stock)||0)===0).length.toLocaleString('fa-IR')}</b></li>
+           <li>محصولات دارای تخفیف: <b>${products.filter(p=>Number(p.discount)>0).length.toLocaleString('fa-IR')}</b></li>
+         </ul>
+         <p class="muted">اعتبار Plus تا: ${until}. این گزارش‌ها فعلاً محاسباتی و محلی‌اند و به سرویس هوش مصنوعی متصل نیستند.</p>
+       `:`
+         <div class="v45-smart-lock">
+           <b>این بخش ویژه مشترکان Plus است.</b>
+           <p>برای استفاده از تحلیل‌ها و پیشنهادهای هوشمند مدیریت فروشگاه، اشتراک Vitrinex Plus لازم است.</p>
+           <button type="button" onclick="vitrinexRequestCustomerPlus('${String(id).replace(/'/g,"")}')">درخواست اشتراک Plus</button>
+           <p class="muted" style="margin-top:8px">درگاه پرداخت هنوز متصل نیست؛ این دکمه فقط درخواست آزمایشی ثبت می‌کند.</p>
+         </div>
+       `}
+     </div>`;
+ }
+ window.vitrinexRenderCustomerStoreManagement=renderCustomerStoreManagement;
+ const baseOpen=window.openMyDemoStore;
+ if(typeof baseOpen==='function'){window.openMyDemoStore=function(id){const result=baseOpen.apply(this,arguments);setTimeout(()=>renderCustomerStoreManagement(id),0);return result;};}
+ const baseRender=window.renderManagerStoreRequests;
+ if(typeof baseRender==='function'){window.renderManagerStoreRequests=function(){
+   const result=baseRender.apply(this,arguments);
+   document.querySelectorAll('[data-v45-store-request]').forEach(card=>{
+     const id=card.getAttribute('data-v45-store-request'),state=card.querySelector('[data-v45-plus-state]');if(!state)return;
+     const row=read(PLUS_KEY,{})[plusKey(id)],active=!!(row&&row.active===true&&(!row.expiresAt||Date.parse(row.expiresAt)>Date.now()));
+     state.textContent=active?'Plus فعال تا '+(row.expiresAt?new Date(row.expiresAt).toLocaleDateString('fa-IR'):'بدون تاریخ پایان'):'Plus غیرفعال';
+     state.classList.toggle('active',active);
+   });return result;
+ };}
 })();
 </script>
 
