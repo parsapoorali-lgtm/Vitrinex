@@ -2749,5 +2749,171 @@ img{max-width:100%}
 })();
 </script>
 
+
+<style id="vitrinex-v39-customer-plus">
+/* Vitrinex v39: customer tools stay inside the marketplace homepage */
+#customerRoot.v39-customer-inline{
+  display:block!important;visibility:visible!important;
+  width:min(1180px,calc(100% - 36px));max-width:1180px;
+  margin:34px auto 28px;padding:20px;
+  background:linear-gradient(145deg,#fff,#f7f8ff);
+  border:1px solid #e5e9f3;border-radius:22px;
+  box-shadow:0 14px 36px rgba(25,40,70,.07);
+}
+#customerRoot.v39-customer-inline.hidden{display:none!important}
+#customerRoot.v39-customer-inline .customer-header{display:none!important}
+#customerRoot.v39-customer-inline .customer-hero{margin:0 0 14px}
+#customerRoot.v39-customer-inline .customer-nav{position:relative;top:auto}
+#customerRoot.v39-customer-inline .customer-page{min-height:100px}
+#customerRoot.v39-customer-inline .customer-footer{display:none}
+.v39-customer-label{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #e7eaf2}
+.v39-customer-label strong{font-size:16px;color:#17243a}
+.v39-customer-label span{font-size:11px;color:#77839a}
+.v39-plus-panel{margin:14px 0;padding:18px;border:1px solid #e5d7b5;border-radius:16px;background:linear-gradient(120deg,#fffaf0,#fff)}
+.v39-plus-panel h3{margin:0 0 8px;color:#72521b}
+.v39-plus-panel p{line-height:1.9;color:#687386;font-size:12px}
+.v39-plus-status{display:inline-block;padding:6px 10px;border-radius:9px;background:#f0f2f7;color:#58647a;font-size:12px;font-weight:700}
+.v39-plus-status.active{background:#e6f7ef;color:#13734f}
+.v39-plus-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#page-insights.v39-locked{opacity:.55}
+@media(max-width:700px){
+ #customerRoot.v39-customer-inline{width:calc(100% - 18px);padding:12px;margin:18px auto}
+ #customerRoot.v39-customer-inline .customer-nav{gap:5px}
+ #customerRoot.v39-customer-inline .customer-nav button{flex:1 1 auto}
+}
+</style>
+<script id="vitrinex-v39-customer-plus-js">
+(function(){
+  const $=id=>document.getElementById(id);
+  const root=$("customerRoot"), auth=$("authScreen"), app=$("appRoot");
+  if(!root||!auth||!app)return;
+
+  // Customer account area is anchored inside the existing marketplace page,
+  // after the marketplace content and before its footer; it no longer covers the homepage.
+  const originalEnter=window.enterApp;
+  const originalLogout=window.logoutAccount;
+  const originalShowPage=window.showPage;
+  function placeCustomerArea(){
+    const footer=auth.querySelector(".vy-footer");
+    if(footer)auth.insertBefore(root,footer);
+    else auth.appendChild(root);
+    root.classList.add("v39-customer-inline");
+  }
+  window.enterApp=function(account){
+    if(account?.accountType!=="customer")return originalEnter.call(this,account);
+    try{workspace=loadWorkspace();}
+    catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return;}
+    currentAccount=account;
+    auth.classList.remove("hidden","vy-manager-mode");
+    $("marketAuthModal")?.classList.add("hidden");
+    app.classList.remove("visible");app.classList.add("hidden");
+    placeCustomerArea();
+    root.classList.remove("hidden");
+    const label=$("customerAccountLabel");
+    if(label)label.textContent="حساب: "+account.username;
+    const action=$("vyAccountAction");
+    if(action){
+      action.textContent="حساب مشتری";
+      action.onclick=()=>root.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    showCustomerPage("home");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+  window.logoutAccount=function(){
+    const wasCustomer=currentAccount?.accountType==="customer";
+    originalLogout.call(this);
+    if(wasCustomer){
+      root.classList.add("hidden");
+      root.classList.remove("v39-customer-inline");
+      const action=$("vyAccountAction");
+      if(action){action.textContent="ورود | ثبت‌نام";action.onclick=()=>openMarketAuth("login");}
+    }
+  };
+
+  // Consistent brand naming inside the customer account.
+  const brand=root.querySelector(".customer-brand");
+  if(brand)brand.innerHTML='Vitrin<span>ex</span>';
+  const mark=root.querySelector(".customer-hero-mark");
+  if(mark)mark.textContent="VX";
+  const footerText=root.querySelector(".customer-footer span");
+  if(footerText)footerText.textContent="Vitrinex · حساب مشتری";
+
+  // Add a clear section title without creating another page or overlay.
+  if(!root.querySelector(".v39-customer-label")){
+    const label=document.createElement("div");
+    label.className="v39-customer-label";
+    label.innerHTML="<strong>امکانات حساب مشتری</strong><span>همه بخش‌ها در همین صفحه اصلی ویترینکس قرار دارند.</span>";
+    const hero=root.querySelector(".customer-hero");
+    if(hero)hero.parentNode.insertBefore(label,hero);
+  }
+
+  // Vitrinex Plus is an entitlement attached to the active store.
+  // It is intentionally demo/manual activation only; no payment is claimed.
+  const PLUS_KEY="vitrinex_plus_entitlements_v1";
+  function readPlus(){try{const v=JSON.parse(localStorage.getItem(PLUS_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
+  function writePlus(v){localStorage.setItem(PLUS_KEY,JSON.stringify(v))}
+  function storeId(){return String(activeStore()?.id||"default-store")}
+  function plusInfo(){const row=readPlus()[storeId()];if(!row)return null;const active=row.active===true&&(!row.expiresAt||Date.parse(row.expiresAt)>Date.now());return {...row,active}}
+  function hasPlus(){return !!plusInfo()?.active}
+  function renderPlusPanel(){
+    const host=$("page-subscriptions");if(!host)return;
+    let panel=$("v39PlusManager");
+    if(!panel){
+      panel=document.createElement("div");
+      panel.id="v39PlusManager";
+      panel.className="v39-plus-panel";
+      host.insertBefore(panel,host.firstChild);
+    }
+    const info=plusInfo();
+    const until=info?.expiresAt?new Date(info.expiresAt).toLocaleDateString("fa-IR"):"—";
+    panel.innerHTML=`<h3>Vitrinex Plus · اشتراک هوشمند فروشگاه</h3>
+      <p>امکانات پیشرفته هوشمندی فروش فقط برای فروشگاه دارای Plus فعال می‌شود. فعال‌سازی فعلاً آزمایشی و دستی است؛ پرداخت واقعی انجام نمی‌شود و با پایان اعتبار، دسترسی بسته می‌شود.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="v39-plus-status ${info?.active?'active':''}">${info?.active?'Plus فعال است':'Plus فعال نیست'}</span>
+        <span class="muted">اعتبار تا: ${until}</span>
+      </div>
+      <div class="v39-plus-actions">
+        <button type="button" onclick="vitrinexActivatePlus(30)">فعال‌سازی آزمایشی ۳۰ روزه</button>
+        <button type="button" class="secondary" onclick="vitrinexActivatePlus(90)">فعال‌سازی آزمایشی ۹۰ روزه</button>
+        <button type="button" class="danger" onclick="vitrinexDeactivatePlus()">قطع اشتراک Plus</button>
+      </div>`;
+  }
+  window.vitrinexActivatePlus=function(days){
+    if(currentAccount?.accountType!=="manager")return alert("فقط مدیر اصلی می‌تواند Plus را فعال کند.");
+    const d=Math.max(1,Math.min(365,Number(days)||30)),start=new Date(),end=new Date(start);
+    end.setDate(end.getDate()+d);
+    const all=readPlus();all[storeId()]={active:true,startedAt:start.toISOString(),expiresAt:end.toISOString(),days:d,activatedBy:currentAccount.username};
+    writePlus(all);renderPlusPanel();
+    alert("اشتراک آزمایشی Vitrinex Plus فعال شد.");
+  };
+  window.vitrinexDeactivatePlus=function(){
+    if(currentAccount?.accountType!=="manager")return alert("فقط مدیر اصلی می‌تواند Plus را تغییر دهد.");
+    const all=readPlus();all[storeId()]={...(all[storeId()]||{}),active:false,expiresAt:null};
+    writePlus(all);renderPlusPanel();alert("دسترسی Plus این فروشگاه غیرفعال شد.");
+  };
+  window.showPage=function(page){
+    if(page==="insights"&&!hasPlus()){
+      if(originalShowPage)originalShowPage("subscriptions");
+      renderPlusPanel();
+      alert("هوشمندی فروش یکی از امکانات Vitrinex Plus است. ابتدا اشتراک آزمایشی را از بخش اشتراک‌ها فعال کن.");
+      return;
+    }
+    if(originalShowPage)originalShowPage(page);
+    if(page==="subscriptions")renderPlusPanel();
+  };
+  // Re-check the Plus gate whenever the page loads or its navigation is used.
+  const insightsButton=document.querySelector('.nav button[data-page="insights"]');
+  if(insightsButton){
+    insightsButton.title="ویژه مشترکان Vitrinex Plus";
+    if(!insightsButton.querySelector(".v39-plus-tag")){
+      const tag=document.createElement("small");tag.className="v39-plus-tag";tag.textContent="PLUS";
+      tag.style.cssText="margin-right:6px;padding:2px 5px;border-radius:6px;background:#d9bd7b;color:#493514;font-size:9px";
+      insightsButton.appendChild(tag);
+    }
+  }
+  if(currentAccount?.accountType==="manager")renderPlusPanel();
+})();
+</script>
+
 </body>
 </html>
