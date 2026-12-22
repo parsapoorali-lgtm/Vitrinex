@@ -998,19 +998,20 @@ button,input,textarea,select{font-family:inherit}
         <p class="muted" style="text-align:center">ورود یا ساخت حساب مشتری</p>
         <div class="auth-tabs"><button id="loginTab" onclick="setAuthMode('login')">ورود</button><button id="registerTab" class="inactive" onclick="setAuthMode('register')">ثبت‌نام</button></div>
         <div id="authLogin">
-          <label>نام کاربری</label><input id="loginUser" autocomplete="username" placeholder="نام کاربری">
+          <label>ایمیل (برای مشتریان) یا نام کاربری مدیر</label><input id="loginUser" autocomplete="username" placeholder="ایمیل یا نام کاربری مدیر">
           <label>رمز عبور</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')loginAccount()">
           <button style="width:100%;margin-top:16px" onclick="loginAccount()">ورود به حساب</button>
         </div>
         <div id="authRegister" class="hidden">
-          <div class="notice" style="margin-bottom:12px">ثبت‌نام عمومی فقط برای مشتریان فعال است. ساخت حساب مدیر از این صفحه امکان‌پذیر نیست.</div>
+          <div class="notice" style="margin-bottom:12px">ثبت‌نام عمومی فقط حساب مشتری می‌سازد. ساخت حساب مدیر از این صفحه امکان‌پذیر نیست.</div>
           <label>نام کاربری</label><input id="registerUser" maxlength="24" autocomplete="username" placeholder="حداقل ۳ حرف یا عدد">
+          <label>ایمیل</label><input id="registerEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required>
           <label>رمز عبور</label><input id="registerPass" type="password" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر">
           <label>تکرار رمز عبور</label><input id="registerPass2" type="password" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کن" onkeydown="if(event.key==='Enter')registerAccount()">
-          <button style="width:100%;margin-top:16px" onclick="registerAccount()">ساخت حساب</button>
+          <button style="width:100%;margin-top:16px" onclick="registerAccount()">ساخت حساب مشتری</button>
         </div>
         <div id="authError" class="auth-error" role="alert"></div>
-        <div class="auth-note">این نسخه نمایشی است؛ حساب‌ها فقط در همین مرورگر ذخیره می‌شوند. برای حساب مشترک، ثبت سفارش و پرداخت واقعی، اتصال به سرور و پایگاه داده امن لازم است. از رمز عبور مهم یا تکراری استفاده نکن.</div>
+        <div class="auth-note">حساب مشتری با ایمیل و رمز عبور در Appwrite ساخته می‌شود. ورود مدیر همچنان از حساب مدیریتی موجود انجام می‌شود. سفارش و پرداخت واقعی هنوز فعال نیست.</div>
       </div>
     </div>
   </div>
@@ -1402,6 +1403,7 @@ button,input,textarea,select{font-family:inherit}
     <footer class="customer-footer">ویترینکس · پنل مشتریان <span>نسخه ۳۰ آزمایشی؛ اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</span></footer>
   </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <script>
 const KEY9="vitrinyar_workspace_v9";
 const KEY8="vitrinyar_workspace_v8";
@@ -1490,22 +1492,51 @@ function enterApp(account){
   $("accountLabel").textContent="حساب: "+account.username;
   refreshHeader();renderDashboard();
 }
+const VITRINEX_APPWRITE_ENDPOINT="https://fra.cloud.appwrite.io/v1";
+const VITRINEX_APPWRITE_PROJECT_ID="6b2956520021a79f25ab";
+let vitrinexAppwriteAccount=null;
+function getVitrinexAppwriteAccount(){
+  if(!window.Appwrite)throw new Error("کتابخانه Appwrite بارگذاری نشده است. اتصال اینترنت را بررسی و صفحه را تازه‌سازی کن.");
+  if(!vitrinexAppwriteAccount){
+    const client=new Appwrite.Client()
+      .setEndpoint(VITRINEX_APPWRITE_ENDPOINT)
+      .setProject(VITRINEX_APPWRITE_PROJECT_ID);
+    vitrinexAppwriteAccount=new Appwrite.Account(client);
+  }
+  return vitrinexAppwriteAccount;
+}
 async function registerAccount(){
-  const username=$("registerUser").value.trim(),pass=$("registerPass").value,pass2=$("registerPass2").value;
+  const username=$("registerUser").value.trim();
+  const email=$("registerEmail").value.trim().toLowerCase();
+  const pass=$("registerPass").value,pass2=$("registerPass2").value;
   const error=$("authError");error.textContent="";
   if(!/^[؀-ۿa-zA-Z0-9_-]{3,24}$/.test(username)){error.textContent="نام کاربری باید ۳ تا ۲۴ حرف یا عدد باشد.";return;}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){error.textContent="یک آدرس ایمیل معتبر وارد کن.";return;}
   if(pass.length<8){error.textContent="رمز عبور باید حداقل ۸ کاراکتر باشد.";return;}
   if(pass!==pass2){error.textContent="تکرار رمز عبور یکسان نیست.";return;}
   try{
-    const accounts=readAccounts();
-    if(accounts.some(a=>a.username.toLowerCase()===username.toLowerCase())){error.textContent="این نام کاربری قبلاً ساخته شده است.";return;}
-    // ثبت‌نام عمومی همیشه مشتری می‌سازد؛ نوع مدیر فقط برای حساب‌های مدیریتی از قبل موجود/مهاجرت‌یافته است.
-    const account={username,passwordHash:await passwordDigest(pass),accountType:"customer",createdAt:new Date().toISOString()};
-    accounts.push(account);
-    writeAccounts(accounts);
+    const accountService=getVitrinexAppwriteAccount();
+    const created=await accountService.create({
+      userId:Appwrite.ID.unique(),
+      email,
+      password:pass,
+      name:username
+    });
+    await accountService.createEmailPasswordSession({email,password:pass});
+    const signedIn=await accountService.get();
+    const account={
+      username,
+      email:signedIn.email||email,
+      appwriteUserId:signedIn.$id||created.$id,
+      accountType:"customer",
+      createdAt:new Date().toISOString()
+    };
+    // هیچ رمز عبوری در localStorage ذخیره نمی‌شود؛ Appwrite مدیریت اعتبارنامه را بر عهده دارد.
     enterApp(account);
-    if(currentAccount)alert("حساب ساخته شد. اطلاعات حساب در همین مرورگر ذخیره می‌شود.");
-  }catch(e){error.textContent=e.message||"ساخت حساب انجام نشد.";}
+    if(currentAccount)alert("حساب مشتری با موفقیت در Appwrite ساخته شد.");
+  }catch(e){
+    error.textContent=e?.message||"ساخت حساب انجام نشد. ایمیل و تنظیمات Appwrite را بررسی کن.";
+  }
 }
 function readLegacyAccounts(){
   const raw=localStorage.getItem("vitrinyar_users_v10");
@@ -1515,19 +1546,35 @@ function readLegacyAccounts(){
   return parsed.filter(a=>a&&typeof a.username==="string"&&typeof a.password==="string");
 }
 async function loginAccount(){
-  const username=$("loginUser").value.trim(),pass=$("loginPass").value,error=$("authError");
+  const identifier=$("loginUser").value.trim(),pass=$("loginPass").value,error=$("authError");
   error.textContent="";
-  if(!username||!pass){error.textContent="نام کاربری و رمز عبور را وارد کن.";return;}
+  if(!identifier||!pass){error.textContent="ایمیل و رمز عبور را وارد کن؛ مدیر می‌تواند نام کاربری خود را وارد کند.";return;}
   try{
+    // مشتریان جدید با ایمیل وارد می‌شوند؛ حساب مدیر قدیمی همچنان با نام کاربری کار می‌کند.
+    if(identifier.includes("@")){
+      const accountService=getVitrinexAppwriteAccount();
+      await accountService.createEmailPasswordSession({email:identifier.toLowerCase(),password:pass});
+      const user=await accountService.get();
+      const account={
+        username:user.name||user.email,
+        email:user.email,
+        appwriteUserId:user.$id,
+        accountType:"customer",
+        createdAt:user.$createdAt||new Date().toISOString()
+      };
+      enterApp(account);
+      return;
+    }
+
     const hash=await passwordDigest(pass);
     const accounts=readAccounts();
-    let account=accounts.find(a=>a.username.toLowerCase()===username.toLowerCase()&&a.passwordHash===hash);
+    let account=accounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.passwordHash===hash);
     if(account){enterApp(account);return;}
 
-    // سازگاری با حساب‌های نسخه ۱۰؛ کلید قدیمی فقط خوانده می‌شود و حذف یا بازنویسی نمی‌شود.
+    // سازگاری با حساب‌های مدیریتی نسخه ۱۰؛ کلید قدیمی فقط خوانده می‌شود.
     const legacyAccounts=readLegacyAccounts();
     const legacy=legacyAccounts.find(a=>
-      a.username.toLowerCase()===username.toLowerCase() && a.password===pass
+      a.username.toLowerCase()===identifier.toLowerCase() && a.password===pass
     );
     if(legacy){
       const migrated={
@@ -1540,16 +1587,16 @@ async function loginAccount(){
         ...(typeof legacy.storeName==="string"?{storeName:legacy.storeName}:{}),
         ...(typeof legacy.email==="string"?{email:legacy.email}:{})
       };
-      const existingIndex=accounts.findIndex(a=>a.username.toLowerCase()===username.toLowerCase());
+      const existingIndex=accounts.findIndex(a=>a.username.toLowerCase()===identifier.toLowerCase());
       if(existingIndex>=0)accounts[existingIndex]=migrated;
       else accounts.push(migrated);
       writeAccounts(accounts);
       enterApp(migrated);
-      if(currentAccount)alert("حساب قدیمی با موفقیت شناسایی و به قالب جدید منتقل شد. نسخه قدیمی حساب نیز دست‌نخورده باقی ماند.");
+      if(currentAccount)alert("حساب قدیمی مدیر شناسایی و به قالب جدید منتقل شد.");
       return;
     }
     error.textContent="نام کاربری یا رمز عبور اشتباه است.";
-  }catch(e){error.textContent=e.message||"ورود انجام نشد.";}
+  }catch(e){error.textContent=e?.message||"ورود انجام نشد. ایمیل و رمز عبور را بررسی کن.";}
 }
 function logoutAccount(){
   if(!confirm("از حساب خارج می‌شوی؟"))return;
