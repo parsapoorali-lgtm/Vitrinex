@@ -1514,7 +1514,7 @@ async function registerAccount(){
   try{
     const service=getVitrinexAppwriteAccount();
     const created=await service.create({userId:Appwrite.ID.unique(),email,password:pass,name:username});
-    await service.createEmailPasswordSession({email,password:pass});
+    await ensureVitrinexSession(service,email,pass);
     const user=await service.get();
     enterApp({username,email:user.email||email,appwriteUserId:user.$id||created.$id,accountType:"customer",createdAt:new Date().toISOString()});
     if(currentAccount)alert("حساب مشتری با موفقیت در Appwrite ساخته شد.");
@@ -1529,6 +1529,24 @@ function readLegacyAccounts(){
 }
 const VITRINEX_FUNCTION_ID="6b298ed80014ee67295f";
 const VITRINEX_MANAGER_EMAIL_KEY="vitrinex_manager_email_v1";
+async function ensureVitrinexSession(service,email,password){
+  let activeUser=null;
+  try{
+    activeUser=await service.get();
+  }catch(e){
+    const code=Number(e?.code);
+    if(code!==401&&code!==404)throw e;
+  }
+  if(activeUser&&String(activeUser.email||"").toLowerCase()!==String(email).toLowerCase()){
+    await service.deleteSession({sessionId:"current"});
+    activeUser=null;
+  }
+  if(!activeUser){
+    await service.createEmailPasswordSession({email,password});
+    activeUser=await service.get();
+  }
+  return activeUser;
+}
 async function checkVitrinexManagerRole(service){
   const token=await service.createJWT();
   const response=await fetch(VITRINEX_APPWRITE_ENDPOINT+"/functions/"+VITRINEX_FUNCTION_ID+"/executions",{
@@ -1599,7 +1617,7 @@ async function loginAccount(){
     }
     if(identifier.includes("@")){
       const service=getVitrinexAppwriteAccount();
-      await service.createEmailPasswordSession({email:identifier.toLowerCase(),password:pass});
+      await ensureVitrinexSession(service,identifier.toLowerCase(),pass);
       const user=await service.get();
       enterApp({username:user.name||user.email,email:user.email,appwriteUserId:user.$id,accountType:"customer",createdAt:user.$createdAt||new Date().toISOString()});
       return;
