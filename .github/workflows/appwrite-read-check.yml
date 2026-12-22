@@ -33,7 +33,7 @@ jobs:
               -H "X-Appwrite-Project: $project" \
               -H "X-Appwrite-Key: $APPWRITE_API_KEY" \
               -H "Content-Type: application/json" \
-              "$endpoint/databases/$database/tables/$table/rows?queries%5B%5D=limit%281%29")"
+              "$endpoint/tablesdb/$database/tables/$table/rows?queries%5B%5D=limit%281%29")"
 
             total="$(printf '%s' "$response" | jq -r '.total // "unknown"')"
             echo "  Accessible; total rows: $total"
