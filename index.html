@@ -3610,3 +3610,83 @@ img{max-width:100%}
   #appRoot:not(.visible) { display: none !important; }
 }
 </style>
+
+
+
+<style id="vitrinex-auth-refresh-2026">
+/* Vitrinex authentication refresh */
+#marketAuthModal .auth-brand{font-size:29px;font-weight:900;letter-spacing:.4px;color:#17263c!important}
+#marketAuthModal .auth-brand span{color:#bd9345!important}
+#marketAuthModal .auth-card{padding:27px!important;background:linear-gradient(180deg,#fff 0%,#fffdf8 100%)}
+#marketAuthModal .auth-brand:before{content:"V";display:grid;place-items:center;width:48px;height:48px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,#182b45,#4c4a9d);color:#e7c77f;font-size:25px;box-shadow:0 8px 20px #182b4530}
+#marketAuthModal .auth-tabs{padding:5px;background:#f2f4f8;border-radius:14px;gap:5px}
+#marketAuthModal .auth-tabs button{border-radius:10px;min-height:42px}
+#marketAuthModal .auth-tabs button.inactive{background:transparent!important;color:#6b7485!important;box-shadow:none!important;border-color:transparent!important}
+#marketAuthModal label{font-weight:700;color:#35445a;margin-top:14px}
+#marketAuthModal input{min-height:45px;border:1px solid #dfe5ee;background:#fff;border-radius:12px}
+#marketAuthModal input:focus{border-color:#9c8be9;box-shadow:0 0 0 3px #8e7ce51c}
+#marketAuthModal .vxa-password-wrap{position:relative}
+#marketAuthModal .vxa-password-wrap input{padding-left:76px}
+#marketAuthModal .vxa-eye{position:absolute;left:7px;top:7px;padding:6px 9px!important;border-radius:8px!important;background:#f0f2f7!important;color:#46536a!important;font-size:11px!important;box-shadow:none!important;border:0!important}
+#marketAuthModal .vxa-trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0 4px}
+#marketAuthModal .vxa-trust span{padding:9px 5px;text-align:center;border:1px solid #e8edf4;border-radius:11px;background:#f8fafc;color:#536176;font-size:10px;line-height:1.7}
+#marketAuthModal .vxa-trust b{display:block;font-size:17px}
+#marketAuthModal .vxa-remember{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:#58657a;font-size:12px}
+#marketAuthModal .vxa-remember input{width:16px;min-height:16px;margin:0}
+#marketAuthModal .vxa-strength{height:5px;background:#edf0f5;border-radius:9px;margin-top:8px;overflow:hidden}
+#marketAuthModal .vxa-strength i{display:block;height:100%;width:0;background:#c58b45;transition:width .2s}
+#marketAuthModal .vxa-strength-label{font-size:10px;color:#778397;margin-top:5px}
+#marketAuthModal .auth-note{font-size:11px}
+@media(max-width:520px){#marketAuthModal .vy-auth-modal-card{width:100%;max-width:440px}#marketAuthModal .auth-card{padding:20px!important}#marketAuthModal .vxa-trust span{font-size:9px}}
+</style>
+<script id="vitrinex-auth-refresh-2026-js">
+(function(){
+ const $=id=>document.getElementById(id);
+ function addPasswordToggle(input){
+  if(!input||input.dataset.vxaReady)return;
+  input.dataset.vxaReady="1";
+  const wrap=document.createElement("div");wrap.className="vxa-password-wrap";
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  const btn=document.createElement("button");btn.type="button";btn.className="vxa-eye";btn.textContent="نمایش";
+  btn.setAttribute("aria-label","نمایش یا پنهان کردن رمز عبور");
+  btn.addEventListener("click",()=>{const show=input.type==="password";input.type=show?"text":"password";btn.textContent=show?"پنهان":"نمایش";});
+  wrap.appendChild(btn);
+ }
+ function install(){
+  const brand=document.querySelector("#marketAuthModal .auth-brand");
+  if(brand)brand.textContent="Vitrinex";
+  ["loginPass","registerPass","registerPass2"].forEach(id=>addPasswordToggle($(id)));
+  const login=$("authLogin");
+  if(login&&!$("vxaRemember")){
+   const row=document.createElement("label");row.className="vxa-remember";
+   row.innerHTML='<input id="vxaRemember" type="checkbox"><span>ایمیل ورود در این مرورگر به خاطر سپرده شود</span>';
+   const pass=$("loginPass")?.closest(".vxa-password-wrap");
+   (pass||login).insertAdjacentElement("afterend",row);
+   const saved=localStorage.getItem("vitrinex_login_email_hint_v1")||"";
+   if(saved&&$("loginUser")){$("loginUser").value=saved;$("vxaRemember").checked=true;}
+   $("vxaRemember").addEventListener("change",()=>{if(!$("vxaRemember").checked)localStorage.removeItem("vitrinex_login_email_hint_v1");});
+   $("loginUser")?.addEventListener("change",()=>{if($("vxaRemember").checked)localStorage.setItem("vitrinex_login_email_hint_v1",$("loginUser").value.trim());});
+  }
+  const card=document.querySelector("#marketAuthModal .auth-card");
+  if(card&&!$("vxaTrust")){
+   const trust=document.createElement("div");trust.id="vxaTrust";trust.className="vxa-trust";
+   trust.innerHTML='<span><b>🔒</b>ورود امن</span><span><b>👤</b>حساب مشتری</span><span><b>✦</b>تجربه ساده</span>';
+   const tabs=$("loginTab")?.parentElement;if(tabs)tabs.insertAdjacentElement("afterend",trust);
+  }
+  const reg=$("registerPass");
+  if(reg&&!$("vxaStrength")){
+   const meter=document.createElement("div");meter.innerHTML='<div id="vxaStrength" class="vxa-strength"><i></i></div><div id="vxaStrengthLabel" class="vxa-strength-label">قدرت رمز عبور</div>';
+   reg.closest(".vxa-password-wrap")?.insertAdjacentElement("afterend",meter);
+   reg.addEventListener("input",()=>{
+    const v=reg.value;let score=0;if(v.length>=8)score++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))score++;if(/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
+    const bar=$("vxaStrength")?.firstElementChild,label=$("vxaStrengthLabel");
+    if(bar)bar.style.width=(score*25)+"%";
+    if(label)label.textContent=!v?"قدرت رمز عبور":score<=1?"ضعیف":score<=2?"متوسط":score===3?"خوب":"قوی";
+   });
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
+ const observer=new MutationObserver(install);observer.observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),10000);
+})();
+</script>
