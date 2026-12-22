@@ -28,16 +28,20 @@ jobs:
 
           for table in stores products orders subscriptions; do
             echo "Checking table: $table"
-            response="$(curl --silent --show-error --fail-with-body \
-              --connect-timeout 15 --max-time 30 \
-              -H "X-Appwrite-Project: $project" \
-              -H "X-Appwrite-Key: $APPWRITE_API_KEY" \
-              -H "Content-Type: application/json" \
-              "$endpoint/tablesdb/$database/tables/$table/rows?queries%5B%5D=limit%281%29")"
+            response_file="$(mktemp)"
+            http_code="$(curl --silent --show-error               --connect-timeout 15 --max-time 30               -o "$response_file" -w "%{http_code}"               -H "X-Appwrite-Project: $project"               -H "X-Appwrite-Key: $APPWRITE_API_KEY"               -H "Accept: application/json"               "$endpoint/tablesdb/$database/tables/$table/rows")"
 
-            total="$(printf '%s' "$response" | jq -r '.total // "unknown"')"
+            if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+              echo "Appwrite returned HTTP $http_code for table: $table"
+              error_message="$(jq -r '.message // .type // "No error message in response"' "$response_file" 2>/dev/null || echo "Could not parse Appwrite error response")"
+              echo "Appwrite message: $error_message"
+              rm -f "$response_file"
+              exit 1
+            fi
+
+            total="$(jq -r '.total // "unknown"' "$response_file")"
             echo "  Accessible; total rows: $total"
-            unset response
+            rm -f "$response_file"
           done
 
           echo "All four Vitrinex tables passed the read-only check."
