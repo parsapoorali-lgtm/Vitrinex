@@ -1560,8 +1560,24 @@ async function migrateManagerToAppwrite(username,pass,error){
     // اگر حساب قبلاً ساخته شده باشد، ورود با همان ایمیل و رمز ادامه می‌یابد.
     if(![409,409.1].includes(Number(createError?.code)))throw createError;
   }
-  await service.createEmailPasswordSession({email,password:pass});
-  const user=await service.get();
+
+  // ابتدا نشست فعلی را بررسی می‌کنیم تا Appwrite برای نشست فعال، نشست دوم نسازد.
+  let user=null;
+  try{
+    user=await service.get();
+  }catch(sessionCheckError){
+    // نبود نشست فعال طبیعی است؛ در این حالت پایین‌تر نشست جدید می‌سازیم.
+    user=null;
+  }
+  if(user && String(user.email||"").toLowerCase()!==email){
+    // نشست فعال متعلق به حساب دیگری است؛ فقط همان نشست جاری را عوض می‌کنیم.
+    await service.deleteSession({sessionId:"current"});
+    user=null;
+  }
+  if(!user){
+    await service.createEmailPasswordSession({email,password:pass});
+    user=await service.get();
+  }
   localStorage.setItem(VITRINEX_MANAGER_EMAIL_KEY,email);
   if(!user.emailVerification){
     await service.createVerification({url:location.origin+location.pathname});
