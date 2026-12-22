@@ -3602,3 +3602,11 @@ img{max-width:100%}
   window.addEventListener("pageshow",refreshProfile);
 })();
 </script>
+
+
+<style id="vitrinex-mobile-auth-visibility-fix">
+/* Mobile layout must not force the admin app visible before authentication. */
+@media (max-width: 700px) {
+  #appRoot:not(.visible) { display: none !important; }
+}
+</style>
