@@ -1,0 +1,43 @@
+name: Appwrite database read check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Vitrinex tables (read-only)
+        shell: bash
+        env:
+          APPWRITE_API_KEY: ${{ secrets.APPWRITE_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${APPWRITE_API_KEY:-}" ]; then
+            echo "APPWRITE_API_KEY secret is missing."
+            exit 1
+          fi
+
+          endpoint="https://fra.cloud.appwrite.io/v1"
+          project="6b2956520021a79f25ab"
+          database="vitrinex_main"
+
+          for table in stores products orders subscriptions; do
+            echo "Checking table: $table"
+            response="$(curl --silent --show-error --fail-with-body \
+              --connect-timeout 15 --max-time 30 \
+              -H "X-Appwrite-Project: $project" \
+              -H "X-Appwrite-Key: $APPWRITE_API_KEY" \
+              -H "Content-Type: application/json" \
+              "$endpoint/databases/$database/tables/$table/rows?queries%5B%5D=limit%281%29")"
+
+            total="$(printf '%s' "$response" | jq -r '.total // "unknown"')"
+            echo "  Accessible; total rows: $total"
+            unset response
+          done
+
+          echo "All four Vitrinex tables passed the read-only check."
