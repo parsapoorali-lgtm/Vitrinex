@@ -3465,13 +3465,16 @@ img{max-width:100%}
   try{
     const service=getVitrinexAppwriteAccount();
     const user=await service.get();
-    const selectedCustomerEmail=(localStorage.getItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY)||"").trim().toLowerCase();
-    if(selectedCustomerEmail&&String(user.email||"").toLowerCase()!==selectedCustomerEmail){
-      await service.deleteSession({sessionId:"current"});
-      return;
-    }
-    if(!selectedCustomerEmail&&user.email)try{localStorage.setItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY,String(user.email).toLowerCase());}catch(e){}
     const savedManagerEmail=(localStorage.getItem(VITRINEX_MANAGER_EMAIL_KEY)||"").trim().toLowerCase();
+    const isSavedManager=!!savedManagerEmail&&String(user.email||"").toLowerCase()===savedManagerEmail;
+    if(!isSavedManager){
+      const selectedCustomerEmail=(localStorage.getItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY)||"").trim().toLowerCase();
+      if(selectedCustomerEmail&&String(user.email||"").toLowerCase()!==selectedCustomerEmail){
+        await service.deleteSession({sessionId:"current"});
+        return;
+      }
+      if(!selectedCustomerEmail&&user.email)try{localStorage.setItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY,String(user.email).toLowerCase());}catch(e){}
+    }
     if(savedManagerEmail&&String(user.email||"").toLowerCase()===savedManagerEmail){
       const verified=await checkVitrinexManagerRole(service);
       enterApp({username:"parsa",name:"مدیر اصلی",email:user.email,appwriteUserId:user.$id,accountType:"manager",authProvider:"appwrite",createdAt:user.$createdAt||new Date().toISOString()});
