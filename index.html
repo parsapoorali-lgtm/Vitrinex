@@ -1529,6 +1529,7 @@ function readLegacyAccounts(){
 }
 const VITRINEX_FUNCTION_ID="6b298ed80014ee67295f";
 const VITRINEX_MANAGER_EMAIL_KEY="vitrinex_manager_email_v1";
+const VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY="vitrinex_active_customer_email_v1";
 async function ensureVitrinexSession(service,email,password){
   let activeUser=null;
   try{
@@ -1545,7 +1546,13 @@ async function ensureVitrinexSession(service,email,password){
     await service.createEmailPasswordSession({email,password});
     activeUser=await service.get();
   }
+  if(String(activeUser?.email||"").toLowerCase()!==String(email||"").toLowerCase())throw new Error("نشست حساب انتخاب‌شده تأیید نشد؛ دوباره وارد شو.");
+  try{localStorage.setItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY,String(activeUser.email).toLowerCase());}catch(e){}
   return activeUser;
+}
+async function clearStaleVitrinexSession(){
+  try{await getVitrinexAppwriteAccount().deleteSession({sessionId:"current"});}
+  catch(e){if(![401,404].includes(Number(e?.code)))console.warn("Vitrinex old session cleanup:",e?.message||e);}
 }
 async function checkVitrinexManagerRole(service){
   const token=await service.createJWT();
@@ -1624,7 +1631,7 @@ async function loginAccount(){
     }
     const hash=await passwordDigest(pass),accounts=readAccounts();
     const account=accounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.passwordHash===hash);
-    if(account){enterApp(account);return;}
+    if(account){await clearStaleVitrinexSession();enterApp(account);return;}
     const legacyAccounts=readLegacyAccounts();
     const legacy=legacyAccounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.password===pass);
     if(legacy){
@@ -1633,7 +1640,7 @@ async function loginAccount(){
         ...(typeof legacy.storeName==="string"?{storeName:legacy.storeName}:{}),...(typeof legacy.email==="string"?{email:legacy.email}:{})};
       const index=accounts.findIndex(a=>a.username.toLowerCase()===identifier.toLowerCase());
       if(index>=0)accounts[index]=migrated;else accounts.push(migrated);
-      writeAccounts(accounts);enterApp(migrated);
+      writeAccounts(accounts);await clearStaleVitrinexSession();enterApp(migrated);
       if(currentAccount)alert("حساب قدیمی مدیر شناسایی و به قالب جدید منتقل شد.");return;
     }
     error.textContent="نام کاربری یا رمز عبور اشتباه است.";
@@ -3459,6 +3466,15 @@ img{max-width:100%}
     const service=getVitrinexAppwriteAccount();
     const user=await service.get();
     const savedManagerEmail=(localStorage.getItem(VITRINEX_MANAGER_EMAIL_KEY)||"").trim().toLowerCase();
+    const isSavedManager=!!savedManagerEmail&&String(user.email||"").toLowerCase()===savedManagerEmail;
+    if(!isSavedManager){
+      const selectedCustomerEmail=(localStorage.getItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY)||"").trim().toLowerCase();
+      if(selectedCustomerEmail&&String(user.email||"").toLowerCase()!==selectedCustomerEmail){
+        await service.deleteSession({sessionId:"current"});
+        return;
+      }
+      if(!selectedCustomerEmail&&user.email)try{localStorage.setItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY,String(user.email).toLowerCase());}catch(e){}
+    }
     if(savedManagerEmail&&String(user.email||"").toLowerCase()===savedManagerEmail){
       const verified=await checkVitrinexManagerRole(service);
       enterApp({username:"parsa",name:"مدیر اصلی",email:user.email,appwriteUserId:user.$id,accountType:"manager",authProvider:"appwrite",createdAt:user.$createdAt||new Date().toISOString()});
@@ -3557,5 +3573,32 @@ img{max-width:100%}
   }catch(e){if(msg)msg.textContent=e?.message||"تغییر رمز انجام نشد؛ رمز فعلی را بررسی کن.";}
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
+})();
+</script>
+
+
+<!-- Vitrinex final account/profile synchronization guard -->
+<script id="vitrinex-final-account-profile-guard">
+(function(){
+  const refreshProfile=()=>{try{if(typeof window.renderVitrinexGlobalProfile==="function")window.renderVitrinexGlobalProfile();}catch(e){console.warn("Vitrinex profile refresh:",e);}};
+  if(typeof window.enterApp==="function"){
+    const previousEnter=window.enterApp;
+    window.enterApp=function(){
+      const result=previousEnter.apply(this,arguments);
+      setTimeout(refreshProfile,0);
+      return result;
+    };
+  }
+  if(typeof window.logoutAccount==="function"){
+    const previousLogout=window.logoutAccount;
+    window.logoutAccount=function(){
+      const result=previousLogout.apply(this,arguments);
+      Promise.resolve(result).finally(()=>setTimeout(refreshProfile,0));
+      return result;
+    };
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refreshProfile,{once:true});
+  else refreshProfile();
+  window.addEventListener("pageshow",refreshProfile);
 })();
 </script>
