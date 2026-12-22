@@ -1,6 +1,9 @@
 name: Appwrite database read check
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -29,7 +32,12 @@ jobs:
           for table in stores products orders subscriptions; do
             echo "Checking table: $table"
             response_file="$(mktemp)"
-            http_code="$(curl --silent --show-error               --connect-timeout 15 --max-time 30               -o "$response_file" -w "%{http_code}"               -H "X-Appwrite-Project: $project"               -H "X-Appwrite-Key: $APPWRITE_API_KEY"               -H "Accept: application/json"               "$endpoint/tablesdb/$database/tables/$table/rows")"
+            http_code="$(curl --silent --show-error --connect-timeout 15 --max-time 30 \
+              -o "$response_file" -w "%{http_code}" \
+              -H "X-Appwrite-Project: $project" \
+              -H "X-Appwrite-Key: $APPWRITE_API_KEY" \
+              -H "Accept: application/json" \
+              "$endpoint/tablesdb/$database/tables/$table/rows")"
 
             if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
               echo "Appwrite returned HTTP $http_code for table: $table"
