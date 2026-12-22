@@ -1606,7 +1606,7 @@ async function loginAccount(){
 }
 async function logoutAccount(){
   if(!confirm("از حساب خارج می‌شوی؟"))return;
-  if(currentAccount?.accountType==="customer"){
+  if(currentAccount?.accountType==="customer"||currentAccount?.authProvider==="appwrite"){
     try{await getVitrinexAppwriteAccount().deleteSession({sessionId:"current"});}
     catch(e){$("authError").textContent=e?.message||"خروج از حساب انجام نشد؛ دوباره تلاش کن.";return;}
   }
@@ -3418,13 +3418,20 @@ img{max-width:100%}
  };}
 })();
 
-// بازیابی خودکار نشست معتبر مشتری پس از تازه‌سازی صفحه
+// بازیابی نشست Appwrite؛ مدیر فقط با تأیید نقش سمت سرور بازیابی می‌شود.
 (async function restoreVitrinexCustomerSession(){
   try{
-    const user=await getVitrinexAppwriteAccount().get();
+    const service=getVitrinexAppwriteAccount();
+    const user=await service.get();
+    const savedManagerEmail=(localStorage.getItem(VITRINEX_MANAGER_EMAIL_KEY)||"").trim().toLowerCase();
+    if(savedManagerEmail&&String(user.email||"").toLowerCase()===savedManagerEmail){
+      const verified=await checkVitrinexManagerRole(service);
+      enterApp({username:"parsa",name:"مدیر اصلی",email:user.email,appwriteUserId:user.$id,accountType:"manager",authProvider:"appwrite",createdAt:user.$createdAt||new Date().toISOString()});
+      return;
+    }
     enterApp({username:user.name||user.email,email:user.email,appwriteUserId:user.$id,accountType:"customer",createdAt:user.$createdAt||new Date().toISOString()});
   }catch(e){
-    // نبود نشست (معمولاً 401) طبیعی است و نیازی به پیام خطا ندارد.
+    // نبود نشست یا نقش مدیر تأییدنشده، ورود عادی مشتری/مدیر را باز می‌گذارد.
     if(e?.code && ![401,404].includes(Number(e.code)))console.warn("Vitrinex session restore:",e.message||e);
   }
 })();
