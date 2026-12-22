@@ -1526,10 +1526,60 @@ function readLegacyAccounts(){
   if(!Array.isArray(parsed))throw new Error("ساختار حساب‌های قدیمی قابل خواندن نیست؛ اطلاعات آن‌ها دست‌نخورده باقی مانده است.");
   return parsed.filter(a=>a&&typeof a.username==="string"&&typeof a.password==="string");
 }
+const VITRINEX_FUNCTION_ID="6b298ed80014ee67295f";
+const VITRINEX_MANAGER_EMAIL_KEY="vitrinex_manager_email_v1";
+async function checkVitrinexManagerRole(service){
+  const token=await service.createJWT();
+  const response=await fetch(VITRINEX_APPWRITE_ENDPOINT+"/functions/"+VITRINEX_FUNCTION_ID+"/executions",{
+    method:"POST",
+    headers:{"X-Appwrite-Project":VITRINEX_APPWRITE_PROJECT_ID,"Content-Type":"application/json"},
+    body:JSON.stringify({body:"",async:false,path:"/me",method:"POST",headers:{"x-appwrite-user-jwt":token.jwt}})
+  });
+  if(!response.ok)throw new Error("بررسی نقش مدیر در سرور انجام نشد. تنظیمات تابع Appwrite را بررسی کن.");
+  const execution=await response.json();
+  let result={};try{result=JSON.parse(execution.responseBody||"{}");}catch(e){}
+  if(!result.ok||result.isManager!==true)throw new Error("این حساب در سرور به‌عنوان مدیر اصلی تأیید نشده است. ایمیل مدیر باید در تنظیمات امن تابع Appwrite ثبت و تأیید ایمیل انجام شده باشد.");
+  return result.user;
+}
+async function migrateManagerToAppwrite(username,pass,error){
+  const existing=readAccounts().find(a=>a.username.toLowerCase()===username.toLowerCase());
+  const legacy=readLegacyAccounts().find(a=>a.username.toLowerCase()===username.toLowerCase()&&a.password===pass);
+  const localValid=!!(existing&&existing.passwordHash===await passwordDigest(pass))||!!legacy;
+  if(!localValid){error.textContent="نام کاربری یا رمز عبور مدیر اشتباه است.";return;}
+  let email=localStorage.getItem(VITRINEX_MANAGER_EMAIL_KEY)||"";
+  if(!email){
+    email=prompt("ایمیل واقعی مدیر اصلی را وارد کن. این ایمیل فقط در مرورگر ذخیره می‌شود:");
+    if(!email)return;
+    email=email.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){error.textContent="ایمیل معتبر نیست.";return;}
+  }
+  const service=getVitrinexAppwriteAccount();
+  try{
+    await service.create({userId:Appwrite.ID.unique(),email,password:pass,name:"parsa"});
+  }catch(createError){
+    // اگر حساب قبلاً ساخته شده باشد، ورود با همان ایمیل و رمز ادامه می‌یابد.
+    if(![409,409.1].includes(Number(createError?.code)))throw createError;
+  }
+  await service.createEmailPasswordSession({email,password:pass});
+  const user=await service.get();
+  localStorage.setItem(VITRINEX_MANAGER_EMAIL_KEY,email);
+  if(!user.emailVerification){
+    await service.createVerification({url:location.origin+location.pathname});
+    error.textContent="حساب مدیر ساخته شد. لینک تأیید را از ایمیل باز کن؛ سپس دوباره با نام کاربری parsa و همین رمز وارد شو.";
+    return;
+  }
+  const verified=await checkVitrinexManagerRole(service);
+  const manager={username:"parsa",name:"مدیر اصلی",email:user.email,appwriteUserId:user.$id,accountType:"manager",authProvider:"appwrite",createdAt:user.$createdAt||new Date().toISOString()};
+  enterApp(manager);
+}
 async function loginAccount(){
   const identifier=$("loginUser").value.trim(),pass=$("loginPass").value,error=$("authError");error.textContent="";
   if(!identifier||!pass){error.textContent="ایمیل و رمز عبور را وارد کن؛ مدیر می‌تواند نام کاربری خود را وارد کند.";return;}
   try{
+    if(identifier.toLowerCase()==="parsa"){
+      await migrateManagerToAppwrite("parsa",pass,error);
+      return;
+    }
     if(identifier.includes("@")){
       const service=getVitrinexAppwriteAccount();
       await service.createEmailPasswordSession({email:identifier.toLowerCase(),password:pass});
