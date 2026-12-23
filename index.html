@@ -1556,13 +1556,17 @@ async function clearStaleVitrinexSession(){
 }
 async function checkVitrinexManagerRole(service){
   const token=await service.createJWT();
-  const response=await fetch(VITRINEX_APPWRITE_ENDPOINT+"/functions/"+VITRINEX_FUNCTION_ID+"/executions",{
+  const client=new Appwrite.Client().setEndpoint(VITRINEX_APPWRITE_ENDPOINT).setProject(VITRINEX_APPWRITE_PROJECT_ID);
+  const functions=new Appwrite.Functions(client);
+  const execution=await functions.createExecution({
+    functionId:VITRINEX_FUNCTION_ID,
+    body:"",
+    async:false,
+    xpath:"/me",
     method:"POST",
-    headers:{"X-Appwrite-Project":VITRINEX_APPWRITE_PROJECT_ID,"Content-Type":"application/json"},
-    body:JSON.stringify({body:"",async:false,path:"/me",method:"POST",headers:{"x-appwrite-user-jwt":token.jwt}})
+    headers:{"x-appwrite-user-jwt":token.jwt}
   });
-  if(!response.ok)throw new Error("بررسی نقش مدیر در سرور انجام نشد. تنظیمات تابع Appwrite را بررسی کن.");
-  const execution=await response.json();
+  if(Number(execution.responseStatusCode||0)<200||Number(execution.responseStatusCode||0)>=300)throw new Error("بررسی نقش مدیر در سرور انجام نشد. کد پاسخ تابع: "+(execution.responseStatusCode||"نامشخص"));
   let result={};try{result=JSON.parse(execution.responseBody||"{}");}catch(e){}
   if(!result.ok||result.isManager!==true)throw new Error("این حساب در سرور به‌عنوان مدیر اصلی تأیید نشده است. ایمیل مدیر باید در تنظیمات امن تابع Appwrite ثبت و تأیید ایمیل انجام شده باشد.");
   return result.user;
