@@ -129,7 +129,9 @@ export default async ({ req, res, log, error }) => {
           imageUrl: typeof body.imageUrl === 'string' && /^https:\/\//i.test(body.imageUrl) ? body.imageUrl.slice(0, 2048) : ''
         };
         const row = await tablesDB.createRow({
-          databaseId, tableId: productTableId, rowId: ID.unique(), data,
+          databaseId, tableId: productTableId,
+          rowId: /^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(String(body.productId || '')) ? String(body.productId) : ID.unique(),
+          data,
           permissions: [
             Permission.read(Role.any()),
             Permission.update(Role.user(user.$id)),
