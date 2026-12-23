@@ -3280,6 +3280,107 @@ img{max-width:100%}
    return result;
   };
  }
+ const requestOwners=new Map(), reviewOwners=new Map();
+ const requestPayloads=new Map(), reviewPayloads=new Map();
+ async function managerRecords(key){
+  const result=await call("/app-data/admin-list",{dataKey:"local:"+key});
+  return (result.records||[]).filter(r=>r.ownerId!==currentAccount?.appwriteUserId);
+ }
+ async function adminSave(ownerId,key,payload){
+  return call("/app-data/admin-save",{ownerId,dataKey:"local:"+key,payload:JSON.stringify(payload)});
+ }
+ const oldRenderRequests=window.renderManagerStoreRequests;
+ if(typeof oldRenderRequests==="function"){
+  window.renderManagerStoreRequests=function(){
+   const out=oldRenderRequests.apply(this,arguments);
+   if(!eligible("manager"))return out;
+   managerRecords("vitrinyar_store_requests_v1").then(records=>{
+    const merged=[];
+    requestOwners.clear();requestPayloads.clear();
+    for(const record of records){
+     let rows=[];try{rows=JSON.parse(record.payload||"[]");}catch(e){}
+     if(!Array.isArray(rows))continue;
+     requestPayloads.set(record.ownerId,rows);
+     for(const row of rows){requestOwners.set(String(row.id),record.ownerId);merged.push(row);}
+    }
+    originalStorageSet.call(window.localStorage,"vitrinyar_store_requests_v1",JSON.stringify(merged));
+    oldRenderRequests();
+   }).catch(e=>console.warn("Cloud store requests load failed:",e?.message||e));
+   return out;
+  };
+ }
+ async function persistRequestChange(id){
+  const ownerId=requestOwners.get(String(id));
+  if(!ownerId)return;
+  const source=requestPayloads.get(ownerId)||[];
+  const changed=readStoreRequests().find(x=>String(x.id)===String(id));
+  if(!changed)return;
+  const next=source.map(x=>String(x.id)===String(id)?changed:x);
+  await adminSave(ownerId,"vitrinyar_store_requests_v1",next);
+  requestPayloads.set(ownerId,next);
+ }
+ const oldDecideRequest=window.decideStoreRequest;
+ if(typeof oldDecideRequest==="function")window.decideStoreRequest=function(id){
+  const out=oldDecideRequest.apply(this,arguments);
+  persistRequestChange(id).catch(e=>console.warn("Cloud request update failed:",e?.message||e));
+  return out;
+ };
+ const oldActivateDemo=window.activateDemoSubscription;
+ if(typeof oldActivateDemo==="function")window.activateDemoSubscription=function(id){
+  const out=oldActivateDemo.apply(this,arguments);
+  persistRequestChange(id).catch(e=>console.warn("Cloud subscription update failed:",e?.message||e));
+  return out;
+ };
+ const oldRenderReviews=window.renderManagerReviews;
+ if(typeof oldRenderReviews==="function"){
+  window.renderManagerReviews=function(){
+   const out=oldRenderReviews.apply(this,arguments);
+   if(!eligible("manager"))return out;
+   managerRecords("vitrinyar_product_reviews_v1").then(records=>{
+    const merged={};reviewOwners.clear();reviewPayloads.clear();
+    for(const record of records){
+     let data={};try{data=JSON.parse(record.payload||"{}");}catch(e){}
+     if(!data||typeof data!=="object")continue;
+     reviewPayloads.set(record.ownerId,data);
+     for(const [pid,rows] of Object.entries(data)){
+      if(!Array.isArray(rows))continue;
+      for(const row of rows){reviewOwners.set(String(row.id),{ownerId:record.ownerId,productId:pid});(merged[pid]||(merged[pid]=[])).push(row);}
+     }
+    }
+    originalStorageSet.call(window.localStorage,"vitrinyar_product_reviews_v1",JSON.stringify(merged));
+    oldRenderReviews();
+   }).catch(e=>console.warn("Cloud customer reviews load failed:",e?.message||e));
+   return out;
+  };
+ }
+ const oldModerateReview=window.moderateReview;
+ if(typeof oldModerateReview==="function")window.moderateReview=function(pid,rid){
+  const out=oldModerateReview.apply(this,arguments);
+  const meta=reviewOwners.get(String(rid));
+  if(meta){
+   const source=reviewPayloads.get(meta.ownerId)||{},rows=source[meta.productId]||[];
+   const changed=(allCustomerReviews()[pid]||[]).find(x=>String(x.id)===String(rid));
+   if(changed){
+    const next={...source,[meta.productId]:rows.map(x=>String(x.id)===String(rid)?changed:x)};
+    adminSave(meta.ownerId,"vitrinyar_product_reviews_v1",next).catch(e=>console.warn("Cloud review moderation save failed:",e?.message||e));
+    reviewPayloads.set(meta.ownerId,next);
+   }
+  }
+  return out;
+ };
+ async function refreshSharedReviews(){
+  if(!eligible("customer"))return;
+  const result=await call("/app-data/shared-reviews",{});
+  if(result.reviews&&typeof result.reviews==="object")
+   originalStorageSet.call(window.localStorage,"vitrinyar_product_reviews_v1",JSON.stringify(result.reviews));
+ }
+ const previousEnterForReviews=window.enterApp;
+ if(typeof previousEnterForReviews==="function")window.enterApp=function(account){
+  const out=previousEnterForReviews.apply(this,arguments);
+  if(account?.appwriteUserId&&account?.accountType==="customer")
+   setTimeout(()=>refreshSharedReviews().catch(e=>console.warn("Shared reviews load failed:",e?.message||e)),1200);
+  return out;
+ };
  window.vitrinexCloudDataStatus=()=>({enabled:!!currentAccount?.appwriteUserId,userId:currentAccount?.appwriteUserId||null});
 })();
 </script>
