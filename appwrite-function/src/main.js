@@ -18,8 +18,10 @@ export default async ({ req, res, log, error }) => {
 
     if (method !== 'POST') return res.json({ ok: false, error: 'method_not_allowed' }, 405);
 
-    const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT;
-    const projectId = process.env.APPWRITE_FUNCTION_PROJECT_ID;
+    // Appwrite normally injects these system variables. Keep the public project
+    // configuration as a fallback so auth checks still work if they are absent.
+    const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT || 'https://fra.cloud.appwrite.io/v1';
+    const projectId = process.env.APPWRITE_FUNCTION_PROJECT_ID || '6b2956520021a79f25ab';
     const databaseId = process.env.VITRINEX_DATABASE_ID;
 
     if (!endpoint || !projectId) {
