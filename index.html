@@ -3804,7 +3804,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    const pending=orders.filter(o=>["در انتظار","ثبت شده","در حال بررسی"].includes(String(o.status||""))).length;
    const low=products.filter(p=>Number(p.stock||0)<=3).length;
    const revenue=orders.filter(o=>o.status!=="لغو شده").reduce((n,o)=>n+Number(o.total||0),0);
-   summary.textContent="امروز در پنل شما "+products.length+" محصول، "+orders.length+" سفارش ثبت‌شده و "+pending+" سفارش در انتظار وجود دارد. مجموع فروش ثبت‌شده: "+revenue.toLocaleString("fa-IR")+" تومان.";
+   summary.textContent="در فروشگاه شما "+products.length+" محصول، "+orders.length+" سفارش ثبت‌شده و "+pending+" سفارش در انتظار وجود دارد. مجموع فروش ثبت‌شده: "+revenue.toLocaleString("fa-IR")+" تومان.";
    alertBox.textContent=low?low+" محصول موجودی کم (۳ عدد یا کمتر) دارند؛ بهتر است بخش انبار را بررسی کنی.":pending?"تعداد سفارش‌های در انتظار: "+pending+"؛ وضعیت ارسال آن‌ها را بررسی کن.":"در حال حاضر هشدار موجودی کم شناسایی نشد. روند سفارش‌ها را دنبال کن.";
   }catch(e){console.warn("Vitrinex dashboard insight:",e);}
  }
