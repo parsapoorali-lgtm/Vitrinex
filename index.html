@@ -3180,7 +3180,7 @@ img{max-width:100%}
   return body;
  }
  function eligible(kind){
-  return !!(currentAccount && currentAccount.authProvider==="appwrite" &&
+  return !!(currentAccount && currentAccount.appwriteUserId &&
    ((kind==="manager"&&currentAccount.accountType==="manager")||(kind==="customer"&&currentAccount.accountType==="customer")));
  }
  function schedule(key,kind,readValue){
@@ -3202,7 +3202,7 @@ img{max-width:100%}
  if(typeof originalEnter==="function"){
   window.enterApp=function(account){
    const result=originalEnter.apply(this,arguments);
-   if(account?.authProvider==="appwrite"&&account?.accountType==="manager"){
+   if(account?.appwriteUserId&&account?.accountType==="manager"){
     setTimeout(async()=>{
      try{
       const remote=await restore("manager_workspace_v1");
@@ -3212,7 +3212,7 @@ img{max-width:100%}
       }else schedule("manager_workspace_v1","manager",()=>workspace);
      }catch(e){console.warn("Vitrinex manager cloud restore failed:",e?.message||e);}
     },900);
-   }else if(account?.authProvider==="appwrite"&&account?.accountType==="customer"){
+   }else if(account?.appwriteUserId&&account?.accountType==="customer"){
     setTimeout(async()=>{
      try{
       const remote=await restore("customer_state_v1");
@@ -3242,7 +3242,7 @@ img{max-width:100%}
    return result;
   };
  }
- window.vitrinexCloudDataStatus=()=>({enabled:currentAccount?.authProvider==="appwrite",userId:currentAccount?.appwriteUserId||null});
+ window.vitrinexCloudDataStatus=()=>({enabled:!!currentAccount?.appwriteUserId,userId:currentAccount?.appwriteUserId||null});
 })();
 </script>
 
