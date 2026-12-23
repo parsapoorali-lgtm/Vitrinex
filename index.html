@@ -3218,12 +3218,22 @@ img{max-width:100%}
  async function restoreLocalRecords(){
   if(!eligible(currentAccount?.accountType))return;
   const result=await call("/app-data/list",{});
+  const cloudKeys=new Set();
   for(const record of (result.records||[])){
    const key=String(record.dataKey||"");
    if(!key.startsWith("local:"))continue;
    const localKey=key.slice(6);
    if(!syncableKey(localKey)||typeof record.payload!=="string")continue;
+   cloudKeys.add(localKey);
    originalStorageSet.call(window.localStorage,localKey,record.payload);
+  }
+  // One-time migration: upload existing local application data that has no cloud copy yet.
+  for(let i=0;i<window.localStorage.length;i++){
+   const localKey=window.localStorage.key(i);
+   if(!localKey||!syncableKey(localKey)||cloudKeys.has(localKey))continue;
+   const raw=window.localStorage.getItem(localKey);
+   if(typeof raw==="string"&&raw.length<=190000)
+    schedule("local:"+localKey,currentAccount.accountType,()=>raw);
   }
  }
  const originalEnter=window.enterApp;
