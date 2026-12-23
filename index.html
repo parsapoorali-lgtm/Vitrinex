@@ -4055,7 +4055,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   const page=document.getElementById("page-support");
   if(!page)return;
   const notice=page.querySelector(".notice");
-  if(notice)notice.textContent="پیام‌های مشتریان واردشده در حساب کاربری، در Appwrite ذخیره می‌شوند. صندوق مدیر برای دریافت پیام‌های تازه هنگام باز بودن این بخش، هر ۳۰ ثانیه همگام‌سازی می‌شود.";
+  if(notice&&!notice.dataset.vitrinexOnlineText){notice.textContent="پیام‌های مشتریان واردشده در حساب کاربری، در Appwrite ذخیره می‌شوند. صندوق مدیر برای دریافت پیام‌های تازه هنگام باز بودن این بخش، هر ۳۰ ثانیه همگام‌سازی می‌شود.";notice.dataset.vitrinexOnlineText="1";}
   const head=page.querySelector(".ticket-head");
   if(head&&!document.getElementById("vitrinexSupportRefresh")){
    const button=document.createElement("button");
@@ -4067,7 +4067,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  }
  async function refresh(){
   if(busy)return;
-  const account=window.currentAccount;
+  const account=typeof currentAccount!=="undefined"?currentAccount:null;
   const status=document.getElementById("vitrinexSupportSyncStatus");
   const button=document.getElementById("vitrinexSupportRefresh");
   if(account?.accountType!=="manager"||account?.authProvider!=="appwrite"){
@@ -4095,8 +4095,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   }
  }
  document.addEventListener("DOMContentLoaded",()=>{install();mountStatus();});
- const observer=new MutationObserver(()=>{install();mountStatus();});
- observer.observe(document.body,{childList:true,subtree:true});
+
  setInterval(()=>{
   const page=document.getElementById("page-support");
   if(page?.classList.contains("active"))refresh();
