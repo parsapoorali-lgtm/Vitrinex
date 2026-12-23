@@ -1665,26 +1665,25 @@ async function loginAccount(){
     const service=getVitrinexAppwriteAccount();
     let usernameUser=null;
     try{
-      await ensureVitrinexSession(service,usernameEmail,pass);
+      // در هر ورود، خود Appwrite رمز را بررسی می‌کند؛ نشست قبلی به‌تنهایی مجوز ورود نیست.
+      await service.createEmailPasswordSession({email:usernameEmail,password:pass});
       usernameUser=await service.get();
     }catch(appwriteLoginError){
       // حساب‌های قدیمی فقط در مرورگر ذخیره شده‌اند؛ اگر رمز محلی معتبر بود،
       // آن‌ها را بدون حذف اطلاعات به Appwrite منتقل می‌کنیم.
       const localAccount=accounts.find(a=>a.username.toLowerCase()===normalizedUsername&&a.passwordHash===hash);
       if(!localAccount||localAccount.accountType!=="customer")throw appwriteLoginError;
-      let activeUser=null;
-      try{activeUser=await service.get();}catch(e){if(![401,404].includes(Number(e?.code)))throw e;}
-      if(activeUser&&String(activeUser.email||"").toLowerCase()!==usernameEmail){
-        await service.deleteSession({sessionId:"current"});
-      }
       try{
         await service.create({userId:Appwrite.ID.unique(),email:usernameEmail,password:pass,name:localAccount.username});
       }catch(createError){
         if(Number(createError?.code)!==409)throw createError;
       }
-      await ensureVitrinexSession(service,usernameEmail,pass);
+      await service.createEmailPasswordSession({email:usernameEmail,password:pass});
       usernameUser=await service.get();
     }
+    if(String(usernameUser?.email||"").toLowerCase()!==usernameEmail)throw new Error("ورود مشتری تأیید نشد؛ دوباره تلاش کن.");
+    try{localStorage.setItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY,usernameEmail);}catch(e){}
+    try{localStorage.setItem("vitrinex_session_diag_after_login_v1",getVitrinexSessionStorageDiagnostic());}catch(e){}
     if(!usernameUser)throw new Error("ورود مشتری تأیید نشد؛ دوباره تلاش کن.");
     const savedAccount=accounts.find(a=>a.username.toLowerCase()===normalizedUsername);
     enterApp({
