@@ -4008,8 +4008,8 @@ img{max-width:100%}
 #vitrinexGlobalProfilePanel .vygp-danger{background:#fff0f1;color:#bd3348}
 #vitrinexGlobalProfileMessage{font-size:12px;line-height:1.8;min-height:18px;margin-top:8px;color:#52617a}
 @media(max-width:600px){#vitrinexGlobalProfile{top:9px;left:9px}#vitrinexGlobalProfileButton{padding:7px 10px;font-size:12px}#vitrinexGlobalProfilePanel{top:44px}}
-/* Customer profile is exposed in the customer header; keep the manager floating shortcut manager-only. */
-body:has(#customerRoot:not(.hidden)) #vitrinexGlobalProfile{display:none!important}
+/* Keep the global profile shortcut visible inside the integrated customer experience. */
+body:has(#customerRoot:not(.hidden)) #vitrinexGlobalProfile{display:block!important}
 </style>
 <script>
 (function(){
