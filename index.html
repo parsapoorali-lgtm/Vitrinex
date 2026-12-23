@@ -2881,7 +2881,7 @@ function selectMarketCategory(category){vyMarketCategory=category;const s=docume
 function openCustomerPortalPage(page){
   const root=document.getElementById("customerRoot");
   if(!root)return;
-  // Detach from any layout/scrolling ancestor and force a viewport-level page.
+  // Keep the portal independent from legacy headers and styles.
   if(root.parentElement!==document.body)document.body.appendChild(root);
   root.classList.remove("hidden");
   root.classList.add("customer-fullpage");
@@ -2890,6 +2890,25 @@ function openCustomerPortalPage(page){
     height:"100vh",minHeight:"100vh",overflowY:"auto",overflowX:"hidden",
     boxSizing:"border-box",margin:"0"
   });
+  let returnButton=document.getElementById("customerPortalReturnBtn");
+  if(!returnButton){
+    returnButton=document.createElement("button");
+    returnButton.id="customerPortalReturnBtn";
+    returnButton.type="button";
+    returnButton.textContent="← بازگشت به بازار";
+    returnButton.setAttribute("aria-label","بازگشت به بازار");
+    returnButton.onclick=closeCustomerPortalPage;
+    Object.assign(returnButton.style,{
+      position:"fixed",top:"12px",right:"12px",zIndex:"2147483647",
+      display:"none",padding:"11px 16px",border:"1px solid #cbd5e1",
+      borderRadius:"12px",background:"#ffffff",color:"#172033",
+      fontSize:"14px",fontWeight:"700",lineHeight:"1.4",
+      boxShadow:"0 4px 18px rgba(0,0,0,.18)",cursor:"pointer",
+      direction:"rtl"
+    });
+    document.body.appendChild(returnButton);
+  }
+  returnButton.style.display="block";
   document.documentElement.style.overflow="hidden";
   document.body.style.overflow="hidden";
   if(typeof showCustomerPage==="function")showCustomerPage(page||"home");
@@ -2897,6 +2916,8 @@ function openCustomerPortalPage(page){
 function closeCustomerPortalPage(){
   const root=document.getElementById("customerRoot");
   if(root){root.classList.remove("customer-fullpage");root.classList.add("hidden");root.style.position="";root.style.inset="";root.style.zIndex="";root.style.width="";root.style.height="";root.style.minHeight="";root.style.overflowY="";root.style.overflowX="";root.style.boxSizing="";root.style.margin="";}
+  const returnButton=document.getElementById("customerPortalReturnBtn");
+  if(returnButton)returnButton.style.display="none";
   document.documentElement.style.overflow="";
   document.body.style.overflow="";
 }
