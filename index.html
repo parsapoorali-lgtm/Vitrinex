@@ -3228,6 +3228,7 @@ img{max-width:100%}
   return body;
  }
 
+ window.vitrinexExecuteManager=execute;
  function slugFor(store){return "vx-"+String(store.id||"store").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,55);}
  function toRemote(p,storeId){
   const price=Math.max(0,Math.round(Number(p.price)||0));
@@ -3887,6 +3888,114 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  window.vitrinexRefreshHorizonDashboard=refreshInsights;
 })();
 </script>
+
+<script id="vitrinex-bulk-product-tools">
+(function(){
+ "use strict";
+ const selected=new Set();
+ const $=id=>document.getElementById(id);
+ function ensurePanel(){
+  const table=$("productsTable");
+  const host=table?.closest(".panel");
+  if(!host||$("vitrinexBulkPanel"))return;
+  const panel=document.createElement("div");
+  panel.id="vitrinexBulkPanel";
+  panel.className="panel";
+  panel.style.cssText="margin:14px 0;background:#fbf7ed;border:1px solid #e4d5b6";
+  panel.innerHTML=`
+   <h3>ویرایش گروهی محصولات</h3>
+   <p class="muted">محصولات را از فهرست انتخاب کن. هر تغییری ابتدا در Appwrite ذخیره می‌شود و سپس در صفحه اعمال خواهد شد.</p>
+   <div class="form-grid">
+    <div><label>تغییر قیمت (درصد افزایش یا کاهش)</label><input id="vxBulkPrice" type="number" step="0.1" placeholder="مثلاً ۱۰ یا ۱۰-"></div>
+    <div><label>درصد تخفیف جدید</label><input id="vxBulkDiscount" type="number" min="0" max="100" placeholder="۰ تا ۱۰۰"></div>
+    <div><label>موجودی جدید (عدد ثابت)</label><input id="vxBulkStock" type="number" min="0" step="1" placeholder="مثلاً ۲۰"></div>
+   </div>
+   <div class="row" style="margin-top:12px">
+    <span class="muted" id="vxBulkCount">۰ محصول انتخاب شده</span>
+    <button type="button" class="secondary fit" id="vxBulkClear">پاک‌کردن انتخاب</button>
+    <button type="button" class="fit" id="vxBulkApply">ذخیره تغییرات آنلاین</button>
+   </div>
+   <div class="muted" id="vxBulkStatus" role="status" aria-live="polite" style="margin-top:9px"></div>`;
+  host.parentNode.insertBefore(panel,host);
+  $("vxBulkClear").addEventListener("click",()=>{selected.clear();renderProducts();});
+  $("vxBulkApply").addEventListener("click",applyBulk);
+ }
+ function updateCount(){
+  const el=$("vxBulkCount");if(el)el.textContent=selected.size.toLocaleString("fa-IR")+" محصول انتخاب شده";
+ }
+ const originalRender=window.renderProducts;
+ if(typeof originalRender==="function"){
+  window.renderProducts=function(){
+   const result=originalRender.apply(this,arguments);
+   ensurePanel();
+   const table=$("productsTable")?.querySelector("table");
+   if(!table)return result;
+   const head=table.querySelector("thead tr");
+   if(head&&!head.querySelector(".vx-bulk-check"))head.insertAdjacentHTML("afterbegin",'<th class="vx-bulk-check">انتخاب</th>');
+   table.querySelectorAll("tbody tr").forEach((tr,index)=>{
+    const edit=tr.querySelector('button[onclick^="editProduct("]');
+    const match=edit?.getAttribute("onclick")?.match(/editProduct\('([^']+)'\)/);
+    if(!match||tr.querySelector(".vx-bulk-check"))return;
+    const id=match[1];
+    const cell=document.createElement("td");cell.className="vx-bulk-check";
+    const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.style.width="18px";checkbox.checked=selected.has(id);checkbox.setAttribute("aria-label","انتخاب محصول");
+    checkbox.addEventListener("change",()=>{if(checkbox.checked)selected.add(id);else selected.delete(id);updateCount();});
+    cell.appendChild(checkbox);tr.insertBefore(cell,tr.firstChild);
+   });
+   updateCount();return result;
+  };
+ }
+ async function applyBulk(){
+  const status=$("vxBulkStatus"),button=$("vxBulkApply");
+  const priceRaw=$("vxBulkPrice")?.value.trim()||"",discountRaw=$("vxBulkDiscount")?.value.trim()||"",stockRaw=$("vxBulkStock")?.value.trim()||"";
+  if(!selected.size){status.textContent="ابتدا حداقل یک محصول انتخاب کن.";return;}
+  if(priceRaw===""&&discountRaw===""&&stockRaw===""){status.textContent="حداقل یک تغییر وارد کن.";return;}
+  const priceDelta=priceRaw===""?null:Number(priceRaw),discount=discountRaw===""?null:Number(discountRaw),stock=stockRaw===""?null:Number(stockRaw);
+  if(priceDelta!==null&&(!Number.isFinite(priceDelta)||priceDelta<=-100||priceDelta>10000)){status.textContent="درصد تغییر قیمت معتبر نیست (باید بیشتر از ۱۰۰- و حداکثر ۱۰۰۰۰ باشد).";return;}
+  if(discount!==null&&(!Number.isInteger(discount)||discount<0||discount>100)){status.textContent="تخفیف باید عددی صحیح بین صفر تا ۱۰۰ باشد.";return;}
+  if(stock!==null&&(!Number.isSafeInteger(stock)||stock<0)){status.textContent="موجودی باید عدد صحیح و غیرمنفی باشد.";return;}
+  if(currentAccount?.accountType!=="manager"||currentAccount?.authProvider!=="appwrite"){status.textContent="برای تغییر گروهی، ورود مدیر از طریق Appwrite لازم است.";return;}
+  const store=activeStore();if(!store){status.textContent="فروشگاه فعال پیدا نشد.";return;}
+  const targets=(store.products||[]).filter(p=>selected.has(String(p.id)));
+  if(!targets.length){status.textContent="محصولات انتخاب‌شده دیگر در فهرست نیستند.";return;}
+  if(!confirm("تغییرات برای "+targets.length+" محصول در Appwrite ذخیره شود؟"))return;
+  button.disabled=true;status.textContent="در حال بررسی همگام‌سازی و ذخیره آنلاین...";
+  let success=0,failed=[];
+  try{
+   await window.vitrinexSyncProductsNow();
+   const map=JSON.parse(localStorage.getItem("vitrinex_cloud_store_map_v1")||"{}");
+   const storeId=map[store.id];if(!storeId)throw new Error("شناسه فروشگاه آنلاین پیدا نشد.");
+   for(const p of targets){
+    try{
+     const patch={storeId,productId:String(p.id)};
+     if(priceDelta!==null)patch.price=Math.max(0,Math.round(Number(p.price)*(1+priceDelta/100)));
+     if(priceDelta!==null||discount!==null){
+      const nextPrice=patch.price??Number(p.price);
+      const nextDiscount=discount!==null?discount:Number(p.discount)||0;
+      patch.discountPrice=Math.round(nextPrice*(1-nextDiscount/100));
+     }
+     if(stock!==null)patch.stock=stock;
+     await window.vitrinexExecuteManager("/products/update",patch);
+     if(priceDelta!==null)p.price=patch.price;
+     if(discount!==null)p.discount=discount;
+     if(stock!==null)p.stock=stock;
+     success++;
+    }catch(e){failed.push(String(p.name||p.id)+": "+(e?.message||"خطای نامشخص"));}
+   }
+   if(success){saveData();renderProducts();renderDashboard();renderShop();}
+   if(!failed.length){
+    selected.clear();["vxBulkPrice","vxBulkDiscount","vxBulkStock"].forEach(id=>$(id).value="");
+    status.textContent="با موفقیت در Appwrite ذخیره شد: "+success.toLocaleString("fa-IR")+" محصول.";
+   }else status.textContent="ذخیره آنلاین موفق: "+success+"؛ ناموفق: "+failed.length+". تغییر محصولات ناموفق در صفحه اعمال نشد. "+failed.slice(0,3).join(" | ");
+  }catch(e){status.textContent="عملیات انجام نشد: "+(e?.message||"خطای اتصال Appwrite");}
+  finally{button.disabled=false;updateCount();}
+ }
+ document.addEventListener("DOMContentLoaded",()=>{ensurePanel();if(typeof window.renderProducts==="function")window.renderProducts();});
+ const navObserver=new MutationObserver(()=>ensurePanel());
+ navObserver.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
 
