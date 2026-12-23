@@ -54,6 +54,62 @@ export default async ({ req, res, log, error }) => {
       });
     }
 
+    if (path === '/marketplace/products/list' || path === '/marketplace/products/submit') {
+      let body = req.bodyJson || {};
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body); } catch { body = {}; }
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
+      const jwt = typeof body.jwt === 'string' ? body.jwt : '';
+      if (!jwt) return res.json({ ok: false, error: 'authentication_required' }, 401);
+
+      const userClient = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
+      const account = new Account(userClient);
+      const user = await account.get();
+      const functionKey = req.headers?.['x-appwrite-key'];
+      if (!functionKey) return res.json({ ok: false, error: 'function_api_key_missing' }, 500);
+      const serviceClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(functionKey);
+      const tablesDB = new TablesDB(serviceClient);
+      const productTableId = process.env.VITRINEX_PRODUCTS_TABLE_ID;
+      if (!databaseId || !productTableId) return res.json({ ok: false, error: 'database_not_configured' }, 503);
+      const marketplaceStoreId = 'vitrinex-marketplace';
+
+      if (path === '/marketplace/products/list') {
+        const result = await tablesDB.listRows({
+          databaseId, tableId: productTableId,
+          queries: [Query.equal('storeId', [marketplaceStoreId]), Query.limit(100)]
+        });
+        return res.json({ ok: true, products: result.rows });
+      }
+
+      const name = String(body.name || '').trim().slice(0, 180);
+      const price = Number(body.price);
+      const stock = Number(body.stock);
+      if (name.length < 2 || !Number.isSafeInteger(price) || price <= 0 ||
+          !Number.isSafeInteger(stock) || stock < 0) {
+        return res.json({ ok: false, error: 'invalid_product_data' }, 400);
+      }
+      const data = {
+        storeId: marketplaceStoreId,
+        name,
+        description: String(body.description || '').slice(0, 5000),
+        price,
+        discountPrice: price,
+        stock,
+        category: String(body.category || 'عمومی').trim().slice(0, 120) || 'عمومی',
+        imageUrl: typeof body.imageUrl === 'string' && /^https:\/\//i.test(body.imageUrl) ? body.imageUrl.slice(0, 2048) : ''
+      };
+      const row = await tablesDB.createRow({
+        databaseId, tableId: productTableId, rowId: ID.unique(), data,
+        permissions: [
+          Permission.read(Role.any()),
+          Permission.update(Role.user(user.$id)),
+          Permission.delete(Role.user(user.$id))
+        ]
+      });
+      return res.json({ ok: true, product: row }, 201);
+    }
+
     if (path === '/stores/list' || path === '/stores/create' ||
         path === '/products/list' || path === '/products/create' ||
         path === '/products/update' || path === '/products/delete') {
