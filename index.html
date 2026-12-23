@@ -896,6 +896,14 @@ button,input,textarea,select{font-family:inherit}
 }
 </style>
 
+<style id="vitrinex-advanced-product-filters">
+.vx-advanced-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:14px 16px;border:1px solid var(--border,#e5e7eb);border-radius:16px;background:var(--panel,#fff)}
+.vx-advanced-filters label{display:flex;flex-direction:column;gap:6px;min-width:130px;flex:1;font-size:13px;font-weight:600}
+.vx-advanced-filters input,.vx-advanced-filters select{width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--border,#d9deea);border-radius:10px;background:var(--input-bg,#fff);color:inherit}
+.vx-advanced-filters button{min-height:40px;white-space:nowrap}
+.customer-advanced-filters{margin-top:12px}
+@media(max-width:600px){.vx-advanced-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}.vx-advanced-filters label{min-width:0}.vx-advanced-filters button{grid-column:1/-1;width:100%}}
+</style>
 </head>
 <body>
 <div id="authScreen" class="auth-screen vy-marketplace">
@@ -1168,6 +1176,13 @@ button,input,textarea,select{font-family:inherit}
       <select id="shopCategory" aria-label="فیلتر دسته‌بندی" onchange="renderShop()"><option value="">همه دسته‌بندی‌ها</option></select>
       <select id="shopSort" aria-label="مرتب‌سازی محصولات" onchange="renderShop()"><option value="new">ترتیب پیش‌فرض</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option><option value="name">نام محصول</option><option value="stock">بیشترین موجودی</option></select>
     </div>
+    <div class="vx-advanced-filters" aria-label="فیلترهای پیشرفته محصولات">
+      <label>حداقل قیمت <input id="shopMinPrice" type="number" min="0" inputmode="numeric" placeholder="از" oninput="renderShop()"></label>
+      <label>حداکثر قیمت <input id="shopMaxPrice" type="number" min="0" inputmode="numeric" placeholder="تا" oninput="renderShop()"></label>
+      <label>موجودی <select id="shopAvailability" onchange="renderShop()"><option value="">همه محصولات</option><option value="available">فقط موجود</option><option value="unavailable">فقط ناموجود</option></select></label>
+      <label>تخفیف <select id="shopDiscountOnly" onchange="renderShop()"><option value="">همه قیمت‌ها</option><option value="yes">فقط تخفیف‌دار</option><option value="no">بدون تخفیف</option></select></label>
+      <button type="button" class="secondary small" onclick="resetVitrinexProductFilters('shop')">پاک‌کردن فیلترها</button>
+    </div>
     <div id="shopProducts" class="product-grid"></div>
   </section>
 
@@ -1409,6 +1424,13 @@ button,input,textarea,select{font-family:inherit}
     <section id="customer-shop-page" class="customer-page hidden">
       <div class="customer-section-heading"><div><h2 id="customerShopName">فروشگاه</h2><p id="customerShopDescription">محصول موردنظرت را پیدا کن.</p></div><span class="pill" id="customerProductCount">۰ محصول</span></div>
       <div class="customer-filters"><button type="button" class="v26-image-search-btn" onclick="v26OpenImageSearch('customer')">⌕ جستجوی تصویری</button><input id="customerShopSearch" placeholder="جست‌وجوی نام یا توضیحات محصول..." oninput="renderCustomerPortal()"><select id="customerCategory" onchange="renderCustomerPortal()"><option value="">همه دسته‌بندی‌ها</option></select><select id="customerSort" onchange="renderCustomerPortal()"><option value="default">مرتب‌سازی پیش‌فرض</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option><option value="discount">بیشترین تخفیف</option></select></div>
+      <div class="vx-advanced-filters customer-advanced-filters" aria-label="فیلترهای پیشرفته محصولات">
+        <label>حداقل قیمت <input id="customerMinPrice" type="number" min="0" inputmode="numeric" placeholder="از" oninput="renderCustomerPortal()"></label>
+        <label>حداکثر قیمت <input id="customerMaxPrice" type="number" min="0" inputmode="numeric" placeholder="تا" oninput="renderCustomerPortal()"></label>
+        <label>موجودی <select id="customerAvailability" onchange="renderCustomerPortal()"><option value="">همه محصولات</option><option value="available">فقط موجود</option><option value="unavailable">فقط ناموجود</option></select></label>
+        <label>تخفیف <select id="customerDiscountOnly" onchange="renderCustomerPortal()"><option value="">همه قیمت‌ها</option><option value="yes">فقط تخفیف‌دار</option><option value="no">بدون تخفیف</option></select></label>
+        <button type="button" class="secondary small" onclick="resetVitrinexProductFilters('customer')">پاک‌کردن فیلترها</button>
+      </div>
       <div id="customerProducts" class="product-grid"></div>
     </section>
     <section id="customer-cart-page" class="customer-page hidden"><div class="customer-section-heading"><div><h2>سبد خرید من</h2><p>تعداد، کد تخفیف و اطلاعات تحویل را پیش از ثبت نهایی بررسی کن.</p></div><span class="pill">تسویه‌حساب نسخه ۱۶</span></div><div id="customerCartItems"></div></section>
@@ -1765,6 +1787,7 @@ function renderCustomerPortal(){
  $("customerShopName").textContent=store.settings.name||store.name;$("customerShopDescription").textContent=store.settings.description||"محصولات موردنظرت را با خیال راحت انتخاب کن.";
  const categories=[...new Set(store.products.map(p=>p.category||"عمومی"))];const sel=$("customerCategory"),old=sel.value;sel.innerHTML='<option value="">همه دسته‌بندی‌ها</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");sel.value=categories.includes(old)?old:"";
  let products=store.products.filter(p=>(p.name+" "+(p.description||"")+" "+(p.category||"")).toLowerCase().includes(q)&&(!cat||(p.category||"عمومی")===cat));
+ products=vitrinexAdvancedFilter(products,"customer");
  if(sort==="low")products.sort((a,b)=>finalPrice(a)-finalPrice(b));if(sort==="high")products.sort((a,b)=>finalPrice(b)-finalPrice(a));if(sort==="discount")products.sort((a,b)=>(Number(b.discount)||0)-(Number(a.discount)||0));
  $("customerProductCount").textContent=products.length.toLocaleString("fa-IR")+" محصول";
  $("customerProducts").innerHTML=products.length?products.map(customerProductCard).join(""):'<div class="empty">محصولی با این مشخصات پیدا نشد.</div>';updateCustomerCartCount();
@@ -2015,6 +2038,27 @@ function renderProducts(){
  $("productsTable").innerHTML=`<table><thead><tr><th>محصول</th><th>قیمت</th><th>موجودی</th><th>دسته</th><th>عملیات</th></tr></thead><tbody>${items.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${Number(p.stock).toLocaleString("fa-IR")}</td><td>${esc(p.category||"عمومی")}</td><td><button class="small secondary" onclick="editProduct('${p.id}')">ویرایش</button> <button class="small danger" onclick="deleteProduct('${p.id}')">حذف</button></td></tr>`).join("")}</tbody></table>`;
 }
 function finalPrice(p){return Math.round(Number(p.price)*(1-(Number(p.discount)||0)/100));}
+function vitrinexAdvancedFilter(items,prefix){
+ const minEl=$(prefix+"MinPrice"),maxEl=$(prefix+"MaxPrice"),availability=$(prefix+"Availability")?.value||"",discountOnly=$(prefix+"DiscountOnly")?.value||"";
+ const minRaw=minEl?.value?.trim()||"",maxRaw=maxEl?.value?.trim()||"",min=minRaw===""?null:Number(minRaw),max=maxRaw===""?null:Number(maxRaw);
+ if(min!==null&&(!Number.isFinite(min)||min<0)||max!==null&&(!Number.isFinite(max)||max<0))return [];
+ if(min!==null&&max!==null&&min>max)return [];
+ return items.filter(p=>{
+  const price=finalPrice(p),stock=Number(p.stock)||0,discount=Number(p.discount)||0;
+  if(min!==null&&price<min)return false;
+  if(max!==null&&price>max)return false;
+  if(availability==="available"&&stock<=0)return false;
+  if(availability==="unavailable"&&stock>0)return false;
+  if(discountOnly==="yes"&&discount<=0)return false;
+  if(discountOnly==="no"&&discount>0)return false;
+  return true;
+ });
+}
+function resetVitrinexProductFilters(prefix){
+ ["MinPrice","MaxPrice","Availability","DiscountOnly"].forEach(suffix=>{const el=$(prefix+suffix);if(el)el.value="";});
+ if(prefix==="shop"){const search=$("shopSearch"),category=$("shopCategory");if(search)search.value="";if(category)category.value="";renderShop();}
+ else{const search=$("customerShopSearch"),category=$("customerCategory");if(search)search.value="";if(category)category.value="";renderCustomerPortal();}
+}
 function renderShop(){
  const s=activeStore(),q=$("shopSearch").value.trim().toLowerCase(),category=$("shopCategory").value,sort=$("shopSort")?.value||"new";
  $("shopName").textContent=s.settings.name;$("shopDescription").textContent=s.settings.description||"به فروشگاه ما خوش آمدید.";
@@ -2022,6 +2066,7 @@ function renderShop(){
  $("shopCategory").innerHTML='<option value="">همه دسته‌بندی‌ها</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
  $("shopCategory").value=category;
  let items=s.products.filter(p=>(p.name+" "+(p.description||"")).toLowerCase().includes(q)&&(!category||(p.category||"عمومی")===category));
+ items=vitrinexAdvancedFilter(items,"shop");
  if(sort==="price-asc")items.sort((a,b)=>finalPrice(a)-finalPrice(b));
  if(sort==="price-desc")items.sort((a,b)=>finalPrice(b)-finalPrice(a));
  if(sort==="name")items.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"fa"));
