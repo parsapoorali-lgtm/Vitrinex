@@ -1538,7 +1538,7 @@ async function vitrinexUsernameLoginEmail(username){
   const normalized=String(username||"").trim().toLowerCase();
   if(!normalized)throw new Error("نام کاربری را وارد کن.");
   const digest=await passwordDigest("vitrinex-username-login:"+normalized);
-  return "u-"+digest+"@login.vitrinex.app";
+  return "u-"+digest.slice(0,40)+"@login.vitrinex.app";
 }
 async function ensureVitrinexSession(service,email,password){
   let activeUser=null;
