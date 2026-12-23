@@ -1150,6 +1150,7 @@ button,input,textarea,select{font-family:inherit}
     <div class="panel">
       <div class="row"><h3 style="margin:0">فهرست محصولات</h3><input id="productSearch" placeholder="جست‌وجوی محصول..." oninput="renderProducts()">
         <select id="productSort" onchange="renderProducts()"><option value="new">جدیدترین</option><option value="name">نام</option><option value="price">ارزان‌ترین</option><option value="stock">موجودی</option></select>
+        <button type="button" class="secondary small" onclick="exportProductsCSV()">خروجی CSV محصولات</button>
       </div>
       <div id="productsTable" class="table-wrap"></div>
     </div>
@@ -2027,6 +2028,19 @@ function deleteProduct(id){
  if(s.orders.some(o=>o.productId===id))return alert("این محصول سفارش ثبت‌شده دارد؛ ابتدا سفارش‌های مرتبط را بررسی کن.");
  if(!confirm("این محصول حذف شود؟"))return;
  s.products=s.products.filter(p=>p.id!==id);saveData();renderProducts();renderShop();renderDashboard();
+}
+function exportProductsCSV(){
+ const s=activeStore(),q=$("productSearch").value.trim().toLowerCase(),sort=$("productSort").value;
+ let items=s.products.filter(p=>(p.name+" "+(p.category||"")).toLowerCase().includes(q));
+ if(sort==="name")items.sort((a,b)=>a.name.localeCompare(b.name,"fa"));
+ if(sort==="price")items.sort((a,b)=>a.price-b.price);
+ if(sort==="stock")items.sort((a,b)=>a.stock-b.stock);
+ const columns=["نام محصول","دسته‌بندی","قیمت اصلی","درصد تخفیف","قیمت نهایی","موجودی","بهای تمام‌شده","توضیحات"];
+ const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const rows=items.map(p=>[p.name,p.category||"عمومی",Number(p.price)||0,Number(p.discount)||0,finalPrice(p),Number(p.stock)||0,Number(p.cost)||0,p.description||""].map(quote).join(","));
+ const csv="\uFEFF"+[columns.map(quote).join(","),...rows].join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="vitrinex-products-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function renderProducts(){
  const s=activeStore(),q=$("productSearch").value.trim().toLowerCase(),sort=$("productSort").value;
