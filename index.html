@@ -1560,11 +1560,10 @@ async function checkVitrinexManagerRole(service){
   const functions=new Appwrite.Functions(client);
   const execution=await functions.createExecution({
     functionId:VITRINEX_FUNCTION_ID,
-    body:"",
+    body:JSON.stringify({jwt:token.jwt}),
     async:false,
     xpath:"/me",
-    method:"POST",
-    headers:{"x-appwrite-user-jwt":token.jwt}
+    method:"POST"
   });
   if(Number(execution.responseStatusCode||0)<200||Number(execution.responseStatusCode||0)>=300)throw new Error("بررسی نقش مدیر در سرور انجام نشد. کد پاسخ تابع: "+(execution.responseStatusCode||"نامشخص"));
   let result={};try{result=JSON.parse(execution.responseBody||"{}");}catch(e){}
