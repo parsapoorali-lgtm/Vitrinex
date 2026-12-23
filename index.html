@@ -3969,7 +3969,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     try{
      const patch={storeId,productId:String(p.id)};
      if(priceDelta!==null)patch.price=Math.max(0,Math.round(Number(p.price)*(1+priceDelta/100)));
-     if(discount!==null)patch.discountPrice=Math.round((patch.price??Number(p.price))*(1-discount/100));
+     if(priceDelta!==null||discount!==null){
+      const nextPrice=patch.price??Number(p.price);
+      const nextDiscount=discount!==null?discount:Number(p.discount)||0;
+      patch.discountPrice=Math.round(nextPrice*(1-nextDiscount/100));
+     }
      if(stock!==null)patch.stock=stock;
      await window.vitrinexExecuteManager("/products/update",patch);
      if(priceDelta!==null)p.price=patch.price;
