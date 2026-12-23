@@ -1540,10 +1540,8 @@ function enterApp(account){
     $("authScreen").classList.remove("hidden");
     $("marketAuthModal").classList.add("hidden");
     $("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");
-    customerRoot.classList.remove("hidden");
-    customerRoot.classList.add("customer-fullpage");
     $("customerAccountLabel").textContent="حساب: "+account.username;
-    showCustomerPage("shop");
+    openCustomerPortalPage("shop");
     return;
   }
   $("authScreen").classList.add("hidden");
@@ -2855,16 +2853,33 @@ function filterMarketProducts(){
  document.getElementById("marketActiveFilter").textContent=(vyMarketCategory==="همه"?"همه دسته‌ها":vyMarketCategory)+" · "+vyFaNumber(items.length)+" محصول نمونه";
 }
 function selectMarketCategory(category){vyMarketCategory=category;const s=document.getElementById("marketSearch");if(s)s.value="";filterMarketProducts();document.getElementById("marketProducts").scrollIntoView({behavior:"smooth",block:"start"});}
+function openCustomerPortalPage(page){
+  const root=document.getElementById("customerRoot");
+  if(!root)return;
+  // Detach from any layout/scrolling ancestor and force a viewport-level page.
+  if(root.parentElement!==document.body)document.body.appendChild(root);
+  root.classList.remove("hidden");
+  root.classList.add("customer-fullpage");
+  Object.assign(root.style,{
+    position:"fixed",inset:"0",zIndex:"2147483000",width:"100vw",
+    height:"100vh",minHeight:"100vh",overflowY:"auto",overflowX:"hidden",
+    boxSizing:"border-box",margin:"0"
+  });
+  document.documentElement.style.overflow="hidden";
+  document.body.style.overflow="hidden";
+  if(typeof showCustomerPage==="function")showCustomerPage(page||"home");
+}
 function closeCustomerPortalPage(){
   const root=document.getElementById("customerRoot");
-  if(root){root.classList.remove("customer-fullpage");root.classList.add("hidden");}
+  if(root){root.classList.remove("customer-fullpage");root.classList.add("hidden");root.style.position="";root.style.inset="";root.style.zIndex="";root.style.width="";root.style.height="";root.style.minHeight="";root.style.overflowY="";root.style.overflowX="";root.style.boxSizing="";root.style.margin="";}
+  document.documentElement.style.overflow="";
+  document.body.style.overflow="";
 }
 function openMarketAuth(){
   // Signed-in customers go straight to their customer club, never to the login modal.
   if(typeof currentAccount!=="undefined"&&currentAccount?.accountType==="customer"){
     const modal=document.getElementById("marketAuthModal");if(modal)modal.classList.add("hidden");
-    const root=document.getElementById("customerRoot");if(root){root.classList.remove("hidden");root.classList.add("customer-fullpage");}
-    if(typeof showCustomerPage==="function")showCustomerPage("home");
+    openCustomerPortalPage("home");
     return;
   }
   document.getElementById("marketAuthModal").classList.remove("hidden");setAuthMode("login");const input=document.getElementById("loginUser");if(input)input.placeholder="ایمیل یا نام کاربری";const heading=document.querySelector("#marketAuthModal .auth-card>p");if(heading)heading.textContent="ورود به حساب مشتری";const note=document.querySelector("#marketAuthModal .auth-note");if(note)note.textContent="با ایمیل یا نام کاربری و رمز عبور حساب قبلی‌ات وارد شو. ساخت حساب عمومی از این صفحه غیرفعال است.";
