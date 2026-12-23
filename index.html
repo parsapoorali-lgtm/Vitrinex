@@ -908,6 +908,7 @@ button,input,textarea,select{font-family:inherit}
         <button type="button" onclick="filterMarketProducts()">جست‌وجو</button>
       </div>
       <div class="vy-header-actions">
+        <button class="vy-manager-trigger" type="button" onclick="openManagerPortal()" aria-label="ورود به پنل مدیریت">⌘ پنل مدیریت</button>
         <button id="vyAccountAction" class="vy-login-trigger" type="button" onclick="openMarketAuth('login')">ورود | ثبت‌نام</button>
         <button class="vy-cart-trigger" type="button" onclick="showMarketCart()">سبد خرید <b id="marketCartCount">۰</b></button>
       </div>
@@ -938,6 +939,41 @@ button,input,textarea,select{font-family:inherit}
         <div class="vy-float-card vy-float-top"><b>تنوع انتخاب</b><span>محصولات در یک جا</span></div>
         <div class="vy-float-card vy-float-bottom"><b>غرفه‌های متنوع</b><span>خرید از فروشندگان</span></div>
       </div>
+    </section>
+
+    <section id="vitrinexPortalHub" class="vx-portal-hub" aria-label="ورود به پنل‌های ویترینکس">
+      <div class="vx-portal-heading">
+        <span class="vx-kicker">یک پلتفرم، دو تجربهٔ هوشمند</span>
+        <h2>از اینجا وارد دنیای ویترینکس شو</h2>
+        <p>خرید و مدیریت فروشگاه، هر دو در یک فضای یکپارچه و امن.</p>
+      </div>
+      <div class="vx-portal-grid">
+        <article class="vx-portal-card vx-manager-card">
+          <div class="vx-portal-glow" aria-hidden="true"></div>
+          <div class="vx-portal-icon" aria-hidden="true">⌘</div>
+          <span class="vx-portal-label">برای مدیران فروشگاه</span>
+          <h3>مرکز فرماندهی کسب‌وکار</h3>
+          <p>محصولات، سفارش‌ها، مشتریان، انبار، گزارش‌ها و ابزارهای رشد فروشگاه را از یک پنل حرفه‌ای مدیریت کن.</p>
+          <div class="vx-portal-tags"><span>مدیریت فروش</span><span>گزارش هوشمند</span><span>کنترل موجودی</span></div>
+          <button type="button" onclick="openManagerPortal()">ورود به پنل مدیریت <span aria-hidden="true">←</span></button>
+          <small>ورود مدیر اصلی · ثبت‌نام مدیر از این مسیر فعال نیست</small>
+          <span class="vx-float-symbol vx-float-a" aria-hidden="true">✦</span>
+          <span class="vx-float-symbol vx-float-b" aria-hidden="true">▦</span>
+        </article>
+        <article class="vx-portal-card vx-customer-card">
+          <div class="vx-portal-glow" aria-hidden="true"></div>
+          <div class="vx-portal-icon" aria-hidden="true">♙</div>
+          <span class="vx-portal-label">برای خریداران</span>
+          <h3>باشگاه مشتریان ویترینکس</h3>
+          <p>محصولات را کشف کن، علاقه‌مندی‌ها را نگه دار، سفارش‌ها را پیگیری کن و با فروشگاه‌ها در ارتباط باش.</p>
+          <div class="vx-portal-tags"><span>سبد خرید</span><span>علاقه‌مندی‌ها</span><span>پشتیبانی</span></div>
+          <button type="button" onclick="openMarketAuth('login')">ورود یا ساخت حساب مشتری <span aria-hidden="true">←</span></button>
+          <small>ثبت‌نام عمومی فقط حساب مشتری ایجاد می‌کند</small>
+          <span class="vx-float-symbol vx-float-c" aria-hidden="true">♡</span>
+          <span class="vx-float-symbol vx-float-d" aria-hidden="true">✧</span>
+        </article>
+      </div>
+      <div class="vx-portal-foot"><span>✦</span> تجربه‌ای یکپارچه برای خرید، فروش و رشد کسب‌وکار</div>
     </section>
 
     <section class="vy-benefits" aria-label="مزایای بازار">
@@ -2758,6 +2794,7 @@ function filterMarketProducts(){
 }
 function selectMarketCategory(category){vyMarketCategory=category;const s=document.getElementById("marketSearch");if(s)s.value="";filterMarketProducts();document.getElementById("marketProducts").scrollIntoView({behavior:"smooth",block:"start"});}
 function openMarketAuth(mode){document.getElementById("marketAuthModal").classList.remove("hidden");setAuthMode(mode==="register"?"register":"login");}
+function openManagerPortal(){openMarketAuth("login");const input=document.getElementById("loginUser");if(input){input.placeholder="نام کاربری مدیر اصلی";input.focus();}const note=document.querySelector("#marketAuthModal .auth-note");if(note)note.textContent="ورود به پنل مدیریت فقط با حساب مدیر اصلی امکان‌پذیر است. ثبت‌نام عمومی، دسترسی مدیر ایجاد نمی‌کند.";const error=document.getElementById("authError");if(error)error.textContent="برای ورود مدیر، نام کاربری و رمز عبور حساب مدیریتی را وارد کن."; }
 function closeMarketAuth(){document.getElementById("marketAuthModal").classList.add("hidden");}
 function openMarketProduct(id){const p=vyMarketItems.find(x=>x.id===id);if(!p)return;document.getElementById("marketProductDetail").innerHTML=`<div class="vy-product-detail-layout"><div class="vy-product-detail-art">${p.image?`<img src="${p.image}" alt="${p.name}" style="max-width:100%;max-height:100%;object-fit:contain">`:p.icon}</div><div><div class="vy-market-seller">فروشنده نمونه: ${p.seller}</div><h2>${p.name}</h2><div class="vy-market-rating">★ ${p.rating} · امتیاز نمونه</div><p>${p.desc}</p><h3 style="font-size:16px">${vyPrice(p.price)}</h3><p style="color:#9a762f">این کالا و مشخصات آن برای نمایش طراحی هستند و فروش واقعی ندارند.</p><button onclick="addMarketCart(${p.id});closeMarketProduct()">افزودن به سبد نمایشی</button></div></div>`;document.getElementById("marketProductModal").classList.remove("hidden");}
 function closeMarketProduct(){document.getElementById("marketProductModal").classList.add("hidden");}
@@ -3548,6 +3585,243 @@ img{max-width:100%}
 })();
 </script>
 
+
+<style id="vitrinex-horizon-design">
+:root{
+ --vx-ink:#17243b;--vx-muted:#718096;--vx-line:#e4eaf3;--vx-paper:#fff;
+ --vx-bg:#f3f6fb;--vx-blue:#5268e8;--vx-cyan:#1da9b7;--vx-violet:#7662df;
+ --vx-shadow:0 18px 55px rgba(27,45,79,.09);--vx-radius:22px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--vx-bg);color:var(--vx-ink);font-family:inherit}
+button,input,select,textarea{font:inherit}
+button{transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6c83ff80;outline-offset:3px}
+.vy-header{background:rgba(255,255,255,.92)!important;border-bottom:1px solid #e7edf5!important;box-shadow:0 8px 35px #1a2c4b0b!important;backdrop-filter:blur(18px)}
+.vy-logo{font-weight:950!important;letter-spacing:-1px;background:linear-gradient(120deg,#4258d8,#14a9b5);background-clip:text;-webkit-background-clip:text;color:transparent!important}
+.vy-nav{border-top:1px solid #edf1f7!important}
+.vy-nav button{border-radius:999px!important;padding:9px 14px!important}
+.vy-nav button:hover{background:#edf2ff!important;color:#4258d8!important}
+.vy-manager-trigger{border:1px solid #dfe6f5!important;background:#f3f6ff!important;color:#4056c9!important;border-radius:999px!important;padding:10px 15px!important;font-weight:850!important}
+.vy-manager-trigger:hover{transform:translateY(-2px);box-shadow:0 9px 22px #5368df20!important}
+.vy-login-trigger{border-radius:999px!important;background:linear-gradient(120deg,#5369e8,#735de0)!important;box-shadow:0 8px 20px #5b65df30!important}
+.vy-market-main{max-width:1280px!important}
+.vy-hero{position:relative;overflow:hidden;border-radius:30px!important;background:radial-gradient(circle at 12% 18%,#5dd4db38,transparent 30%),radial-gradient(circle at 85% 90%,#8d7aff42,transparent 34%),linear-gradient(125deg,#152b4c,#273d76 58%,#345b91)!important;box-shadow:0 28px 65px #1b31522b!important}
+.vy-hero:before,.vy-hero:after{content:"";position:absolute;border:1px solid #ffffff24;border-radius:50%;pointer-events:none}
+.vy-hero:before{width:360px;height:360px;right:-110px;top:-190px;animation:vxOrbit 24s linear infinite}
+.vy-hero:after{width:230px;height:230px;left:8%;bottom:-165px;animation:vxOrbit 18s linear infinite reverse}
+.vy-hero-copy h1{letter-spacing:-1.3px!important;line-height:1.55!important}
+.vy-hero-copy button{border-radius:999px!important;box-shadow:0 10px 25px #0b1a3b55!important}
+.vy-hero-visual{isolation:isolate}
+.vy-float-card{border:1px solid #ffffff50!important;box-shadow:0 18px 40px #091a3d45!important;backdrop-filter:blur(15px);animation:vxFloat 5s ease-in-out infinite}
+.vy-float-bottom{animation-delay:-2.3s!important}
+.vy-benefits,.vy-category-section,.vy-section-title,.vy-market-section{border-radius:22px}
+.vy-benefits{background:#fff!important;border:1px solid var(--vx-line);box-shadow:0 12px 35px #243a5a0b!important}
+.vy-benefits>div{padding:16px!important}
+.vy-benefits i{box-shadow:0 8px 20px #5168e81b}
+.vy-category-grid button,.vy-market-product,.vy-seller-card{border:1px solid var(--vx-line)!important;border-radius:19px!important;box-shadow:0 10px 30px #1c31500a!important;transition:transform .22s ease,box-shadow .22s ease!important}
+.vy-category-grid button:hover,.vy-market-product:hover,.vy-seller-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px #233c641b!important}
+.vy-market-product-art{border-radius:15px!important}
+.vy-add-cart{border-radius:12px!important}
+.vx-portal-hub{position:relative;margin:32px 0 28px;padding:34px 0 20px}
+.vx-portal-heading{text-align:center;margin:0 auto 24px;max-width:680px}
+.vx-kicker{display:inline-flex;padding:7px 13px;border-radius:999px;background:#e9edff;color:#4d5fd0;font-size:12px;font-weight:900}
+.vx-portal-heading h2{font-size:clamp(23px,3vw,34px);margin:13px 0 7px;letter-spacing:-.7px}
+.vx-portal-heading p{color:#7b879a;margin:0;line-height:1.9}
+.vx-portal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.vx-portal-card{position:relative;isolation:isolate;overflow:hidden;min-height:320px;padding:27px;border-radius:26px;color:white;box-shadow:0 20px 50px #1d315126}
+.vx-manager-card{background:linear-gradient(135deg,#18294a,#344b86 65%,#4c60a7)}
+.vx-customer-card{background:linear-gradient(135deg,#075b70,#128c98 60%,#26a9a9)}
+.vx-portal-glow{position:absolute;z-index:-1;width:250px;height:250px;border-radius:50%;filter:blur(2px);background:#ffffff12;right:-80px;top:-130px}
+.vx-portal-icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid #ffffff42;border-radius:17px;background:#ffffff1a;font-size:27px;box-shadow:0 12px 25px #06152a25}
+.vx-portal-label{display:block;margin-top:18px;color:#dce7ff;font-size:12px;font-weight:800}
+.vx-portal-card h3{font-size:23px;margin:8px 0 9px}
+.vx-portal-card p{max-width:510px;color:#e3eaf8;line-height:2;font-size:13px;margin:0}
+.vx-portal-tags{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}
+.vx-portal-tags span{font-size:10px;border:1px solid #ffffff3b;background:#ffffff12;border-radius:999px;padding:6px 10px}
+.vx-portal-card>button{display:flex;align-items:center;justify-content:center;gap:15px;width:100%;max-width:280px;padding:12px 16px;border:0;border-radius:13px;background:#fff;color:#243b73;font-weight:900;cursor:pointer}
+.vx-customer-card>button{color:#087081}
+.vx-portal-card>button:hover{transform:translateY(-3px);box-shadow:0 12px 25px #071a2c30}
+.vx-portal-card>small{display:block;margin-top:11px;color:#d9e3f5;font-size:10px}
+.vx-float-symbol{position:absolute;pointer-events:none;color:#ffffff70;font-size:26px;animation:vxFloat 4.7s ease-in-out infinite}
+.vx-float-a{right:12%;top:12%}.vx-float-b{left:10%;top:27%;font-size:31px;animation-delay:-1.2s}
+.vx-float-c{right:13%;top:14%;font-size:34px}.vx-float-d{left:12%;top:33%;animation-delay:-2s}
+.vx-portal-foot{text-align:center;color:#8b96a8;font-size:12px;margin:19px auto 0}
+.vx-portal-foot span{color:#6978e6;font-size:18px;vertical-align:middle}
+.vy-market-main .vy-section-title h2{letter-spacing:-.4px}
+.vy-footer,.vy-market-footer{border-radius:22px 22px 0 0!important}
+#marketAuthModal .vy-auth-modal-card{border-radius:25px!important;box-shadow:0 28px 90px #0a183a45!important}
+#marketAuthModal .auth-card{border:1px solid #e8edf5!important;border-radius:22px!important}
+#marketAuthModal .auth-brand{font-weight:950!important;letter-spacing:-1px;background:linear-gradient(120deg,#465bdb,#1aa7b0);background-clip:text;-webkit-background-clip:text;color:transparent!important}
+#marketAuthModal input{border-radius:12px!important}
+#marketAuthModal .auth-tabs button{border-radius:12px!important}
+#appRoot.app{background:var(--vx-bg)!important}
+#appRoot .sidebar{background:linear-gradient(180deg,#172641,#202f50 70%,#273c62)!important;box-shadow:12px 0 35px #17264216!important;border-left:1px solid #ffffff12}
+#appRoot .sidebar .logo{font-size:22px!important;letter-spacing:-.7px}
+#appRoot .sidebar .nav button{border-radius:11px!important;margin:3px 8px!important;width:calc(100% - 16px)!important;transition:background .2s,transform .2s!important}
+#appRoot .sidebar .nav button:hover{transform:translateX(-3px);background:#ffffff15!important}
+#appRoot .sidebar .nav button.active{background:linear-gradient(100deg,#586fe8,#7562dc)!important;box-shadow:0 8px 20px #070f2438!important}
+#appRoot .main{padding:24px!important}
+#appRoot .topbar{position:sticky;top:10px;z-index:20;padding:15px 19px!important;margin-bottom:20px;border:1px solid #e5ebf4;border-radius:18px;background:#ffffffdc!important;backdrop-filter:blur(14px);box-shadow:0 10px 30px #2438580a}
+#appRoot .topbar h1{font-size:22px!important;font-weight:900!important}
+#appRoot .panel,#appRoot .stat,#appRoot .card{border:1px solid #e5ebf4!important;border-radius:18px!important;box-shadow:0 10px 30px #2038580a!important}
+#appRoot .stat{padding:19px!important;background:linear-gradient(145deg,#fff,#f9fbff)!important}
+#appRoot .stat strong{font-size:27px!important;color:#435bd4!important}
+#appRoot .panel{padding:20px!important;background:#fff!important}
+#appRoot button:not(.nav button){border-radius:11px}
+#appRoot input,#appRoot select,#appRoot textarea{border-radius:11px!important;border-color:#dfe6f0!important}
+#appRoot table{border-collapse:separate!important;border-spacing:0 6px!important}
+#appRoot th{color:#728097!important;font-size:12px!important}
+#appRoot td{background:#fbfcff!important;border-top:1px solid #edf0f6!important;border-bottom:1px solid #edf0f6!important}
+#appRoot tr td:first-child{border-radius:0 10px 10px 0!important}
+#appRoot tr td:last-child{border-radius:10px 0 0 10px!important}
+#customerRoot.customer-shell{background:linear-gradient(180deg,#f3f6fc,#f8faff)!important}
+#customerRoot .customer-wrap{max-width:1320px!important}
+#customerRoot .customer-header{position:sticky;top:0;z-index:25;background:#ffffffed!important;border:1px solid #e5ebf4;border-radius:0 0 18px 18px;box-shadow:0 10px 30px #1e34500c!important;backdrop-filter:blur(15px)}
+#customerRoot .customer-brand{font-weight:950!important;letter-spacing:-1px;background:linear-gradient(120deg,#465bdb,#1aa7b0);background-clip:text;-webkit-background-clip:text;color:transparent!important}
+#customerRoot .customer-hero{position:relative;overflow:hidden;border-radius:26px!important;background:radial-gradient(circle at 88% 12%,#ffffff22,transparent 25%),linear-gradient(120deg,#172b4d,#385c9b)!important;box-shadow:0 20px 50px #1c34501b!important}
+#customerRoot .customer-hero-mark{animation:vxFloat 5s ease-in-out infinite}
+#customerRoot .customer-nav{position:sticky;top:75px;z-index:15;background:#ffffffed!important;border:1px solid #e5ebf4;border-radius:16px;padding:8px!important;box-shadow:0 8px 25px #2038580a!important;backdrop-filter:blur(14px)}
+#customerRoot .customer-nav button{border-radius:11px!important}
+#customerRoot .customer-nav button.active{background:#e9edff!important;color:#4d5fd0!important}
+#customerRoot .customer-stats article,#customerRoot .customer-page .panel,#customerRoot .customer-card{border:1px solid #e5ebf4!important;border-radius:17px!important;box-shadow:0 10px 30px #20385809!important}
+#customerRoot input,#customerRoot select,#customerRoot textarea{border-radius:11px!important}
+#vitrinexGlobalProfileButton{background:#fff!important;border:1px solid #e3e9f2!important}
+#vitrinexGlobalProfilePanel{border-radius:18px!important;box-shadow:0 25px 70px #17264230!important}
+.vx-command-launch{border:1px solid #e0e7f2!important;background:#f5f7ff!important;color:#4b5fcf!important;border-radius:11px!important;padding:9px 13px!important;font-weight:850!important;cursor:pointer}
+.vx-command-overlay{position:fixed;inset:0;z-index:100500;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 20px;background:#101b32a8;backdrop-filter:blur(7px)}
+.vx-command-overlay.open{display:flex}
+.vx-command-box{width:min(600px,100%);overflow:hidden;background:#fff;border:1px solid #e4eaf3;border-radius:20px;box-shadow:0 30px 100px #08142e55}
+.vx-command-search{width:100%;box-sizing:border-box;padding:19px 20px;border:0!important;border-bottom:1px solid #edf1f6!important;border-radius:0!important;font-size:15px}
+.vx-command-results{max-height:55vh;overflow:auto;padding:8px}
+.vx-command-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;margin:3px 0;border:0;background:#fff;text-align:right;border-radius:11px;cursor:pointer;color:#263650}
+.vx-command-item:hover{background:#f0f3ff;color:#4d5fd0}
+.vx-command-empty{padding:22px;text-align:center;color:#8b96a8;font-size:13px}
+.vx-dashboard-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.vx-dashboard-action{display:flex;align-items:center;gap:11px;text-align:right;padding:15px;border:1px solid #e5ebf4;border-radius:15px;background:#fff;cursor:pointer;color:#253550}
+.vx-dashboard-action:hover{transform:translateY(-3px);box-shadow:0 12px 28px #20385813}
+.vx-dashboard-action b{display:block;font-size:12px}.vx-dashboard-action small{display:block;color:#8792a4;font-size:10px;margin-top:4px}
+.vx-dashboard-action i{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#edf0ff;color:#5368db;font-style:normal;font-size:19px}
+.vx-dashboard-insight{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}
+.vx-insight-card{padding:17px;border-radius:16px;border:1px solid #e5ebf4;background:linear-gradient(145deg,#fff,#f8faff)}
+.vx-insight-card h3{font-size:14px;margin:0 0 9px}.vx-insight-card p{font-size:12px;line-height:1.9;color:#748198;margin:0}
+@keyframes vxFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+@keyframes vxOrbit{to{transform:rotate(360deg)}}
+@media(max-width:850px){
+ .vx-portal-grid{grid-template-columns:1fr}
+ .vx-portal-card{min-height:300px}
+ #appRoot .main{padding:15px!important}
+ .vx-dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #customerRoot .customer-nav{top:68px}
+}
+@media(max-width:600px){
+ .vy-header .vy-header-main{gap:8px!important;flex-wrap:wrap}
+ .vy-manager-trigger{font-size:11px!important;padding:8px 10px!important}
+ .vy-login-trigger,.vy-cart-trigger{font-size:11px!important;padding:8px 10px!important}
+ .vy-hero{border-radius:20px!important}
+ .vx-portal-hub{margin:22px 0;padding-top:20px}
+ .vx-portal-card{padding:21px;border-radius:20px;min-height:0}
+ .vx-portal-card h3{font-size:20px}
+ .vx-portal-card p{font-size:12px}
+ #appRoot .main{padding:10px!important}
+ #appRoot .topbar{position:relative;top:auto;flex-wrap:wrap;padding:12px!important}
+ .vx-dashboard-actions{gap:8px}
+ .vx-dashboard-action{padding:11px 9px;gap:8px}
+ .vx-dashboard-action i{width:32px;height:32px;flex:0 0 32px}
+ .vx-dashboard-action b{font-size:11px}
+ .vx-dashboard-action small{font-size:9px}
+ .vx-dashboard-insight{grid-template-columns:1fr}
+ #customerRoot .customer-header{position:relative;top:auto;flex-wrap:wrap;padding:12px!important}
+ #customerRoot .customer-nav{position:relative;top:auto;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+ #customerRoot .customer-nav button{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<script id="vitrinex-horizon-experience">
+(function(){
+ "use strict";
+ const pages=[
+  ["dashboard","داشبورد","نمای کلی فروشگاه"],["products","محصولات","افزودن و مدیریت کالاها"],["orders","سفارش‌ها","پیگیری سفارش‌های مشتریان"],
+  ["shipping","ارسال و مرسوله‌ها","روش‌های تحویل"],["reports","گزارش‌ها","عملکرد و روند فروش"],["marketing","تخفیف‌ها","کدهای تخفیف"],["expenses","هزینه‌ها","ثبت هزینه‌ها"],
+  ["finance","امور مالی","خلاصه مالی"],["customers","مشتریان","پرونده مشتریان"],["crm","ارتباط با مشتریان","پیام‌ها و ارتباط"],["shop","ویترین فروشگاه","پیش‌نمایش فروشگاه"],
+  ["design","استودیوی طراحی","ظاهر فروشگاه"],["assistant","دستیار فروش","پیشنهادهای فروش"],["support","پشتیبانی","گفت‌وگوها"],["stores","فروشگاه‌ها","مدیریت فروشگاه‌ها"],
+  ["reviews","نظرات","مدیریت دیدگاه‌ها"],["subscriptions","درخواست فروشگاه","درخواست‌های مشتریان"],["inventory","انبار","موجودی و گردش کالا"],
+  ["suppliers","تأمین‌کنندگان","دفتر تأمین"],["purchases","خرید و تأمین","سفارش خرید"],["tasks","کارها","یادآورها"],["campaigns","کمپین‌ها","کمپین‌های فروش"],
+  ["insights","هوشمندی فروش","پیشنهادهای عملیاتی"],["audit","دفتر فعالیت‌ها","رویدادهای اخیر"],["settings","تنظیمات","پشتیبان‌گیری و تنظیمات"]
+ ];
+ let overlay=null,input=null,list=null;
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function isManager(){return window.currentAccount?.accountType==="manager"||document.getElementById("appRoot")?.classList.contains("visible");}
+ function closePalette(){if(!overlay)return;overlay.classList.remove("open");if(input)input.value="";}
+ function renderPalette(query=""){
+  if(!list)return;
+  const q=query.trim().toLocaleLowerCase("fa");
+  const matches=pages.filter(p=>(p[1]+" "+p[2]).toLocaleLowerCase("fa").includes(q));
+  list.innerHTML=matches.length?matches.map(p=>'<button type="button" class="vx-command-item" data-vx-page="'+p[0]+'"><span>'+esc(p[1])+'</span><small>'+esc(p[2])+'</small></button>').join(""):'<div class="vx-command-empty">بخشی با این عبارت پیدا نشد.</div>';
+  list.querySelectorAll("[data-vx-page]").forEach(btn=>btn.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage(btn.dataset.vxPage);closePalette();}));
+ }
+ function installPalette(){
+  if(overlay)return;
+  overlay=document.createElement("div");overlay.className="vx-command-overlay";overlay.id="vitrinexCommandPalette";
+  overlay.innerHTML='<section class="vx-command-box" role="dialog" aria-modal="true" aria-label="پرش سریع"><input class="vx-command-search" type="search" placeholder="نام بخش را بنویس..." aria-label="جستجوی بخش"><div class="vx-command-results"></div></section>';
+  document.body.appendChild(overlay);input=overlay.querySelector("input");list=overlay.querySelector(".vx-command-results");
+  input.addEventListener("input",()=>renderPalette(input.value));
+  overlay.addEventListener("click",e=>{if(e.target===overlay)closePalette();});
+  renderPalette();
+ }
+ function openPalette(){if(!isManager())return;installPalette();overlay.classList.add("open");renderPalette();input.focus();}
+ function installManagerTools(){
+  const top=document.querySelector("#appRoot .topbar .row");
+  if(top&&!top.querySelector(".vx-command-launch")){
+   const b=document.createElement("button");b.type="button";b.className="vx-command-launch";b.textContent="⌕ پرش سریع  Ctrl K";b.addEventListener("click",openPalette);top.prepend(b);
+  }
+  const dashboard=document.getElementById("page-dashboard");
+  if(dashboard&&!dashboard.querySelector(".vx-dashboard-actions")){
+   const panel=dashboard.querySelector(".panel");
+   const actions=document.createElement("section");actions.className="vx-dashboard-actions";actions.setAttribute("aria-label","دسترسی سریع");
+   const items=[["products","▣","افزودن یا ویرایش محصول","مدیریت کالاها"],["orders","▤","بررسی سفارش‌ها","پیگیری وضعیت"],["inventory","▥","کنترل موجودی","انبار و کالاهای کم"],["reports","◷","گزارش عملکرد","تحلیل فروش"]];
+   actions.innerHTML=items.map(x=>'<button class="vx-dashboard-action" type="button" data-vx-page="'+x[0]+'"><i>'+x[1]+'</i><span><b>'+x[2]+'</b><small>'+x[3]+'</small></span></button>').join("");
+   if(panel)panel.insertAdjacentElement("afterend",actions);else dashboard.prepend(actions);
+   actions.querySelectorAll("[data-vx-page]").forEach(b=>b.addEventListener("click",()=>window.showPage?.(b.dataset.vxPage)));
+  }
+  if(dashboard&&!dashboard.querySelector(".vx-dashboard-insight")){
+   const box=document.createElement("section");box.className="vx-dashboard-insight";
+   box.innerHTML='<article class="vx-insight-card"><h3>نمای کلی امروز</h3><p data-vx-summary>برای مشاهده وضعیت، داشبورد را تازه‌سازی کن.</p></article><article class="vx-insight-card"><h3>یادآوری هوشمند</h3><p data-vx-alert>موجودی و سفارش‌های در انتظار را به‌صورت منظم بررسی کن.</p></article>';
+   const actions=dashboard.querySelector(".vx-dashboard-actions");if(actions)actions.insertAdjacentElement("afterend",box);else dashboard.appendChild(box);
+  }
+  refreshInsights();
+ }
+ function refreshInsights(){
+  const dashboard=document.getElementById("page-dashboard");if(!dashboard)return;
+  const summary=dashboard.querySelector("[data-vx-summary]"),alertBox=dashboard.querySelector("[data-vx-alert]");
+  if(!summary||!alertBox||typeof window.activeStore!=="function")return;
+  try{
+   const store=window.activeStore();if(!store)return;
+   const orders=Array.isArray(store.orders)?store.orders:[],products=Array.isArray(store.products)?store.products:[];
+   const pending=orders.filter(o=>["در انتظار","ثبت شده","در حال بررسی"].includes(String(o.status||""))).length;
+   const low=products.filter(p=>Number(p.stock||0)<=3).length;
+   const revenue=orders.filter(o=>o.status!=="لغو شده").reduce((n,o)=>n+Number(o.total||0),0);
+   summary.textContent="امروز در پنل شما "+products.length+" محصول، "+orders.length+" سفارش ثبت‌شده و "+pending+" سفارش در انتظار وجود دارد. مجموع فروش ثبت‌شده: "+revenue.toLocaleString("fa-IR")+" تومان.";
+   alertBox.textContent=low?low+" محصول موجودی کم (۳ عدد یا کمتر) دارند؛ بهتر است بخش انبار را بررسی کنی.":pending?"تعداد سفارش‌های در انتظار: "+pending+"؛ وضعیت ارسال آن‌ها را بررسی کن.":"در حال حاضر هشدار موجودی کم شناسایی نشد. روند سفارش‌ها را دنبال کن.";
+  }catch(e){console.warn("Vitrinex dashboard insight:",e);}
+ }
+ function observeManager(){
+  const root=document.getElementById("appRoot");if(!root)return;
+  const observer=new MutationObserver(()=>{if(root.classList.contains("visible"))installManagerTools();});
+  observer.observe(root,{attributes:true,attributeFilter:["class"]});
+  if(root.classList.contains("visible"))installManagerTools();
+ }
+ document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&isManager()){e.preventDefault();openPalette();}
+  if(e.key==="Escape"&&overlay?.classList.contains("open"))closePalette();
+ });
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",observeManager,{once:true});else observeManager();
+ window.vitrinexRefreshHorizonDashboard=refreshInsights;
+})();
+</script>
 </body>
 </html>
 
