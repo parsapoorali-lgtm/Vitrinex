@@ -4046,6 +4046,63 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 })();
 </script>
 
+
+<script id="vitrinex-online-support-refresh">
+(function(){
+ "use strict";
+ let busy=false;
+ function install(){
+  const page=document.getElementById("page-support");
+  if(!page)return;
+  const notice=page.querySelector(".notice");
+  if(notice&&!notice.dataset.vitrinexOnlineText){notice.textContent="پیام‌های مشتریان واردشده در حساب کاربری، در Appwrite ذخیره می‌شوند. صندوق مدیر برای دریافت پیام‌های تازه هنگام باز بودن این بخش، هر ۳۰ ثانیه همگام‌سازی می‌شود.";notice.dataset.vitrinexOnlineText="1";}
+  const head=page.querySelector(".ticket-head");
+  if(head&&!document.getElementById("vitrinexSupportRefresh")){
+   const button=document.createElement("button");
+   button.id="vitrinexSupportRefresh";button.type="button";button.className="secondary small";
+   button.textContent="دریافت پیام‌های تازه";
+   button.addEventListener("click",refresh);
+   head.appendChild(button);
+  }
+ }
+ async function refresh(){
+  if(busy)return;
+  const account=typeof currentAccount!=="undefined"?currentAccount:null;
+  const status=document.getElementById("vitrinexSupportSyncStatus");
+  const button=document.getElementById("vitrinexSupportRefresh");
+  if(account?.accountType!=="manager"||account?.authProvider!=="appwrite"){
+   if(status)status.textContent="برای دریافت پیام‌های آنلاین، مدیر باید با Appwrite وارد شده باشد.";
+   return;
+  }
+  if(typeof window.vitrinexReloadOnlineOrders!=="function")return;
+  busy=true;if(button){button.disabled=true;button.textContent="در حال دریافت...";}
+  try{
+   await window.vitrinexReloadOnlineOrders();
+   if(typeof window.renderTickets==="function")window.renderTickets();
+   if(status)status.textContent="صندوق پیام‌ها با Appwrite همگام شد: "+new Date().toLocaleTimeString("fa-IR");
+  }catch(error){
+   console.warn("Vitrinex support refresh failed:",error?.message||error);
+   if(status)status.textContent="دریافت پیام‌های تازه انجام نشد؛ اتصال Appwrite را بررسی کن.";
+  }finally{
+   busy=false;if(button){button.disabled=false;button.textContent="دریافت پیام‌های تازه";}
+  }
+ }
+ function mountStatus(){
+  const head=document.querySelector("#page-support .ticket-head");
+  if(head&&!document.getElementById("vitrinexSupportSyncStatus")){
+   const p=document.createElement("p");p.id="vitrinexSupportSyncStatus";p.className="muted";p.style.cssText="flex-basis:100%;margin:4px 0";p.textContent="همگام‌سازی آنلاین هنگام باز بودن صندوق پیام‌ها فعال می‌شود.";
+   head.insertAdjacentElement("afterend",p);
+  }
+ }
+ document.addEventListener("DOMContentLoaded",()=>{install();mountStatus();});
+
+ setInterval(()=>{
+  const page=document.getElementById("page-support");
+  if(page?.classList.contains("active"))refresh();
+ },30000);
+})();
+</script>
+
 </body>
 </html>
 
