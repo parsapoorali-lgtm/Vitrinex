@@ -3968,6 +3968,22 @@ img{max-width:100%}
 })();
 
 // نمایش خطای بازیابی در خود صفحه؛ فرم ورود ممکن است هنگام خطا مخفی باشد.
+function getVitrinexSessionStorageDiagnostic(){
+  let storageStatus="نامشخص",fallbackStatus="نامشخص";
+  try{
+    const storage=window.localStorage;
+    const probe="__vitrinex_storage_probe__";
+    storage.setItem(probe,"ok");
+    storage.removeItem(probe);
+    storageStatus="قابل استفاده";
+    const fallback=storage.getItem("cookieFallback");
+    fallbackStatus=fallback&&fallback.trim()?"موجود":"وجود ندارد";
+  }catch(e){
+    storageStatus="مسدود یا غیرقابل‌استفاده ("+(e?.name||"خطا")+")";
+    fallbackStatus="قابل‌خواندن نیست";
+  }
+  return "تشخیص نشست: ذخیره‌سازی مرورگر: "+storageStatus+"؛ دادهٔ جایگزین نشست Appwrite: "+fallbackStatus+"؛ میزبان: "+location.hostname+".";
+}
 function showVitrinexAuthDiagnostic(message){
   try{
     let box=document.getElementById("vitrinexAuthDiagnostic");
@@ -4007,9 +4023,9 @@ function showVitrinexAuthDiagnostic(message){
     // Keep the sign-in screen available, but expose the actual restore failure for diagnosis.
     console.error("Vitrinex customer session restore failed:",e);
     const code=Number(e?.code||0);
-    const message=code===401||code===404
-      ?"نشست فعال مشتری در Appwrite پیدا نشد (کد "+code+"). باید دوباره وارد شوی؛ این پیام برای بررسی مشکل ماندگاری نشست ثبت شده است."
-      :"بازیابی خودکار حساب انجام نشد: "+(e?.message||"خطای نامشخص")+" (کد "+(code||"بدون کد")+")";
+    const message=(code===401||code===404
+      ?"نشست فعال مشتری در Appwrite پیدا نشد (کد "+code+")."
+      :"بازیابی خودکار حساب انجام نشد: "+(e?.message||"خطای نامشخص")+" (کد "+(code||"بدون کد")+")")+" "+getVitrinexSessionStorageDiagnostic();
     const errorBox=document.getElementById("authError");
     if(errorBox)errorBox.textContent=message;
     showVitrinexAuthDiagnostic(message);
