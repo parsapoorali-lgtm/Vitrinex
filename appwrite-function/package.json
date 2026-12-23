@@ -2,7 +2,6 @@
   "name": "vitrinex-backend",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
   "main": "src/main.js",
   "engines": {
     "node": ">=18.17.0"
