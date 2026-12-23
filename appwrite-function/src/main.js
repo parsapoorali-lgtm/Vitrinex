@@ -280,7 +280,11 @@ export default async ({ req, res, log, error }) => {
           for (const [productId, rows] of Object.entries(parsed)) {
             if (!Array.isArray(rows)) continue;
             const visible = rows.filter(item => item && (item.status === 'approved' || !item.status));
-            if (visible.length) approved[productId] = [...(approved[productId] || []), ...visible];
+            if (visible.length) {
+              const unique = new Map((approved[productId] || []).map(item => [String(item.id || ''), item]));
+              for (const item of visible) unique.set(String(item.id || ''), item);
+              approved[productId] = [...unique.values()];
+            }
           }
         }
         return res.json({ ok: true, reviews: approved });
