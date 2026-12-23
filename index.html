@@ -1470,7 +1470,7 @@ async function passwordDigest(value){
 }
 function enterApp(account){
   try{workspace=loadWorkspace();}
-  catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return;}
+  catch(e){const message="بازیابی حساب انجام شد، اما بارگذاری اطلاعات فروشگاه شکست خورد: "+(e?.message||"خطای نامشخص");$("authError").textContent=message;showVitrinexAuthDiagnostic(message);return;}
   currentAccount=account;
   if(typeof renderVitrinexGlobalProfile==="function")renderVitrinexGlobalProfile();
   if(account.accountType==="customer"){
@@ -3967,6 +3967,23 @@ img{max-width:100%}
  };}
 })();
 
+// نمایش خطای بازیابی در خود صفحه؛ فرم ورود ممکن است هنگام خطا مخفی باشد.
+function showVitrinexAuthDiagnostic(message){
+  try{
+    let box=document.getElementById("vitrinexAuthDiagnostic");
+    if(!box){
+      box=document.createElement("div");
+      box.id="vitrinexAuthDiagnostic";
+      box.setAttribute("role","alert");
+      box.style.cssText="position:relative;z-index:100001;max-width:920px;margin:14px auto;padding:13px 16px;border:1px solid #d97706;border-radius:12px;background:#fff7ed;color:#7c2d12;font:14px/1.9 inherit;direction:rtl;white-space:pre-wrap;overflow-wrap:anywhere";
+      const host=document.getElementById("authScreen")||document.body;
+      host.insertBefore(box,host.firstChild);
+    }
+    box.textContent=message;
+    box.style.display="block";
+  }catch(e){console.error("Vitrinex diagnostic display failed:",e,message);}
+}
+
 // بازیابی نشست Appwrite؛ مدیر فقط با تأیید نقش سمت سرور بازیابی می‌شود.
 (async function restoreVitrinexCustomerSession(){
   try{
@@ -3995,6 +4012,7 @@ img{max-width:100%}
       :"بازیابی خودکار حساب انجام نشد: "+(e?.message||"خطای نامشخص")+" (کد "+(code||"بدون کد")+")";
     const errorBox=document.getElementById("authError");
     if(errorBox)errorBox.textContent=message;
+    showVitrinexAuthDiagnostic(message);
   }
 })();
 </script>
