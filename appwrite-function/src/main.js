@@ -1,4 +1,4 @@
-import { Client, Account, TablesDB, Query, ID, Permission, Role } from 'node-appwrite';
+import { Client, Account, TablesDB, Storage, InputFile, Query, ID, Permission, Role } from 'node-appwrite';
 
 export default async ({ req, res, log, error }) => {
   try {
@@ -368,6 +368,61 @@ export default async ({ req, res, log, error }) => {
         ]
       });
       return res.json({ ok: true, record: created, created: true }, 201);
+    }
+
+
+    if (path === '/product-images/upload') {
+      let body = req.bodyJson || {};
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body); } catch { body = {}; }
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
+      const jwt = typeof body.jwt === 'string' ? body.jwt : '';
+      if (!jwt) return res.json({ ok: false, error: 'authentication_required' }, 401);
+
+      const userClient = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
+      const user = await new Account(userClient).get();
+      const configuredAdminEmail = (process.env.VITRINEX_ADMIN_EMAIL || '').trim().toLowerCase();
+      const isManager = Boolean(configuredAdminEmail && user.emailVerification === true &&
+        String(user.email || '').trim().toLowerCase() === configuredAdminEmail);
+      if (!isManager) return res.json({ ok: false, error: 'manager_access_required' }, 403);
+
+      const bucketId = String(process.env.VITRINEX_PRODUCT_IMAGES_BUCKET_ID || '').trim();
+      const storeId = String(body.storeId || '').trim();
+      const base64 = String(body.imageBase64 || '');
+      const mimeType = String(body.mimeType || '').toLowerCase();
+      const fileName = String(body.fileName || 'product-image').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100);
+      if (!bucketId) return res.json({ ok: false, error: 'image_bucket_not_configured' }, 503);
+      if (!storeId || !base64 || !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
+        return res.json({ ok: false, error: 'invalid_image_data' }, 400);
+      }
+      if (base64.length > 2800000) return res.json({ ok: false, error: 'image_too_large' }, 413);
+      const storeTableId = process.env.VITRINEX_STORES_TABLE_ID;
+      const functionKey = req.headers?.['x-appwrite-key'];
+      if (!storeTableId || !functionKey) return res.json({ ok: false, error: 'storage_backend_not_configured' }, 503);
+      const serviceClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(functionKey);
+      const tablesDB = new TablesDB(serviceClient);
+      const store = await tablesDB.getRow({ databaseId, tableId: storeTableId, rowId: storeId });
+      if (store.ownerId !== user.$id) return res.json({ ok: false, error: 'store_access_denied' }, 403);
+
+      let bytes;
+      try { bytes = Buffer.from(base64, 'base64'); } catch { return res.json({ ok: false, error: 'invalid_image_data' }, 400); }
+      if (!bytes.length || bytes.length > 2000000) return res.json({ ok: false, error: 'image_too_large' }, 413);
+      const storage = new Storage(serviceClient);
+      const uploaded = await storage.createFile({
+        bucketId,
+        fileId: ID.unique(),
+        file: InputFile.fromBuffer(bytes, fileName || 'product-image'),
+        permissions: [
+          Permission.read(Role.any()),
+          Permission.update(Role.user(user.$id)),
+          Permission.delete(Role.user(user.$id))
+        ]
+      });
+      const imageUrl = endpoint.replace(/\/$/, '') + '/storage/buckets/' +
+        encodeURIComponent(bucketId) + '/files/' + encodeURIComponent(uploaded.$id) +
+        '/view?project=' + encodeURIComponent(projectId);
+      return res.json({ ok: true, fileId: uploaded.$id, imageUrl }, 201);
     }
 
     if (path === '/db-check') {
