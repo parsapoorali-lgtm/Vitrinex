@@ -1644,6 +1644,9 @@ async function loginAccount(){
       enterApp({username:user.name||user.email,email:user.email,appwriteUserId:user.$id,accountType:"customer",createdAt:user.$createdAt||new Date().toISOString()});
       return;
     }
+    const hash=await passwordDigest(pass),accounts=readAccounts();
+    const account=accounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.passwordHash===hash);
+    if(account&&account.accountType!=="customer"){await clearStaleVitrinexSession();enterApp(account);return;}
     // ورود مشتری با نام کاربری: ابتدا نشست Appwrite را امتحان می‌کنیم.
     // شناسه ایمیل داخلی از نام کاربری ساخته می‌شود و به ایمیل واقعی مشتری وابسته نیست.
     const normalizedUsername=identifier.toLowerCase();
@@ -1656,17 +1659,15 @@ async function loginAccount(){
     }catch(appwriteLoginError){
       // حساب‌های قدیمی فقط در مرورگر ذخیره شده‌اند؛ اگر رمز محلی معتبر بود،
       // آن‌ها را بدون حذف اطلاعات به Appwrite منتقل می‌کنیم.
-      const hash=await passwordDigest(pass),accounts=readAccounts();
-      const account=accounts.find(a=>a.username.toLowerCase()===normalizedUsername&&a.passwordHash===hash);
-      if(!account)throw appwriteLoginError;
-      if(account.accountType!=="customer")throw new Error("این مسیر مخصوص حساب مشتری است.");
+      const localAccount=accounts.find(a=>a.username.toLowerCase()===normalizedUsername&&a.passwordHash===hash);
+      if(!localAccount||localAccount.accountType!=="customer")throw appwriteLoginError;
       let activeUser=null;
       try{activeUser=await service.get();}catch(e){if(![401,404].includes(Number(e?.code)))throw e;}
       if(activeUser&&String(activeUser.email||"").toLowerCase()!==usernameEmail){
         await service.deleteSession({sessionId:"current"});
       }
       try{
-        await service.create({userId:Appwrite.ID.unique(),email:usernameEmail,password:pass,name:account.username});
+        await service.create({userId:Appwrite.ID.unique(),email:usernameEmail,password:pass,name:localAccount.username});
       }catch(createError){
         if(Number(createError?.code)!==409)throw createError;
       }
@@ -1674,29 +1675,18 @@ async function loginAccount(){
       usernameUser=await service.get();
     }
     if(!usernameUser)throw new Error("ورود مشتری تأیید نشد؛ دوباره تلاش کن.");
-    const localAccount=readAccounts().find(a=>a.username.toLowerCase()===normalizedUsername);
+    const savedAccount=accounts.find(a=>a.username.toLowerCase()===normalizedUsername);
     enterApp({
-      ...(localAccount||{}),
-      username:localAccount?.username||usernameUser.name||identifier,
+      ...(savedAccount||{}),
+      username:savedAccount?.username||usernameUser.name||identifier,
       email:usernameUser.email,
       appwriteUserId:usernameUser.$id,
       accountType:"customer",
       authProvider:"appwrite",
-      createdAt:localAccount?.createdAt||usernameUser.$createdAt||new Date().toISOString()
+      createdAt:savedAccount?.createdAt||usernameUser.$createdAt||new Date().toISOString()
     });
     return;
-    const legacyAccounts=readLegacyAccounts();
-    const legacy=legacyAccounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.password===pass);
-    if(legacy){
-      const migrated={username:legacy.username,accountType:"manager",passwordHash:hash,createdAt:legacy.createdAt||legacy.created_at||new Date().toISOString(),
-        ...(typeof legacy.id==="string"?{legacyId:legacy.id}:{}),...(typeof legacy.name==="string"?{name:legacy.name}:{}),
-        ...(typeof legacy.storeName==="string"?{storeName:legacy.storeName}:{}),...(typeof legacy.email==="string"?{email:legacy.email}:{})};
-      const index=accounts.findIndex(a=>a.username.toLowerCase()===identifier.toLowerCase());
-      if(index>=0)accounts[index]=migrated;else accounts.push(migrated);
-      writeAccounts(accounts);await clearStaleVitrinexSession();enterApp(migrated);
-      if(currentAccount)alert("حساب قدیمی مدیر شناسایی و به قالب جدید منتقل شد.");return;
-    }
-    error.textContent="نام کاربری یا رمز عبور اشتباه است.";
+    
   }catch(e){error.textContent=e?.message||"ورود انجام نشد. ایمیل و رمز عبور را بررسی کن.";}
 }
 async function logoutAccount(){
