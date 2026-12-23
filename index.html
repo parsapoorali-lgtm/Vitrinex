@@ -4163,14 +4163,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   list.innerHTML=items.map((name,i)=>'<div class="row" style="padding:8px 0;border-bottom:1px solid var(--vx-line)"><span style="flex:1">'+esc(name)+'</span><small class="muted">'+(store.products||[]).filter(p=>(p.category||"عمومی")===name).length.toLocaleString("fa-IR")+' محصول</small><button type="button" class="secondary small" data-vx-rename="'+i+'">تغییر نام</button><button type="button" class="danger small" data-vx-delete="'+i+'">حذف</button></div>').join("");
  }
  function status(message){const el=$("vxCategoryStatus");if(el)el.textContent=message;}
- async function onlineCategoryChange(products,newCategory){
+ async function onlineCategoryChange(products,newCategory,oldCategory){
   if(!products.length)return;
   if(typeof currentAccount==="undefined"||currentAccount?.accountType!=="manager"||currentAccount?.authProvider!=="appwrite")throw new Error("برای تغییر دسته محصولات، ورود مدیر از طریق Appwrite لازم است.");
   if(typeof window.vitrinexSyncProductsNow!=="function"||typeof window.vitrinexExecuteManager!=="function")throw new Error("اتصال همگام‌سازی محصولات Appwrite در دسترس نیست.");
   await window.vitrinexSyncProductsNow();
   const map=JSON.parse(localStorage.getItem("vitrinex_cloud_store_map_v1")||"{}"),store=activeStore(),storeId=map[store.id];
   if(!storeId)throw new Error("شناسه فروشگاه آنلاین پیدا نشد.");
-  for(const p of products)await window.vitrinexExecuteManager("/products/update",{storeId,productId:String(p.id),category:newCategory});
+  const updated=[];
+  try{
+   for(const p of products){
+    await window.vitrinexExecuteManager("/products/update",{storeId,productId:String(p.id),category:newCategory});
+    updated.push(p);
+   }
+  }catch(error){
+   for(const p of updated.reverse()){
+    try{await window.vitrinexExecuteManager("/products/update",{storeId,productId:String(p.id),category:oldCategory});}
+    catch(rollbackError){console.error("Vitrinex category rollback failed for product:",p.id,rollbackError?.message||rollbackError);}
+   }
+   throw error;
+  }
  }
  async function add(){
   const input=$("vxNewCategory"),name=input.value.trim(),store=activeStore();
@@ -4193,7 +4205,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    const products=(store.products||[]).filter(p=>(p.category||"عمومی")===old);
    status("در حال ثبت تغییرات محصولات در Appwrite...");
    try{
-    await onlineCategoryChange(products,name);
+    await onlineCategoryChange(products,name,old);
     products.forEach(p=>p.category=name);
     store.categories=[...new Set([...(store.categories||[]).filter(x=>x!==old),name])];
     if(!saveData())throw new Error("ذخیره فضای کاری در مرورگر ناموفق بود.");
@@ -4206,7 +4218,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   if(!confirm("دسته «"+old+"» حذف شود؟ "+products.length+" محصول به دسته عمومی منتقل می‌شود."))return;
   status("در حال انتقال محصولات در Appwrite...");
   try{
-   await onlineCategoryChange(products,"عمومی");
+   await onlineCategoryChange(products,"عمومی",old);
    products.forEach(p=>p.category="عمومی");
    store.categories=(store.categories||[]).filter(x=>x!==old);
    if(!saveData())throw new Error("ذخیره فضای کاری در مرورگر ناموفق بود.");
