@@ -572,9 +572,14 @@ body{background:var(--vy-bg)}
   border-radius:0!important;overflow-y:auto!important;overflow-x:hidden!important;
   box-sizing:border-box!important;
 }
-#customerRoot.customer-fullpage .customer-header{
+#customerRoot.customer-fullpage .customer-header,
+#customerRoot.customer-fullpage.v39-customer-inline .customer-header{
   display:flex!important;position:relative!important;visibility:visible!important;
   opacity:1!important;align-items:center!important;justify-content:space-between!important;
+}
+#customerRoot.customer-fullpage.v39-customer-inline .customer-head-actions,
+#customerRoot.customer-fullpage.v39-customer-inline .customer-head-actions button{
+  display:flex!important;visibility:visible!important;opacity:1!important;
 }
 #customerRoot.customer-fullpage .customer-head-actions{
   display:flex!important;visibility:visible!important;opacity:1!important;
