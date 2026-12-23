@@ -3026,6 +3026,127 @@ img{max-width:100%}
 })();
 </script>
 
+
+
+<!-- Vitrinex Appwrite product synchronization v1 -->
+<script id="vitrinex-appwrite-product-sync">
+(function(){
+ "use strict";
+ const MAP_KEY="vitrinex_cloud_store_map_v1";
+ const originalEnter=window.enterApp;
+ const originalSave=window.saveProduct;
+ const originalDelete=window.deleteProduct;
+ const $id=id=>document.getElementById(id);
+ let syncPromise=null;
+ function readMap(){try{return JSON.parse(localStorage.getItem(MAP_KEY)||"{}")||{};}catch(e){return {};}}
+ function writeMap(map){localStorage.setItem(MAP_KEY,JSON.stringify(map));}
+ async function execute(path,payload={}){
+  if(!window.Appwrite)throw new Error("کتابخانه Appwrite در دسترس نیست.");
+  const account=getVitrinexAppwriteAccount();
+  const user=await account.get();
+  if(!user||String(user.email||"").toLowerCase()!==String(currentAccount?.email||"").toLowerCase())throw new Error("نشست مدیر تأیید نشد؛ دوباره وارد شو.");
+  const jwt=await account.createJWT();
+  const client=new Appwrite.Client().setEndpoint(VITRINEX_APPWRITE_ENDPOINT).setProject(VITRINEX_APPWRITE_PROJECT_ID);
+  const api=new Appwrite.Functions(client);
+  const result=await api.createExecution({functionId:VITRINEX_FUNCTION_ID,body:JSON.stringify({...payload,jwt:jwt.jwt}),async:false,xpath:path,method:"POST"});
+  const status=Number(result.responseStatusCode||0);
+  let body={};try{body=JSON.parse(result.responseBody||"{}");}catch(e){}
+  if(status<200||status>=300||body.ok!==true)throw new Error(body.error||("خطای سرور ("+status+")"));
+  return body;
+ }
+ function slugFor(store){return "vx-"+String(store.id||"store").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,55);}
+ function toRemote(p,storeId){
+  const price=Math.max(0,Math.round(Number(p.price)||0));
+  const discount=Math.max(0,Math.min(100,Number(p.discount)||0));
+  return {storeId,productId:String(p.id),name:String(p.name||"محصول"),description:String(p.description||""),
+   price,discountPrice:Math.round(price*(1-discount/100)),stock:Math.max(0,Math.round(Number(p.stock)||0)),
+   category:String(p.category||"عمومی"),imageUrl:/^https:\/\//i.test(String(p.image||""))?String(p.image):""};
+ }
+ function fromRemote(row,local){
+  const price=Number(row.price)||0,discountPrice=Number(row.discountPrice);
+  const discount=price>0&&Number.isFinite(discountPrice)?Math.max(0,Math.min(100,Math.round((1-discountPrice/price)*100))):0;
+  return {id:row.$id,name:row.name||local?.name||"محصول",price,cost:Number(local?.cost)||0,stock:Number(row.stock)||0,
+   category:row.category||"عمومی",discount,description:row.description||"",image:local?.image||row.imageUrl||""};
+ }
+ async function ensureRemoteStore(store){
+  const map=readMap();if(map[store.id])return map[store.id];
+  const listed=await execute("/stores/list");
+  const slug=slugFor(store);
+  let remote=(listed.stores||[]).find(x=>x.slug===slug);
+  if(!remote){const made=await execute("/stores/create",{name:store.settings?.name||store.name||"فروشگاه",slug,description:store.settings?.description||""});remote=made.store;}
+  if(!remote?.$id)throw new Error("شناسه فروشگاه آنلاین دریافت نشد.");
+  map[store.id]=remote.$id;writeMap(map);return remote.$id;
+ }
+ async function syncStore(store,{merge=true}={}){
+  if(!currentAccount||currentAccount.accountType!=="manager"||currentAccount.authProvider!=="appwrite")return;
+  const remoteStoreId=await ensureRemoteStore(store);
+  const listed=await execute("/products/list",{storeId:remoteStoreId});
+  const remoteRows=Array.isArray(listed.products)?listed.products:[];
+  const remoteById=new Map(remoteRows.map(p=>[p.$id,p]));
+  const localById=new Map((store.products||[]).map(p=>[String(p.id),p]));
+  if(merge){
+   for(const row of remoteRows){
+    const old=localById.get(row.$id);
+    const converted=fromRemote(row,old);
+    if(old)Object.assign(old,converted);else store.products.push(converted);
+   }
+  }
+  for(const product of store.products||[]){
+   const existing=remoteById.get(String(product.id));
+   if(existing){
+    // Remote copy is authoritative on initial merge; don't overwrite it with a possibly stale browser copy.
+    if(!merge)await execute("/products/update",{storeId:remoteStoreId,productId:String(product.id),...toRemote(product,remoteStoreId)});
+   }else{
+    await execute("/products/create",toRemote(product,remoteStoreId));
+   }
+  }
+  if(typeof saveData==="function")saveData();
+  return {storeId:remoteStoreId,remoteCount:remoteRows.length,localCount:store.products.length};
+ }
+ window.vitrinexSyncProductsNow=async function(){
+  if(syncPromise)return syncPromise;
+  const store=activeStore();if(!store)throw new Error("فروشگاه فعالی پیدا نشد.");
+  syncPromise=syncStore(store,{merge:true});
+  try{return await syncPromise;}finally{syncPromise=null;}
+ };
+ window.enterApp=function(account){
+  const result=originalEnter.apply(this,arguments);
+  if(account?.accountType==="manager"&&account?.authProvider==="appwrite"){
+   setTimeout(async()=>{
+    try{
+     const info=await window.vitrinexSyncProductsNow();
+     console.info("Vitrinex Appwrite product sync:",info);
+     const notice=$id("vitrinexCloudSyncNotice");
+     if(notice)notice.textContent="اتصال آنلاین محصولات فعال است؛ "+info.localCount+" محصول در این مرورگر.";
+    }catch(e){console.warn("Vitrinex cloud sync:",e);alert("ورود انجام شد، اما همگام‌سازی آنلاین محصولات کامل نشد. اطلاعات محلی محفوظ است. علت: "+(e?.message||"خطای نامشخص"));}
+   },800);
+  }
+  return result;
+ };
+ if(typeof originalSave==="function"){
+  window.saveProduct=function(){
+   const result=originalSave.apply(this,arguments);
+   const store=activeStore(),id=$id("editProductId")?.value;
+   // The original form resets after saving; synchronize the latest local product set without deleting cloud rows.
+   if(currentAccount?.authProvider==="appwrite"&&currentAccount?.accountType==="manager"){
+    setTimeout(async()=>{try{await syncStore(store,{merge:false});alert("محصول در Appwrite هم ذخیره شد.");}catch(e){alert("محصول در مرورگر ذخیره شد، اما ذخیره آنلاین ناموفق بود: "+(e?.message||"خطا"));}},0);
+   }
+   return result;
+  };
+ }
+ if(typeof originalDelete==="function"){
+  window.deleteProduct=function(id){
+   const store=activeStore(),exists=store?.products?.some(p=>String(p.id)===String(id));
+   const result=originalDelete.apply(this,arguments);
+   if(exists&&currentAccount?.authProvider==="appwrite"&&currentAccount?.accountType==="manager"){
+    setTimeout(async()=>{try{const map=readMap(),remoteStoreId=map[store.id];if(remoteStoreId)await execute("/products/delete",{storeId:remoteStoreId,productId:String(id)});}catch(e){alert("حذف محلی انجام شد، اما حذف آنلاین ناموفق بود: "+(e?.message||"خطا"));}},0);
+   }
+   return result;
+  };
+ }
+})();
+</script>
+
 </body>
 </html>
 
