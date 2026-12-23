@@ -3198,10 +3198,48 @@ img{max-width:100%}
   if(!body.record||typeof body.record.payload!=="string")return null;
   try{return JSON.parse(body.record.payload);}catch(e){throw new Error("Cloud data is not valid JSON: "+key);}
  }
+ const originalStorageSet=Storage.prototype.setItem;
+ const originalStorageRemove=Storage.prototype.removeItem;
+ function syncableKey(key){
+  key=String(key||"");
+  if(key==="vitrinyar_workspace_v9"||key.startsWith("vitrinyar_customer_"))return false;
+  if(/accounts|users_v10|manager_email|active_customer_email|login_email_hint|password|token|session/i.test(key))return false;
+  return key.startsWith("vitrinyar_")||key.startsWith("vitrinex_")||key.startsWith("vitrinex-");
+ }
+ Storage.prototype.setItem=function(key,value){
+  const result=originalStorageSet.call(this,key,value);
+  if(this===window.localStorage&&syncableKey(key)&&eligible(currentAccount?.accountType)){
+   const raw=String(value);
+   if(raw.length<=190000)schedule("local:"+key,currentAccount.accountType,()=>raw);
+   else console.warn("Vitrinex cloud backup skipped oversized local record:",key);
+  }
+  return result;
+ };
+ async function restoreLocalRecords(){
+  if(!eligible(currentAccount?.accountType))return;
+  const result=await call("/app-data/list",{});
+  for(const record of (result.records||[])){
+   const key=String(record.dataKey||"");
+   if(!key.startsWith("local:"))continue;
+   const localKey=key.slice(6);
+   if(!syncableKey(localKey)||typeof record.payload!=="string")continue;
+   originalStorageSet.call(window.localStorage,localKey,record.payload);
+  }
+ }
  const originalEnter=window.enterApp;
  if(typeof originalEnter==="function"){
   window.enterApp=function(account){
    const result=originalEnter.apply(this,arguments);
+   if(account?.appwriteUserId&&["manager","customer"].includes(account?.accountType)){
+    setTimeout(async()=>{
+     try{
+      await restoreLocalRecords();
+      if(account.accountType==="manager"){
+       try{workspace=loadWorkspace();refreshHeader();renderDashboard();}catch(e){console.warn("Cloud local restore workspace refresh failed:",e?.message||e);}
+      }else if(typeof showCustomerPage==="function"){showCustomerPage("shop");}
+     }catch(e){console.warn("Vitrinex local records restore failed:",e?.message||e);}
+    },350);
+   }
    if(account?.appwriteUserId&&account?.accountType==="manager"){
     setTimeout(async()=>{
      try{
