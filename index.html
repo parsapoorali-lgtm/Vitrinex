@@ -3969,20 +3969,35 @@ img{max-width:100%}
 
 // نمایش خطای بازیابی در خود صفحه؛ فرم ورود ممکن است هنگام خطا مخفی باشد.
 function getVitrinexSessionStorageDiagnostic(){
-  let storageStatus="نامشخص",fallbackStatus="نامشخص";
+  let storageStatus="نامشخص",fallbackStatus="نامشخص",sessionKeyStatus="نامشخص";
   try{
     const storage=window.localStorage;
     const probe="__vitrinex_storage_probe__";
     storage.setItem(probe,"ok");
     storage.removeItem(probe);
     storageStatus="قابل استفاده";
-    const fallback=storage.getItem("cookieFallback");
-    fallbackStatus=fallback&&fallback.trim()?"موجود":"وجود ندارد";
+    const raw=storage.getItem("cookieFallback");
+    fallbackStatus=raw?"موجود":"وجود ندارد";
+    if(raw){
+      try{
+        const parsed=JSON.parse(raw);
+        const expectedKey="a_session_"+VITRINEX_APPWRITE_PROJECT_ID;
+        const sessionValue=parsed&&typeof parsed==="object"?parsed[expectedKey]:null;
+        sessionKeyStatus=typeof sessionValue==="string"&&sessionValue.length>0
+          ?"کلید نشست پروژه وجود دارد (طول داده: "+sessionValue.length+")"
+          :"کلید نشست این پروژه در دادهٔ جایگزین وجود ندارد";
+      }catch(parseError){
+        sessionKeyStatus="ساختار دادهٔ جایگزین JSON معتبر نیست";
+      }
+    }else{
+      sessionKeyStatus="دادهٔ جایگزین خالی است";
+    }
   }catch(e){
     storageStatus="مسدود یا غیرقابل‌استفاده ("+(e?.name||"خطا")+")";
     fallbackStatus="قابل‌خواندن نیست";
+    sessionKeyStatus="قابل‌بررسی نیست";
   }
-  return "تشخیص نشست: ذخیره‌سازی مرورگر: "+storageStatus+"؛ دادهٔ جایگزین نشست Appwrite: "+fallbackStatus+"؛ میزبان: "+location.hostname+".";
+  return "تشخیص نشست: ذخیره‌سازی مرورگر: "+storageStatus+"؛ دادهٔ جایگزین: "+fallbackStatus+"؛ کلید نشست پروژه: "+sessionKeyStatus+"؛ میزبان: "+location.hostname+".";
 }
 function showVitrinexAuthDiagnostic(message){
   try{
@@ -4023,9 +4038,10 @@ function showVitrinexAuthDiagnostic(message){
     // Keep the sign-in screen available, but expose the actual restore failure for diagnosis.
     console.error("Vitrinex customer session restore failed:",e);
     const code=Number(e?.code||0);
+    const errorType=String(e?.type||"نوع خطا نامشخص");
     const message=(code===401||code===404
-      ?"نشست فعال مشتری در Appwrite پیدا نشد (کد "+code+")."
-      :"بازیابی خودکار حساب انجام نشد: "+(e?.message||"خطای نامشخص")+" (کد "+(code||"بدون کد")+")")+" "+getVitrinexSessionStorageDiagnostic();
+      ?"نشست فعال مشتری در Appwrite پیدا نشد (کد "+code+"؛ نوع: "+errorType+")."
+      :"بازیابی خودکار حساب انجام نشد: "+(e?.message||"خطای نامشخص")+" (کد "+(code||"بدون کد")+"؛ نوع: "+errorType+")")+" "+getVitrinexSessionStorageDiagnostic();
     const errorBox=document.getElementById("authError");
     if(errorBox)errorBox.textContent=message;
     showVitrinexAuthDiagnostic(message);
