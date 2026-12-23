@@ -1646,7 +1646,7 @@ async function loginAccount(){
     }
     const hash=await passwordDigest(pass),accounts=readAccounts();
     const account=accounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.passwordHash===hash);
-    if(account&&account.accountType!=="customer"){await clearStaleVitrinexSession();enterApp(account);return;}
+    if(account&&account.accountType==="manager"){await clearStaleVitrinexSession();enterApp(account);return;}
     const legacyAccounts=readLegacyAccounts();
     const legacy=legacyAccounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.password===pass);
     if(legacy){
@@ -1672,7 +1672,7 @@ async function loginAccount(){
       // حساب‌های قدیمی فقط در مرورگر ذخیره شده‌اند؛ اگر رمز محلی معتبر بود،
       // آن‌ها را بدون حذف اطلاعات به Appwrite منتقل می‌کنیم.
       const localAccount=accounts.find(a=>a.username.toLowerCase()===normalizedUsername&&a.passwordHash===hash);
-      if(!localAccount||localAccount.accountType!=="customer")throw appwriteLoginError;
+      if(!localAccount||localAccount.accountType==="manager")throw appwriteLoginError;
       try{
         await service.create({userId:Appwrite.ID.unique(),email:usernameEmail,password:pass,name:localAccount.username});
       }catch(createError){
