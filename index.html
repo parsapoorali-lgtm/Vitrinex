@@ -3971,12 +3971,10 @@ img{max-width:100%}
     const savedManagerEmail=(localStorage.getItem(VITRINEX_MANAGER_EMAIL_KEY)||"").trim().toLowerCase();
     const isSavedManager=!!savedManagerEmail&&String(user.email||"").toLowerCase()===savedManagerEmail;
     if(!isSavedManager){
-      const selectedCustomerEmail=(localStorage.getItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY)||"").trim().toLowerCase();
-      if(selectedCustomerEmail&&String(user.email||"").toLowerCase()!==selectedCustomerEmail){
-        await service.deleteSession({sessionId:"current"});
-        return;
-      }
-      if(!selectedCustomerEmail&&user.email)try{localStorage.setItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY,String(user.email).toLowerCase());}catch(e){}
+      // Appwrite's authenticated session is authoritative. The local email marker
+      // is only a hint and may be stale (for example after another account was used).
+      // Never delete a valid server session because a local marker differs.
+      if(user.email)try{localStorage.setItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY,String(user.email).toLowerCase());}catch(e){}
     }
     if(savedManagerEmail&&String(user.email||"").toLowerCase()===savedManagerEmail){
       const verified=await checkVitrinexManagerRole(service);
