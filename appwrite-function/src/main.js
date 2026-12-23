@@ -248,7 +248,8 @@ export default async ({ req, res, log, error }) => {
 
     if (path === '/app-data/list' || path === '/app-data/get' ||
         path === '/app-data/save' || path === '/app-data/delete' ||
-        path === '/app-data/admin-list' || path === '/app-data/admin-save') {
+        path === '/app-data/admin-list' || path === '/app-data/admin-save' ||
+        path === '/app-data/shared-reviews') {
       let body = req.bodyJson || {};
       if (typeof body === 'string') {
         try { body = JSON.parse(body); } catch { body = {}; }
@@ -267,6 +268,23 @@ export default async ({ req, res, log, error }) => {
       const tablesDB = new TablesDB(serviceClient);
       const appDataTableId = 'app_data';
       if (!databaseId) return res.json({ ok: false, error: 'database_not_configured' }, 503);
+
+      if (path === '/app-data/shared-reviews') {
+        const result = await tablesDB.listRows({ databaseId, tableId: appDataTableId,
+          queries: [Query.equal('dataKey', ['local:vitrinyar_product_reviews_v1']), Query.limit(100)] });
+        const approved = {};
+        for (const record of result.rows) {
+          let parsed = {};
+          try { parsed = JSON.parse(String(record.payload || '{}')); } catch { continue; }
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
+          for (const [productId, rows] of Object.entries(parsed)) {
+            if (!Array.isArray(rows)) continue;
+            const visible = rows.filter(item => item && (item.status === 'approved' || !item.status));
+            if (visible.length) approved[productId] = [...(approved[productId] || []), ...visible];
+          }
+        }
+        return res.json({ ok: true, reviews: approved });
+      }
 
       if (path === '/app-data/admin-list' || path === '/app-data/admin-save') {
         const configuredAdminEmail = (process.env.VITRINEX_ADMIN_EMAIL || '').trim().toLowerCase();
