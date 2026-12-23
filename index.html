@@ -1495,13 +1495,17 @@ function enterApp(account){
 }
 const VITRINEX_APPWRITE_ENDPOINT="https://fra.cloud.appwrite.io/v1";
 const VITRINEX_APPWRITE_PROJECT_ID="6b2956520021a79f25ab";
+let vitrinexAppwriteClient=null;
 let vitrinexAppwriteAccount=null;
-function getVitrinexAppwriteAccount(){
+function getVitrinexAppwriteClient(){
   if(!window.Appwrite)throw new Error("کتابخانه Appwrite بارگذاری نشده است. اتصال اینترنت را بررسی و صفحه را تازه‌سازی کن.");
-  if(!vitrinexAppwriteAccount){
-    const client=new Appwrite.Client().setEndpoint(VITRINEX_APPWRITE_ENDPOINT).setProject(VITRINEX_APPWRITE_PROJECT_ID);
-    vitrinexAppwriteAccount=new Appwrite.Account(client);
+  if(!vitrinexAppwriteClient){
+    vitrinexAppwriteClient=new Appwrite.Client().setEndpoint(VITRINEX_APPWRITE_ENDPOINT).setProject(VITRINEX_APPWRITE_PROJECT_ID);
   }
+  return vitrinexAppwriteClient;
+}
+function getVitrinexAppwriteAccount(){
+  if(!vitrinexAppwriteAccount)vitrinexAppwriteAccount=new Appwrite.Account(getVitrinexAppwriteClient());
   return vitrinexAppwriteAccount;
 }
 async function registerAccount(){
@@ -1556,7 +1560,7 @@ async function clearStaleVitrinexSession(){
 }
 async function checkVitrinexManagerRole(service){
   const token=await service.createJWT();
-  const client=new Appwrite.Client().setEndpoint(VITRINEX_APPWRITE_ENDPOINT).setProject(VITRINEX_APPWRITE_PROJECT_ID);
+  const client=getVitrinexAppwriteClient();
   const functions=new Appwrite.Functions(client);
   const execution=await functions.createExecution({
     functionId:VITRINEX_FUNCTION_ID,
@@ -3054,7 +3058,7 @@ img{max-width:100%}
   const user=await account.get();
   if(!user||String(user.email||"").toLowerCase()!==String(currentAccount?.email||"").toLowerCase())throw new Error("نشست مدیر تأیید نشد؛ دوباره وارد شو.");
   const jwt=await account.createJWT();
-  const client=new Appwrite.Client().setEndpoint(VITRINEX_APPWRITE_ENDPOINT).setProject(VITRINEX_APPWRITE_PROJECT_ID);
+  const client=getVitrinexAppwriteClient();
   const api=new Appwrite.Functions(client);
   const result=await api.createExecution({functionId:VITRINEX_FUNCTION_ID,body:JSON.stringify({...payload,jwt:jwt.jwt}),async:false,xpath:path,method:"POST"});
   const status=Number(result.responseStatusCode||0);
@@ -3068,7 +3072,7 @@ img{max-width:100%}
   const user=await account.get();
   if(!user||String(user.email||"").toLowerCase()!==String(currentAccount?.email||"").toLowerCase())throw new Error("نشست مشتری معتبر نیست؛ دوباره وارد شو.");
   const jwt=await account.createJWT();
-  const client=new Appwrite.Client().setEndpoint(VITRINEX_APPWRITE_ENDPOINT).setProject(VITRINEX_APPWRITE_PROJECT_ID);
+  const client=getVitrinexAppwriteClient();
   const api=new Appwrite.Functions(client);
   const result=await api.createExecution({functionId:VITRINEX_FUNCTION_ID,body:JSON.stringify({...payload,jwt:jwt.jwt}),async:false,xpath:path,method:"POST"});
   const status=Number(result.responseStatusCode||0);
@@ -3179,7 +3183,7 @@ img{max-width:100%}
   const user=await account.get();
   if(!user?.$id)throw new Error("Appwrite session unavailable");
   const jwt=await account.createJWT();
-  const client=new Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT);
+  const client=getVitrinexAppwriteClient();
   const api=new Appwrite.Functions(client);
   const result=await api.createExecution({functionId:FUNCTION_ID,body:JSON.stringify({...payload,jwt:jwt.jwt}),async:false,xpath:path,method:"POST"});
   const status=Number(result.responseStatusCode||0);
