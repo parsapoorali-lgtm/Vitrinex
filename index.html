@@ -3574,9 +3574,9 @@ img{max-width:100%}
  function buildControls(){
    let bar=$('v41CustomerBar');
    if(!bar){bar=document.createElement('nav');bar.id='v41CustomerBar';bar.setAttribute('aria-label','امکانات حساب');
-    bar.innerHTML='<span class="v41-label">امکانات حساب:</span><button type="button" data-v41="add">＋ افزودن محصول</button><button type="button" data-v41="cart">🛒 سبد خرید</button><button type="button" data-v41="orders">سفارش‌ها</button><button type="button" data-v41="favorites">♡ علاقه‌مندی‌ها</button><button type="button" data-v41="notifications">اعلان‌ها</button><button type="button" data-v41="profile">حساب من</button><button type="button" data-v41="support">پشتیبانی</button><button type="button" data-v41="billing">صورتحساب‌ها</button><button type="button" data-v41="addresses">نشانی‌ها</button><button type="button" data-v41="logout" class="v41-exit">خروج</button>';
+    bar.innerHTML='<span class="v41-label">امکانات حساب:</span><button type="button" data-v41="add">＋ افزودن محصول</button><button type="button" data-v41="cart">🛒 سبد خرید</button><button type="button" data-v41="orders">سفارش‌ها</button><button type="button" data-v41="favorites">♡ علاقه‌مندی‌ها</button><button type="button" data-v41="notifications">اعلان‌ها</button><button type="button" data-v41="global-profile">♙ پروفایل من</button><button type="button" data-v41="profile">حساب من</button><button type="button" data-v41="support">پشتیبانی</button><button type="button" data-v41="billing">صورتحساب‌ها</button><button type="button" data-v41="addresses">نشانی‌ها</button><button type="button" data-v41="logout" class="v41-exit">خروج</button>';
     const marketNav=auth.querySelector('.vy-nav');if(marketNav){const note=marketNav.querySelector('.vy-nav-note');if(note)marketNav.insertBefore(bar,note);else marketNav.appendChild(bar);}else{const header=auth.querySelector('.vy-header');if(header)header.after(bar);else auth.prepend(bar);}
-    bar.addEventListener('click',e=>{const b=e.target.closest('button[data-v41]');if(!b)return;const action=b.dataset.v41;if(action==='logout'){logoutAccount();return;}if(action==='add'){toggleAddProduct();return;}showFeature(action);});
+    bar.addEventListener('click',e=>{const b=e.target.closest('button[data-v41]');if(!b)return;const action=b.dataset.v41;if(action==='logout'){logoutAccount();return;}if(action==='add'){toggleAddProduct();return;}if(action==='global-profile'){window.toggleVitrinexGlobalProfile?.();return;}showFeature(action);});
    }
    let form=$('v41AddProductPanel');if(!form){form=document.createElement('section');form.id='v41AddProductPanel';form.innerHTML='<h3 style="margin:0 0 12px">افزودن محصول به همین ویترین بازار</h3><p style="font-size:11px;color:#78869a;margin:0 0 14px">محصول پس از ذخیره در همان فهرست محصولات صفحه اصلی نمایش داده می‌شود؛ فروشگاه دومی ساخته نمی‌شود.</p><div class="v41-form"><div><label for="v41Name">نام محصول</label><input id="v41Name" maxlength="90" placeholder="نام محصول"></div><div><label for="v41Price">قیمت (تومان)</label><input id="v41Price" type="number" min="0" placeholder="قیمت"></div><div><label for="v41Stock">موجودی</label><input id="v41Stock" type="number" min="0" value="1"></div><div><label for="v41Category">دسته‌بندی</label><input id="v41Category" maxlength="50" placeholder="مثلاً دیجیتال"></div><div><label for="v41Seller">نام فروشنده</label><input id="v41Seller" maxlength="50" placeholder="نام فروشگاه یا فروشنده"></div><div><label for="v41Image">تصویر محصول (اختیاری)</label><input id="v41Image" type="file" accept="image/*"></div><textarea id="v41Desc" maxlength="1200" placeholder="توضیحات محصول"></textarea></div><div class="v41-actions"><button type="button" id="v41SaveProduct">ثبت در ویترین اصلی</button><button type="button" class="secondary" id="v41CancelProduct">انصراف</button></div>';
     const main=auth.querySelector('.vy-market-main');if(main)main.before(form);else bar.after(form);
@@ -3983,8 +3983,14 @@ img{max-width:100%}
     }
     enterApp({username:user.name||user.email,email:user.email,appwriteUserId:user.$id,accountType:"customer",createdAt:user.$createdAt||new Date().toISOString()});
   }catch(e){
-    // نبود نشست یا نقش مدیر تأییدنشده، ورود عادی مشتری/مدیر را باز می‌گذارد.
-    if(e?.code && ![401,404].includes(Number(e.code)))console.warn("Vitrinex session restore:",e.message||e);
+    // Keep the sign-in screen available, but expose the actual restore failure for diagnosis.
+    console.error("Vitrinex customer session restore failed:",e);
+    const code=Number(e?.code||0);
+    const message=code===401||code===404
+      ?"نشست فعال مشتری در Appwrite پیدا نشد (کد "+code+"). باید دوباره وارد شوی؛ این پیام برای بررسی مشکل ماندگاری نشست ثبت شده است."
+      :"بازیابی خودکار حساب انجام نشد: "+(e?.message||"خطای نامشخص")+" (کد "+(code||"بدون کد")+")";
+    const errorBox=document.getElementById("authError");
+    if(errorBox)errorBox.textContent=message;
   }
 })();
 </script>
