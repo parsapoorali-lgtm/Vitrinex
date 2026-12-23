@@ -3157,6 +3157,95 @@ img{max-width:100%}
 })();
 </script>
 
+
+<script id="vitrinex-appwrite-core-data-sync">
+(function(){
+ "use strict";
+ const FUNCTION_ID="6b298ed80014ee67295f";
+ const ENDPOINT="https://fra.cloud.appwrite.io/v1";
+ const PROJECT="6b2956520021a79f25ab";
+ let queue=Promise.resolve(), timers={};
+ async function call(path,payload){
+  if(!window.Appwrite)throw new Error("Appwrite SDK unavailable");
+  const account=getVitrinexAppwriteAccount();
+  const user=await account.get();
+  if(!user?.$id)throw new Error("Appwrite session unavailable");
+  const jwt=await account.createJWT();
+  const client=new Appwrite.Client().setEndpoint(ENDPOINT).setProject(PROJECT);
+  const api=new Appwrite.Functions(client);
+  const result=await api.createExecution({functionId:FUNCTION_ID,body:JSON.stringify({...payload,jwt:jwt.jwt}),async:false,xpath:path,method:"POST"});
+  const status=Number(result.responseStatusCode||0);
+  let body={};try{body=JSON.parse(result.responseBody||"{}");}catch(e){}
+  if(status<200||status>=300||body.ok!==true)throw new Error(body.error||("Appwrite "+status));
+  return body;
+ }
+ function eligible(kind){
+  return !!(window.currentAccount && currentAccount.authProvider==="appwrite" &&
+   ((kind==="manager"&&currentAccount.accountType==="manager")||(kind==="customer"&&currentAccount.accountType==="customer")));
+ }
+ function schedule(key,kind,readValue){
+  if(!eligible(kind))return;
+  clearTimeout(timers[key]);
+  timers[key]=setTimeout(()=>{
+   const value=readValue();
+   if(value===undefined)return;
+   queue=queue.then(()=>call("/app-data/save",{dataKey:key,payload:JSON.stringify(value)}))
+    .catch(e=>console.warn("Vitrinex cloud save failed ("+key+"):",e?.message||e));
+  },700);
+ }
+ async function restore(key){
+  const body=await call("/app-data/get",{dataKey:key});
+  if(!body.record||typeof body.record.payload!=="string")return null;
+  try{return JSON.parse(body.record.payload);}catch(e){throw new Error("Cloud data is not valid JSON: "+key);}
+ }
+ const originalEnter=window.enterApp;
+ if(typeof originalEnter==="function"){
+  window.enterApp=function(account){
+   const result=originalEnter.apply(this,arguments);
+   if(account?.authProvider==="appwrite"&&account?.accountType==="manager"){
+    setTimeout(async()=>{
+     try{
+      const remote=await restore("manager_workspace_v1");
+      if(remote&&typeof remote==="object"){
+       const normalized=normalizeWorkspace(remote);
+       if(normalized){workspace=normalized;localStorage.setItem("vitrinyar_workspace_v9",JSON.stringify(normalized));refreshHeader();renderDashboard();}
+      }else schedule("manager_workspace_v1","manager",()=>workspace);
+     }catch(e){console.warn("Vitrinex manager cloud restore failed:",e?.message||e);}
+    },900);
+   }else if(account?.authProvider==="appwrite"&&account?.accountType==="customer"){
+    setTimeout(async()=>{
+     try{
+      const remote=await restore("customer_state_v1");
+      if(remote&&typeof remote==="object"){
+       localStorage.setItem("vitrinyar_customer_"+String(account.username||"guest").toLowerCase(),JSON.stringify(remote));
+       if(typeof showCustomerPage==="function")showCustomerPage("shop");
+      }else if(typeof customerState==="function")schedule("customer_state_v1","customer",()=>customerState());
+     }catch(e){console.warn("Vitrinex customer cloud restore failed:",e?.message||e);}
+    },900);
+   }
+   return result;
+  };
+ }
+ const originalSaveData=window.saveData;
+ if(typeof originalSaveData==="function"){
+  window.saveData=function(){
+   const result=originalSaveData.apply(this,arguments);
+   if(result)schedule("manager_workspace_v1","manager",()=>workspace);
+   return result;
+  };
+ }
+ const originalSaveCustomerState=window.saveCustomerState;
+ if(typeof originalSaveCustomerState==="function"){
+  window.saveCustomerState=function(state){
+   const result=originalSaveCustomerState.apply(this,arguments);
+   if(result)schedule("customer_state_v1","customer",()=>state);
+   return result;
+  };
+ }
+ window.vitrinexCloudDataStatus=()=>({enabled:!!currentAccount?.authProvider==="appwrite",userId:currentAccount?.appwriteUserId||null});
+})();
+</script>
+
 </body>
 </html>
 
