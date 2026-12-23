@@ -4606,3 +4606,118 @@ body:has(#customerRoot:not(.hidden)) #vitrinexGlobalProfile{display:block!import
  // Session restoration may call enterApp after this wrapper is installed.
 })();
 </script>
+
+
+<!-- Vitrinex Horizon Plus: homepage experience layer -->
+<style id="vitrinex-horizon-plus-style">
+/* Hide the temporary orange troubleshooting notice while retaining console diagnostics. */
+#vitrinexAuthDiagnostic{display:none!important}
+:root{scroll-padding-top:90px}
+.vy-header{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.vy-hero{isolation:isolate}
+.vy-hero:before{content:"";position:absolute;inset:auto auto -90px -70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#73d7dc38,transparent 68%);pointer-events:none;z-index:-1}
+.vy-hero-copy h1{letter-spacing:-1.3px}
+.vy-hero-copy p{max-width:560px}
+.vx-live-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 28px}
+.vx-live-metric{display:flex;align-items:center;gap:13px;min-width:0;padding:16px 18px;border:1px solid #e6ebf4;border-radius:17px;background:linear-gradient(145deg,#fff,#f8faff);box-shadow:0 10px 28px #2038580a}
+.vx-live-metric i{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#edf1ff;color:#5266d6;font-style:normal;font-size:20px}
+.vx-live-metric b{display:block;color:#1b2b46;font-size:19px;line-height:1.4}
+.vx-live-metric small{display:block;color:#8290a4;font-size:11px}
+.vx-start-section{margin:28px 0 34px;padding:26px;border:1px solid #e4eaf3;border-radius:24px;background:radial-gradient(circle at 8% 0%,#e8f4ff 0,transparent 32%),linear-gradient(135deg,#fff,#f8faff);box-shadow:0 15px 40px #1c34500b}
+.vx-start-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.vx-start-head span{font-size:11px;font-weight:850;color:#6274d9}
+.vx-start-head h2{margin:5px 0 0;color:#1a2a44;font-size:23px}
+.vx-start-head p{margin:0;color:#7b879a;font-size:12px}
+.vx-start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.vx-start-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:168px;padding:19px;border:1px solid #e6ebf4;border-radius:17px;background:#ffffffd9;text-align:right;cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s}
+.vx-start-card:hover{transform:translateY(-4px);border-color:#cbd5ff;box-shadow:0 15px 32px #263e7414}
+.vx-start-card i{display:grid;place-items:center;width:39px;height:39px;margin-bottom:13px;border-radius:12px;background:#edf1ff;color:#5064d2;font-style:normal;font-size:19px}
+.vx-start-card b{color:#20314e;font-size:14px}
+.vx-start-card small{margin-top:6px;color:#7b8799;font-size:11px;line-height:1.8}
+.vx-start-card em{margin-top:auto;padding-top:12px;color:#5368d4;font-size:11px;font-style:normal;font-weight:800}
+.vx-scroll-progress{position:fixed;top:0;right:0;z-index:100900;width:0;height:3px;background:linear-gradient(90deg,#21b7b2,#6371e8);box-shadow:0 1px 8px #5268d655;pointer-events:none}
+.vx-back-top{position:fixed;left:22px;bottom:22px;z-index:100800;display:grid;place-items:center;width:46px;height:46px;border:1px solid #dfe6f2;border-radius:15px;background:#fff;color:#4058c8;box-shadow:0 12px 30px #172c4a24;font-size:20px;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:all .2s}
+.vx-back-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
+#marketProducts,#marketSellers,#vitrinexPortalHub{scroll-margin-top:100px}
+.vy-product-grid .vy-market-product{transition:transform .2s,box-shadow .2s}
+.vy-product-grid .vy-market-product:hover{transform:translateY(-4px)}
+@media(max-width:760px){
+ .vx-live-strip{gap:7px;margin:12px 0 20px}
+ .vx-live-metric{gap:7px;padding:11px 9px;border-radius:13px}
+ .vx-live-metric i{width:32px;height:32px;flex-basis:32px;font-size:15px;border-radius:10px}
+ .vx-live-metric b{font-size:15px}
+ .vx-live-metric small{font-size:9px}
+ .vx-start-section{padding:17px;margin:20px 0 24px;border-radius:19px}
+ .vx-start-head{display:block}
+ .vx-start-head p{margin-top:7px}
+ .vx-start-head h2{font-size:19px}
+ .vx-start-grid{grid-template-columns:1fr;gap:9px}
+ .vx-start-card{min-height:0;padding:14px;display:grid;grid-template-columns:38px 1fr;column-gap:11px;align-items:center}
+ .vx-start-card i{grid-row:span 3;margin:0}
+ .vx-start-card small{margin:0}
+ .vx-start-card em{padding-top:4px}
+ .vx-back-top{left:12px;bottom:12px;width:42px;height:42px}
+}
+@media(prefers-reduced-motion:reduce){.vx-start-card,.vx-back-top{transition:none!important}}
+</style>
+<script id="vitrinex-horizon-plus-js">
+(function(){
+ "use strict";
+ function install(){
+  const main=document.querySelector("#authScreen .vy-market-main");
+  if(!main)return;
+  if(!document.getElementById("vitrinexHorizonMetrics")){
+   const hero=main.querySelector(".vy-hero");
+   if(hero){
+    const metrics=document.createElement("section");
+    metrics.id="vitrinexHorizonMetrics";
+    metrics.className="vx-live-strip";
+    metrics.setAttribute("aria-label","نمای کلی بازار نمایشی");
+    metrics.innerHTML='<article class="vx-live-metric"><i>▦</i><span><b data-vx-count="products">۰</b><small>محصول در ویترین نمونه</small></span></article><article class="vx-live-metric"><i>◇</i><span><b data-vx-count="categories">۶</b><small>دسته‌بندی برای کشف</small></span></article><article class="vx-live-metric"><i>⌂</i><span><b data-vx-count="sellers">۴</b><small>غرفه نمونه</small></span></article>';
+    hero.insertAdjacentElement("afterend",metrics);
+   }
+  }
+  if(!document.getElementById("vitrinexStartHere")){
+   const benefits=main.querySelector(".vy-benefits");
+   if(benefits){
+    const section=document.createElement("section");
+    section.id="vitrinexStartHere";
+    section.className="vx-start-section";
+    section.innerHTML='<div class="vx-start-head"><div><span>شروع سریع</span><h2>از کجا وارد ویترینکس شوی؟</h2></div><p>مسیر مناسب خودت را در یک نگاه پیدا کن.</p></div><div class="vx-start-grid"><button class="vx-start-card" type="button" data-vx-action="products"><i>⌕</i><b>کشف محصولات</b><small>جست‌وجو، فیلتر و مرور دسته‌بندی‌های بازار</small><em>رفتن به ویترین ←</em></button><button class="vx-start-card" type="button" data-vx-action="customer"><i>♙</i><b>فضای مشتریان</b><small>ورود به حساب، پیگیری سفارش‌ها و پشتیبانی</small><em>ورود به حساب مشتری ←</em></button><button class="vx-start-card" type="button" data-vx-action="manager"><i>⌘</i><b>مدیریت فروشگاه</b><small>مدیریت محصولات، سفارش‌ها و ابزارهای کسب‌وکار</small><em>ورود مدیر ←</em></button></div>';
+    benefits.insertAdjacentElement("afterend",section);
+    section.querySelectorAll("[data-vx-action]").forEach(btn=>btn.addEventListener("click",()=>{
+     const action=btn.dataset.vxAction;
+     if(action==="products")document.getElementById("marketProducts")?.scrollIntoView({behavior:"smooth"});
+     if(action==="customer")window.openMarketAuth?.("login");
+     if(action==="manager")window.openManagerPortal?.();
+    }));
+   }
+  }
+  const metrics=document.getElementById("vitrinexHorizonMetrics");
+  if(metrics){
+   const products=document.querySelectorAll("#marketProductGrid .vy-market-product").length||10;
+   const sellers=document.querySelectorAll("#marketSellers .vy-seller-card").length||4;
+   const put=(key,value)=>{const el=metrics.querySelector('[data-vx-count="'+key+'"]');if(el)el.textContent=Number(value).toLocaleString("fa-IR");};
+   put("products",products);put("sellers",sellers);
+  }
+  if(!document.querySelector(".vx-scroll-progress")){
+   const progress=document.createElement("div");progress.className="vx-scroll-progress";document.body.appendChild(progress);
+  }
+  if(!document.querySelector(".vx-back-top")){
+   const top=document.createElement("button");top.type="button";top.className="vx-back-top";top.textContent="↑";top.setAttribute("aria-label","بازگشت به بالای صفحه");top.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));document.body.appendChild(top);
+  }
+  if(!window.vitrinexHorizonScrollBound){
+   window.vitrinexHorizonScrollBound=true;
+   const update=()=>{
+    const max=document.documentElement.scrollHeight-window.innerHeight;
+    const pct=max>0?Math.min(100,Math.max(0,window.scrollY/max*100)):0;
+    const bar=document.querySelector(".vx-scroll-progress"),top=document.querySelector(".vx-back-top");
+    if(bar)bar.style.width=pct+"%";
+    if(top)top.classList.toggle("visible",window.scrollY>420);
+   };
+   window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+})();
+</script>
