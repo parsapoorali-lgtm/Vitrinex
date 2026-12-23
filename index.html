@@ -3996,6 +3996,56 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 })();
 </script>
 
+
+<script id="vitrinex-online-customer-analytics">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ function ensurePanel(){
+  const reports=$("page-reports");
+  if(!reports||$("vitrinexCustomerAnalytics"))return;
+  const panel=document.createElement("div");
+  panel.className="panel";panel.id="vitrinexCustomerAnalytics";
+  panel.innerHTML='<h3>تحلیل مشتریان بر اساس سفارش‌ها</h3><div id="vitrinexCustomerStats" class="grid"></div><div id="vitrinexTopCustomers"></div><p class="muted" style="margin-top:10px">این آمار از سفارش‌های بارگذاری‌شده در فضای ابری Appwrite محاسبه می‌شود؛ سفارش‌های لغوشده در فروش و رتبه‌بندی مشتریان لحاظ نمی‌شوند.</p>';
+  const productsPanel=$("vitrinexTopProducts")?.closest(".panel");
+  if(productsPanel)productsPanel.insertAdjacentElement("afterend",panel);else reports.appendChild(panel);
+ }
+ function render(){
+  ensurePanel();
+  const stats=$("vitrinexCustomerStats"),target=$("vitrinexTopCustomers");
+  if(!stats||!target||typeof activeStore!=="function")return;
+  const orders=activeStore()?.orders||[];
+  const valid=orders.filter(o=>o&&o.status!=="لغو شده");
+  const customers=new Map();
+  for(const order of valid){
+   const phone=String(order.phone||"").trim();
+   const username=String(order.customerAccount||"").trim();
+   const name=String(order.customer||"مشتری").trim();
+   const key=username?"u:"+username.toLowerCase():phone?"p:"+phone:"n:"+name.toLowerCase();
+   const item=customers.get(key)||{name,phone,username,count:0,total:0,last:""};
+   item.count++;
+   item.total+=Math.max(0,Number(order.total)||0);
+   if(order.date&&(!item.last||new Date(order.date)>new Date(item.last)))item.last=order.date;
+   customers.set(key,item);
+  }
+  const ranked=[...customers.values()].sort((a,b)=>b.total-a.total).slice(0,5);
+  const average=valid.length?valid.reduce((sum,o)=>sum+Math.max(0,Number(o.total)||0),0)/valid.length:0;
+  const cancelled=orders.filter(o=>o?.status==="لغو شده").length;
+  stats.innerHTML=[
+   ["مشتریان خریدار",customers.size.toLocaleString("fa-IR")],
+   ["میانگین مبلغ سفارش",Math.round(average).toLocaleString("fa-IR")+" تومان"],
+   ["سفارش‌های لغوشده",cancelled.toLocaleString("fa-IR")]
+  ].map(([label,value])=>'<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>').join("");
+  target.innerHTML=ranked.length?'<div class="table-wrap"><table><thead><tr><th>مشتری</th><th>تعداد سفارش</th><th>مجموع خرید</th><th>آخرین سفارش</th></tr></thead><tbody>'+ranked.map(c=>'<tr><td><b>'+esc(c.name)+'</b><div class="muted">'+esc(c.username||c.phone||"")+'</div></td><td>'+c.count.toLocaleString("fa-IR")+'</td><td>'+Math.round(c.total).toLocaleString("fa-IR")+' تومان</td><td>'+esc(c.last?new Date(c.last).toLocaleDateString("fa-IR"):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">برای تحلیل مشتریان هنوز سفارش غیرلغوشده‌ای بارگذاری نشده است.</div>';
+ }
+ const original=window.renderReports;
+ if(typeof original==="function")window.renderReports=function(){const result=original.apply(this,arguments);render();return result;};
+ const refresh=window.refreshVitrinexOnlineReports;
+ if(typeof refresh==="function")window.refreshVitrinexOnlineReports=async function(){const result=await refresh.apply(this,arguments);render();return result;};
+ document.addEventListener("DOMContentLoaded",()=>{ensurePanel();render();});
+})();
+</script>
+
 </body>
 </html>
 
