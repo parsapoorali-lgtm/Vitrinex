@@ -3126,9 +3126,11 @@ img{max-width:100%}
  if(typeof originalSave==="function"){
   window.saveProduct=function(){
    const result=originalSave.apply(this,arguments);
-   const store=activeStore(),id=$id("editProductId")?.value;
-   // The original form resets after saving; synchronize the latest local product set without deleting cloud rows.
-   if(currentAccount?.authProvider==="appwrite"&&currentAccount?.accountType==="manager"){
+   const store=activeStore();
+   // A valid save resets the form; validation failures leave the entered name in place.
+   const saved=!$id("pName")?.value.trim()&&!$id("editProductId")?.value;
+   // Synchronize the latest local product set without deleting cloud rows.
+   if(saved&&currentAccount?.authProvider==="appwrite"&&currentAccount?.accountType==="manager"){
     setTimeout(async()=>{try{await syncStore(store,{merge:false});alert("محصول در Appwrite هم ذخیره شد.");}catch(e){alert("محصول در مرورگر ذخیره شد، اما ذخیره آنلاین ناموفق بود: "+(e?.message||"خطا"));}},0);
    }
    return result;
@@ -3138,7 +3140,8 @@ img{max-width:100%}
   window.deleteProduct=function(id){
    const store=activeStore(),exists=store?.products?.some(p=>String(p.id)===String(id));
    const result=originalDelete.apply(this,arguments);
-   if(exists&&currentAccount?.authProvider==="appwrite"&&currentAccount?.accountType==="manager"){
+   const removed=exists&&!store?.products?.some(p=>String(p.id)===String(id));
+   if(removed&&currentAccount?.authProvider==="appwrite"&&currentAccount?.accountType==="manager"){
     setTimeout(async()=>{try{const map=readMap(),remoteStoreId=map[store.id];if(remoteStoreId)await execute("/products/delete",{storeId:remoteStoreId,productId:String(id)});}catch(e){alert("حذف محلی انجام شد، اما حذف آنلاین ناموفق بود: "+(e?.message||"خطا"));}},0);
    }
    return result;
