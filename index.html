@@ -3280,8 +3280,6 @@ img{max-width:100%}
    if(button?.disabled)return;
    const name=$('v41Name').value.trim(),price=Number($('v41Price').value),stock=Number($('v41Stock').value),category=$('v41Category').value.trim()||'عمومی',seller=$('v41Seller').value.trim()||currentAccount.username,desc=$('v41Desc').value.trim();
    if(name.length<2||!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(stock)||stock<0)return alert('نام، قیمت معتبر و موجودی را وارد کن.');
-   if(!workspace)try{workspace=loadWorkspace()}catch(e){return alert(e.message)}
-   const store=activeStore();if(!store)return alert('فروشگاه اصلی در دسترس نیست.');
    if(button){button.disabled=true;button.textContent='در حال ثبت آنلاین...';}
    try{
     const payload=await window.vitrinexExecuteCustomer('/marketplace/products/submit',{
@@ -3291,8 +3289,6 @@ img{max-width:100%}
     });
     const row=payload.product;if(!row?.$id)throw new Error('شناسه محصول آنلاین دریافت نشد.');
     const id=String(row.$id);
-    store.products.push({id,name,price,cost:0,stock,category,discount:0,description:desc,image:selectedPhoto,addedBy:currentAccount.username,seller});
-    if(!saveData())throw new Error('محصول آنلاین ثبت شد، اما ذخیره نسخه محلی انجام نشد.');
     if(!vyMarketItems.some(x=>x.sourceProductId===id)){
      vyMarketItems.push({id:2000000+vyMarketItems.length,name,category,seller,price,old:0,discount:'',rating:'جدید',icon:'📦',desc:desc||'محصول ثبت‌شده در ویترینکس.',image:selectedPhoto,sourceProductId:id});
     }
