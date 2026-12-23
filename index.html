@@ -1139,6 +1139,7 @@ button,input,textarea,select{font-family:inherit}
         <div><label>قیمت فروش (تومان)</label><input id="pPrice" type="number" min="0" placeholder="مثلاً 850000"></div>
         <div><label>قیمت خرید / بهای تمام‌شده (تومان)</label><input id="pCost" type="number" min="0" placeholder="مثلاً 500000"></div>
         <div><label>دسته‌بندی</label><input id="pCategory" placeholder="مثلاً پوشاک"></div>
+        <div><label>برچسب‌ها (با ویرگول جدا کن)</label><input id="pTags" maxlength="240" placeholder="مثلاً پرفروش، جدید، هدیه"></div>
         <div><label>موجودی</label><input id="pStock" type="number" min="0" placeholder="مثلاً 12"></div>
         <div><label>درصد تخفیف</label><input id="pDiscount" type="number" min="0" max="100" value="0"></div>
         <div><label>عکس محصول</label><input id="pImage" type="file" accept="image/*"></div>
@@ -1787,13 +1788,13 @@ function showCustomerPage(page){
  document.querySelectorAll(".customer-nav button").forEach(b=>b.classList.toggle("active",b.dataset.cpage===page));
  if(page==="home")renderCustomerHome();if(page==="shop")renderCustomerPortal();if(page==="cart")renderCustomerCart();if(page==="orders")renderCustomerOrders();if(page==="notifications")renderCustomerNotifications();if(page==="favorites")renderCustomerFavorites();if(page==="profile")loadCustomerProfile();if(page==="support")renderCustomerSupport();if(page==="my-store")renderCustomerStoreSubscription();
 }
-function customerProductCard(p){const state=customerState(),fav=state.favorites.includes(p.id),stock=Number(p.stock)||0;return `<article class="customer-product-card"><div class="product-image">${p.image?`<img src="${p.image}" alt="${esc(p.name)}">`:'<div class="placeholder">▧</div>'}</div><div class="product-info"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.category||"عمومی")}</div><div class="customer-rating">${customerProductRating(p.id)}</div><p class="price">${money(finalPrice(p))}${p.discount?` <span class="old-price">${money(p.price)}</span>`:""}</p><div class="muted">${stock>0?"موجود · "+stock+" عدد":"ناموجود"}</div><div class="customer-product-actions"><button class="small" onclick="openCustomerProduct('${esc(p.id)}')">جزئیات</button><button class="small secondary" ${stock<=0?"disabled":""} onclick="addCustomerCart('${esc(p.id)}',1)">افزودن به سبد</button><button class="small secondary favorite-btn" aria-label="علاقه‌مندی" onclick="toggleCustomerFavorite('${esc(p.id)}')">${fav?"♥":"♡"}</button></div></div></article>`}
+function customerProductCard(p){const state=customerState(),fav=state.favorites.includes(p.id),stock=Number(p.stock)||0;return `<article class="customer-product-card"><div class="product-image">${p.image?`<img src="${p.image}" alt="${esc(p.name)}">`:'<div class="placeholder">▧</div>'}</div><div class="product-info"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.category||"عمومی")}</div><small class="vx-product-tagline">${esc((p.tags||[]).join("، "))}</small><div class="customer-rating">${customerProductRating(p.id)}</div><p class="price">${money(finalPrice(p))}${p.discount?` <span class="old-price">${money(p.price)}</span>`:""}</p><div class="muted">${stock>0?"موجود · "+stock+" عدد":"ناموجود"}</div><div class="customer-product-actions"><button class="small" onclick="openCustomerProduct('${esc(p.id)}')">جزئیات</button><button class="small secondary" ${stock<=0?"disabled":""} onclick="addCustomerCart('${esc(p.id)}',1)">افزودن به سبد</button><button class="small secondary favorite-btn" aria-label="علاقه‌مندی" onclick="toggleCustomerFavorite('${esc(p.id)}')">${fav?"♥":"♡"}</button></div></div></article>`}
 function renderCustomerPortal(){
  if(!workspace||currentAccount?.accountType!=="customer")return;
  const store=activeStore(),q=($("customerShopSearch")?.value||"").trim().toLowerCase(),cat=$("customerCategory")?.value||"",sort=$("customerSort")?.value||"default";
  $("customerShopName").textContent=store.settings.name||store.name;$("customerShopDescription").textContent=store.settings.description||"محصولات موردنظرت را با خیال راحت انتخاب کن.";
  const categories=[...new Set(store.products.map(p=>p.category||"عمومی"))];const sel=$("customerCategory"),old=sel.value;sel.innerHTML='<option value="">همه دسته‌بندی‌ها</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");sel.value=categories.includes(old)?old:"";
- let products=store.products.filter(p=>(p.name+" "+(p.description||"")+" "+(p.category||"")).toLowerCase().includes(q)&&(!cat||(p.category||"عمومی")===cat));
+ let products=store.products.filter(p=>(p.name+" "+(p.description||"")+" "+(p.category||"")+" "+(Array.isArray(p.tags)?p.tags.join(" "):"")).toLowerCase().includes(q)&&(!cat||(p.category||"عمومی")===cat));
  products=vitrinexAdvancedFilter(products,"customer");
  if(sort==="low")products.sort((a,b)=>finalPrice(a)-finalPrice(b));if(sort==="high")products.sort((a,b)=>finalPrice(b)-finalPrice(a));if(sort==="discount")products.sort((a,b)=>(Number(b.discount)||0)-(Number(a.discount)||0));
  $("customerProductCount").textContent=products.length.toLocaleString("fa-IR")+" محصول";
@@ -1984,7 +1985,7 @@ function renderDashboard(){
 }
 function resetProductForm(){
  $("editProductId").value="";
- ["pName","pPrice","pCost","pCategory","pStock","pDescription"].forEach(id=>$(id).value="");
+ ["pName","pPrice","pCost","pCategory","pTags","pStock","pDescription"].forEach(id=>$(id).value="");
  $("pDiscount").value="0";$("pImage").value="";selectedImageData=null;
  $("imagePreview").classList.add("hidden");
  $("productFormTitle").textContent="افزودن محصول جدید";
@@ -2016,14 +2017,14 @@ function saveProduct(){
  if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0){alert("نام، قیمت و موجودی را درست وارد کن.");return;}
  if(discount<0||discount>100){alert("درصد تخفیف باید بین صفر تا صد باشد.");return;}
  const s=activeStore(),id=$("editProductId").value,old=s.products.find(p=>p.id===id);
- const p={id:id||uid(),name,price,cost:Number($("pCost").value)||0,stock,category:$("pCategory").value.trim()||"عمومی",discount,description:$("pDescription").value.trim(),image:selectedImageData||old?.image||""};
+ const p={id:id||uid(),name,price,cost:Number($("pCost").value)||0,stock,category:$("pCategory").value.trim()||"عمومی",tags:[...new Set($("pTags").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean))].slice(0,12),discount,description:$("pDescription").value.trim(),image:selectedImageData||old?.image||""};
  if(old)Object.assign(old,p);else s.products.push(p);
  saveData();resetProductForm();renderProducts();renderDashboard();renderShop();alert("محصول ذخیره شد.");
 }
 function editProduct(id){
  const p=activeStore().products.find(x=>x.id===id);if(!p)return;
  $("editProductId").value=p.id;$("pName").value=p.name;$("pPrice").value=p.price;$("pCost").value=p.cost||0;
- $("pCategory").value=p.category||"";$("pStock").value=p.stock;$("pDiscount").value=p.discount||0;
+ $("pCategory").value=p.category||"";$("pTags").value=Array.isArray(p.tags)?p.tags.join("، "):"";$("pStock").value=p.stock;$("pDiscount").value=p.discount||0;
  $("pDescription").value=p.description||"";selectedImageData=null;
  if(p.image){$("imagePreview").src=p.image;$("imagePreview").classList.remove("hidden");}else $("imagePreview").classList.add("hidden");
  $("productFormTitle").textContent="ویرایش محصول";window.scrollTo({top:0,behavior:"smooth"});
@@ -2037,13 +2038,13 @@ function deleteProduct(id){
 }
 function exportProductsCSV(){
  const s=activeStore(),q=$("productSearch").value.trim().toLowerCase(),sort=$("productSort").value;
- let items=s.products.filter(p=>(p.name+" "+(p.category||"")).toLowerCase().includes(q));
+ let items=s.products.filter(p=>(p.name+" "+(p.category||"")+" "+(Array.isArray(p.tags)?p.tags.join(" "):"")).toLowerCase().includes(q));
  if(sort==="name")items.sort((a,b)=>a.name.localeCompare(b.name,"fa"));
  if(sort==="price")items.sort((a,b)=>a.price-b.price);
  if(sort==="stock")items.sort((a,b)=>a.stock-b.stock);
- const columns=["نام محصول","دسته‌بندی","قیمت اصلی","درصد تخفیف","قیمت نهایی","موجودی","بهای تمام‌شده","توضیحات"];
+ const columns=["نام محصول","دسته‌بندی","برچسب‌ها","قیمت اصلی","درصد تخفیف","قیمت نهایی","موجودی","بهای تمام‌شده","توضیحات"];
  const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
- const rows=items.map(p=>[p.name,p.category||"عمومی",Number(p.price)||0,Number(p.discount)||0,finalPrice(p),Number(p.stock)||0,Number(p.cost)||0,p.description||""].map(quote).join(","));
+ const rows=items.map(p=>[p.name,p.category||"عمومی",Array.isArray(p.tags)?p.tags.join("، "):"",Number(p.price)||0,Number(p.discount)||0,finalPrice(p),Number(p.stock)||0,Number(p.cost)||0,p.description||""].map(quote).join(","));
  const csv="\uFEFF"+[columns.map(quote).join(","),...rows].join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="vitrinex-products-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -2085,7 +2086,7 @@ function renderShop(){
  const categories=[...new Set(s.products.map(p=>p.category||"عمومی"))];
  $("shopCategory").innerHTML='<option value="">همه دسته‌بندی‌ها</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
  $("shopCategory").value=category;
- let items=s.products.filter(p=>(p.name+" "+(p.description||"")).toLowerCase().includes(q)&&(!category||(p.category||"عمومی")===category));
+ let items=s.products.filter(p=>(p.name+" "+(p.description||"")+" "+(p.category||"")+" "+(Array.isArray(p.tags)?p.tags.join(" "):"")).toLowerCase().includes(q)&&(!category||(p.category||"عمومی")===category));
  items=vitrinexAdvancedFilter(items,"shop");
  if(sort==="price-asc")items.sort((a,b)=>finalPrice(a)-finalPrice(b));
  if(sort==="price-desc")items.sort((a,b)=>finalPrice(b)-finalPrice(a));
@@ -2094,7 +2095,7 @@ function renderShop(){
  $("shopProducts").innerHTML=items.length?items.map(p=>`
  <article class="product-card" data-open-product="${esc(p.id)}" tabindex="0" role="button" aria-label="مشاهده ${esc(p.name)}">
   <div class="product-image">${p.image?`<img src="${p.image}" alt="${esc(p.name)}">`:'<div class="placeholder">▧</div>'}</div>
-  <div class="product-info"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.category||"عمومی")}</div>
+  <div class="product-info"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.category||"عمومی")}</div><small class="vx-product-tagline">${esc((p.tags||[]).join("، "))}</small>
   <p class="price">${money(finalPrice(p))}${p.discount?` <span class="old-price">${money(p.price)}</span>`:""}</p>
   <span class="pill">${p.stock>0?"موجود":"ناموجود"}</span>
   <div class="muted" style="margin-top:10px">برای مشاهده جزئیات کلیک کن ←</div></div>
@@ -4231,6 +4232,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 })();
 </script>
 
+<style id="vitrinex-product-tagline-style">.vx-product-tagline{display:block;color:var(--vx-muted);font-size:11px;min-height:16px;margin:5px 0}</style>
 </body>
 </html>
 
