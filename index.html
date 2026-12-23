@@ -3249,7 +3249,7 @@ img{max-width:100%}
   const result=await window.vitrinexExecuteCustomer('/marketplace/products/list');
   const rows=Array.isArray(result.products)?result.products:[];
   rows.forEach(row=>{
-   const sourceId='remote-market-'+String(row.$id||'');
+   const sourceId=String(row.$id||'');
    if(!row.$id||vyMarketItems.some(item=>item.sourceProductId===sourceId))return;
    let seller='فروشنده ویترینکس',description=String(row.description||'');
    const prefix='VITRINEX_MARKETPLACE_V1\n';
@@ -3293,8 +3293,8 @@ img{max-width:100%}
     const id=String(row.$id);
     store.products.push({id,name,price,cost:0,stock,category,discount:0,description:desc,image:selectedPhoto,addedBy:currentAccount.username,seller});
     if(!saveData())throw new Error('محصول آنلاین ثبت شد، اما ذخیره نسخه محلی انجام نشد.');
-    if(!vyMarketItems.some(x=>x.sourceProductId==='remote-market-'+id)){
-     vyMarketItems.push({id:2000000+vyMarketItems.length,name,category,seller,price,old:0,discount:'',rating:'جدید',icon:'📦',desc:desc||'محصول ثبت‌شده در ویترینکس.',image:selectedPhoto,sourceProductId:'remote-market-'+id});
+    if(!vyMarketItems.some(x=>x.sourceProductId===id)){
+     vyMarketItems.push({id:2000000+vyMarketItems.length,name,category,seller,price,old:0,discount:'',rating:'جدید',icon:'📦',desc:desc||'محصول ثبت‌شده در ویترینکس.',image:selectedPhoto,sourceProductId:id});
     }
     $('v41Name').value='';$('v41Price').value='';$('v41Stock').value='1';$('v41Category').value='';$('v41Seller').value='';$('v41Desc').value='';$('v41Image').value='';selectedPhoto='';
     filterMarketProducts();$('v41AddProductPanel').classList.remove('open');
