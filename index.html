@@ -3109,20 +3109,8 @@ img{max-width:100%}
   syncPromise=syncStore(store,{merge:true});
   try{return await syncPromise;}finally{syncPromise=null;}
  };
- window.enterApp=function(account){
-  const result=originalEnter.apply(this,arguments);
-  if(account?.accountType==="manager"&&account?.authProvider==="appwrite"){
-   setTimeout(async()=>{
-    try{
-     const info=await window.vitrinexSyncProductsNow();
-     console.info("Vitrinex Appwrite product sync:",info);
-     const notice=$id("vitrinexCloudSyncNotice");
-     if(notice)notice.textContent="اتصال آنلاین محصولات فعال است؛ "+info.localCount+" محصول در این مرورگر.";
-    }catch(e){console.warn("Vitrinex cloud sync:",e);alert("ورود انجام شد، اما همگام‌سازی آنلاین محصولات کامل نشد. اطلاعات محلی محفوظ است. علت: "+(e?.message||"خطای نامشخص"));}
-   },800);
-  }
-  return result;
- };
+ // Automatic sync is attached at the very end of the page, after all login wrappers.
+ window.enterApp=originalEnter;
  if(typeof originalSave==="function"){
   window.saveProduct=function(){
    const store=activeStore(),editingId=$id("editProductId")?.value||"";
@@ -3818,5 +3806,32 @@ img{max-width:100%}
   }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install);else install();
+})();
+</script>
+
+<script id="vitrinex-final-manager-product-sync">
+(function(){
+ "use strict";
+ const previousEnter=window.enterApp;
+ if(typeof previousEnter!=="function"||typeof window.vitrinexSyncProductsNow!=="function")return;
+ let scheduled=false;
+ window.enterApp=function(account){
+  const result=previousEnter.apply(this,arguments);
+  if(account?.accountType==="manager"&&account?.authProvider==="appwrite"&&!scheduled){
+   scheduled=true;
+   setTimeout(async()=>{
+    try{
+     const info=await window.vitrinexSyncProductsNow();
+     console.info("Vitrinex product migration completed:",info);
+     alert("همگام‌سازی محصولات انجام شد. تعداد محصولات محلی: "+info.localCount+"؛ محصولات آنلاین پیشین: "+info.remoteCount);
+    }catch(e){
+     console.error("Vitrinex product migration failed:",e);
+     alert("انتقال محصولات انجام نشد. اطلاعات محلی محفوظ است. علت: "+(e?.message||"خطای نامشخص"));
+    }finally{scheduled=false;}
+   },1200);
+  }
+  return result;
+ };
+ // Session restoration may call enterApp after this wrapper is installed.
 })();
 </script>
