@@ -65,10 +65,22 @@ export default async ({ req, res, log, error }) => {
       const jwt = typeof body.jwt === 'string' ? body.jwt : '';
       if (!jwt) return res.json({ ok: false, error: 'authentication_required' }, 401);
 
+      // Verify the caller with their JWT before using the function's scoped server key.
       const userClient = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
       const account = new Account(userClient);
       const user = await account.get();
-      const tablesDB = new TablesDB(userClient);
+      const configuredAdminEmail = (process.env.VITRINEX_ADMIN_EMAIL || '').trim().toLowerCase();
+      const verifiedEmail = String(user.email || '').trim().toLowerCase();
+      const isManager = Boolean(configuredAdminEmail && user.emailVerification === true &&
+        verifiedEmail === configuredAdminEmail);
+      if (!isManager) return res.json({ ok: false, error: 'manager_access_required' }, 403);
+
+      // Use Appwrite's per-execution key for database operations. The caller's
+      // JWT is still used above for identity; ownership is checked below.
+      const functionKey = req.headers?.['x-appwrite-key'];
+      if (!functionKey) return res.json({ ok: false, error: 'function_api_key_missing' }, 500);
+      const serviceClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(functionKey);
+      const tablesDB = new TablesDB(serviceClient);
       const storeTableId = process.env.VITRINEX_STORES_TABLE_ID;
       const productTableId = process.env.VITRINEX_PRODUCTS_TABLE_ID;
       if (!databaseId || !storeTableId || !productTableId) {
