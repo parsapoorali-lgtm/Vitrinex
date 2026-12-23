@@ -3295,15 +3295,17 @@ img{max-width:100%}
    const out=oldRenderRequests.apply(this,arguments);
    if(!eligible("manager"))return out;
    managerRecords("vitrinyar_store_requests_v1").then(records=>{
-    const merged=[];
+    const byId=new Map();
     requestOwners.clear();requestPayloads.clear();
     for(const record of records){
      let rows=[];try{rows=JSON.parse(record.payload||"[]");}catch(e){}
      if(!Array.isArray(rows))continue;
      requestPayloads.set(record.ownerId,rows);
-     for(const row of rows){requestOwners.set(String(row.id),record.ownerId);merged.push(row);}
+     for(const row of rows){requestOwners.set(String(row.id),record.ownerId);byId.set(String(row.id),row);}
     }
-    originalStorageSet.call(window.localStorage,"vitrinyar_store_requests_v1",JSON.stringify(merged));
+    let localRows=[];try{localRows=JSON.parse(localStorage.getItem("vitrinyar_store_requests_v1")||"[]");}catch(e){}
+    if(Array.isArray(localRows))for(const row of localRows)if(row?.id&&!byId.has(String(row.id)))byId.set(String(row.id),row);
+    originalStorageSet.call(window.localStorage,"vitrinyar_store_requests_v1",JSON.stringify([...byId.values()]));
     oldRenderRequests();
    }).catch(e=>console.warn("Cloud store requests load failed:",e?.message||e));
    return out;
@@ -3347,6 +3349,12 @@ img{max-width:100%}
       for(const row of rows){reviewOwners.set(String(row.id),{ownerId:record.ownerId,productId:pid});(merged[pid]||(merged[pid]=[])).push(row);}
      }
     }
+    let localReviews={};try{localReviews=JSON.parse(localStorage.getItem("vitrinyar_product_reviews_v1")||"{}");}catch(e){}
+    if(localReviews&&typeof localReviews==="object")for(const [pid,rows] of Object.entries(localReviews)){
+     if(!Array.isArray(rows))continue;
+     const known=new Set((merged[pid]||[]).map(x=>String(x.id)));
+     for(const row of rows)if(!known.has(String(row.id)))(merged[pid]||(merged[pid]=[])).push(row);
+    }
     originalStorageSet.call(window.localStorage,"vitrinyar_product_reviews_v1",JSON.stringify(merged));
     oldRenderReviews();
    }).catch(e=>console.warn("Cloud customer reviews load failed:",e?.message||e));
@@ -3371,8 +3379,16 @@ img{max-width:100%}
  async function refreshSharedReviews(){
   if(!eligible("customer"))return;
   const result=await call("/app-data/shared-reviews",{});
-  if(result.reviews&&typeof result.reviews==="object")
-   originalStorageSet.call(window.localStorage,"vitrinyar_product_reviews_v1",JSON.stringify(result.reviews));
+  if(result.reviews&&typeof result.reviews==="object"){
+   let local={};try{local=JSON.parse(localStorage.getItem("vitrinyar_product_reviews_v1")||"{}");}catch(e){}
+   const merged={...result.reviews};
+   if(local&&typeof local==="object")for(const [pid,rows] of Object.entries(local)){
+    if(!Array.isArray(rows))continue;
+    const known=new Set((merged[pid]||[]).map(x=>String(x.id)));
+    for(const row of rows)if(row&&row.status==="pending"&&!known.has(String(row.id)))(merged[pid]||(merged[pid]=[])).push(row);
+   }
+   originalStorageSet.call(window.localStorage,"vitrinyar_product_reviews_v1",JSON.stringify(merged));
+  }
  }
  const previousEnterForReviews=window.enterApp;
  if(typeof previousEnterForReviews==="function")window.enterApp=function(account){
