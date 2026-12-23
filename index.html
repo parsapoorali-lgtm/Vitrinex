@@ -3125,13 +3125,17 @@ img{max-width:100%}
  };
  if(typeof originalSave==="function"){
   window.saveProduct=function(){
+   const store=activeStore(),editingId=$id("editProductId")?.value||"";
+   const previousIds=new Set((store?.products||[]).map(p=>String(p.id)));
    const result=originalSave.apply(this,arguments);
-   const store=activeStore();
-   // A valid save resets the form; validation failures leave the entered name in place.
    const saved=!$id("pName")?.value.trim()&&!$id("editProductId")?.value;
-   // Synchronize the latest local product set without deleting cloud rows.
    if(saved&&currentAccount?.authProvider==="appwrite"&&currentAccount?.accountType==="manager"){
-    setTimeout(async()=>{try{await syncStore(store,{merge:false});alert("محصول در Appwrite هم ذخیره شد.");}catch(e){alert("محصول در مرورگر ذخیره شد، اما ذخیره آنلاین ناموفق بود: "+(e?.message||"خطا"));}},0);
+    const product=editingId?store.products.find(p=>String(p.id)===String(editingId)):store.products.find(p=>!previousIds.has(String(p.id)));
+    if(product)setTimeout(async()=>{try{
+     const storeId=await ensureRemoteStore(store),data=toRemote(product,storeId);
+     if(editingId)await execute("/products/update",data);else await execute("/products/create",data);
+     alert("محصول در Appwrite هم ذخیره شد.");
+    }catch(e){alert("محصول در مرورگر ذخیره شد، اما ذخیره آنلاین ناموفق بود: "+(e?.message||"خطا"));}},0);
    }
    return result;
   };
