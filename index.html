@@ -1647,6 +1647,17 @@ async function loginAccount(){
     const hash=await passwordDigest(pass),accounts=readAccounts();
     const account=accounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.passwordHash===hash);
     if(account&&account.accountType!=="customer"){await clearStaleVitrinexSession();enterApp(account);return;}
+    const legacyAccounts=readLegacyAccounts();
+    const legacy=legacyAccounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.password===pass);
+    if(legacy){
+      const migrated={username:legacy.username,accountType:"manager",passwordHash:hash,createdAt:legacy.createdAt||legacy.created_at||new Date().toISOString(),
+        ...(typeof legacy.id==="string"?{legacyId:legacy.id}:{}),...(typeof legacy.name==="string"?{name:legacy.name}:{}),
+        ...(typeof legacy.storeName==="string"?{storeName:legacy.storeName}:{}),...(typeof legacy.email==="string"?{email:legacy.email}:{})};
+      const index=accounts.findIndex(a=>a.username.toLowerCase()===identifier.toLowerCase());
+      if(index>=0)accounts[index]=migrated;else accounts.push(migrated);
+      writeAccounts(accounts);await clearStaleVitrinexSession();enterApp(migrated);
+      if(currentAccount)alert("حساب قدیمی مدیر شناسایی و به قالب جدید منتقل شد.");return;
+    }
     // ورود مشتری با نام کاربری: ابتدا نشست Appwrite را امتحان می‌کنیم.
     // شناسه ایمیل داخلی از نام کاربری ساخته می‌شود و به ایمیل واقعی مشتری وابسته نیست.
     const normalizedUsername=identifier.toLowerCase();
