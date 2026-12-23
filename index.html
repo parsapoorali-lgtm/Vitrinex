@@ -4254,7 +4254,7 @@ window.uploadVitrinexProductImage=async function(){
   if(!storeId)throw new Error("شناسه فروشگاه آنلاین پیدا نشد.");
   const parts=selectedImageData.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
   if(!parts)throw new Error("فرمت عکس باید JPEG، PNG یا WebP باشد.");
-  const result=await window.vitrinexExecuteManager("/product-images/upload",{storeId,imageBase64:parts[2],mimeType:parts[1],fileName:"vitrinex-product-"+Date.now()+".jpg"});
+  const result=await window.vitrinexExecuteManager("/product-images/upload",{storeId,imageBase64:parts[2],mimeType:parts[1],fileName:"vitrinex-product-"+Date.now()+(parts[1]==="image/png"?".png":parts[1]==="image/webp"?".webp":".jpg")});
   if(!result.imageUrl)throw new Error("آدرس عکس از Appwrite دریافت نشد.");
   selectedImageData=result.imageUrl;
   const preview=document.getElementById("imagePreview");preview.src=result.imageUrl;preview.classList.remove("hidden");
