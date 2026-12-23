@@ -3245,8 +3245,20 @@ img{max-width:100%}
      try{
       const remote=await restore("manager_workspace_v1");
       if(remote&&typeof remote==="object"){
+       const localBefore=loadWorkspace();
        const normalized=normalizeWorkspace(remote);
-       if(normalized){workspace=normalized;localStorage.setItem("vitrinyar_workspace_v9",JSON.stringify(normalized));refreshHeader();renderDashboard();}
+       if(normalized){
+        for(const remoteStore of normalized.stores){
+         const localStore=localBefore.stores.find(x=>x.id===remoteStore.id)||localBefore.stores.find(x=>x.name===remoteStore.name);
+         if(!localStore)continue;
+         for(const remoteProduct of remoteStore.products){
+          const localProduct=localStore.products.find(x=>String(x.id)===String(remoteProduct.id));
+          if(localProduct&&(!remoteProduct.image||!/^https:\/\//i.test(remoteProduct.image))&&localProduct.image)
+           remoteProduct.image=localProduct.image;
+         }
+        }
+        workspace=normalized;localStorage.setItem("vitrinyar_workspace_v9",JSON.stringify(normalized));refreshHeader();renderDashboard();
+       }
       }else schedule("manager_workspace_v1","manager",()=>workspace);
      }catch(e){console.warn("Vitrinex manager cloud restore failed:",e?.message||e);}
     },900);
