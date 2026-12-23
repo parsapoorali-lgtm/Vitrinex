@@ -3038,7 +3038,15 @@ img{max-width:100%}
  const originalDelete=window.deleteProduct;
  const $id=id=>document.getElementById(id);
  let syncPromise=null;
- function readMap(){try{return JSON.parse(localStorage.getItem(MAP_KEY)||"{}")||{};}catch(e){return {};}}
+ function readMap(){
+  try{
+   let value=JSON.parse(localStorage.getItem(MAP_KEY)||"{}");
+   // Older builds may have stored the JSON object as a JSON-encoded string.
+   if(typeof value==="string")value=JSON.parse(value||"{}");
+   if(!value||typeof value!=="object"||Array.isArray(value))return {};
+   return value;
+  }catch(e){return {};}
+ }
  function writeMap(map){localStorage.setItem(MAP_KEY,JSON.stringify(map));}
  async function execute(path,payload={}){
   if(!window.Appwrite)throw new Error("کتابخانه Appwrite در دسترس نیست.");
