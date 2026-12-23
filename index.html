@@ -1258,6 +1258,11 @@ button,input,textarea,select{font-family:inherit}
   <section id="page-reviews" class="page"><div class="panel"><h3>مدیریت امتیازها و نظرات</h3><p class="muted">نظرهای تازه ابتدا در انتظار تأیید مدیر هستند و فقط پس از تأیید در صفحه محصول نمایش داده می‌شوند.</p><div id="managerReviewsList"></div></div></section>
   <section id="page-subscriptions" class="page"><div class="panel"><h3>تنظیم اشتراک فروشگاه اختصاصی</h3><label>هزینه ماهانه (تومان)</label><input id="managerMonthlyPrice" type="number" min="0" step="1000"><button style="margin-top:8px" onclick="saveMonthlyPrice()">ذخیره مبلغ ماهانه</button><p class="muted">این مبلغ فقط برای نمایش در نسخه آزمایشی است؛ هیچ پرداخت واقعی انجام نمی‌شود.</p></div><div class="panel"><h3>درخواست‌های مشتریان</h3><div id="managerStoreRequests"></div></div></section>
   <section id="page-reports" class="page">
+    <div class="panel vx-online-reports-tools">
+      <div class="vx-online-reports-head"><div><h3>گزارش آنلاین Appwrite</h3><p class="muted">اطلاعات سفارش مشتریان از فضای ابری Appwrite دریافت می‌شود.</p></div><div class="vx-online-actions"><button type="button" onclick="refreshVitrinexOnlineReports()">به‌روزرسانی از سرور</button><button type="button" class="secondary" onclick="exportVitrinexOrdersCSV()">خروجی CSV سفارش‌ها</button></div></div>
+      <p id="vitrinexOnlineReportsStatus" class="muted" role="status">برای دریافت آخرین سفارش‌های آنلاین، روی «به‌روزرسانی از سرور» بزنید.</p>
+    </div>
+    <div class="panel"><h3>پرفروش‌ترین محصولات</h3><div id="vitrinexTopProducts"><p class="muted">پس از بارگذاری سفارش‌های آنلاین، این فهرست نمایش داده می‌شود.</p></div></div>
     <div class="grid"><div class="stat"><small>فروش این ماه</small><strong id="reportMonthSales">۰</strong></div><div class="stat"><small>تعداد سفارش این ماه</small><strong id="reportMonthOrders">۰</strong></div><div class="stat"><small>هزینه ثبت‌شده</small><strong id="reportExpenses">۰</strong></div><div class="stat"><small>سود تقریبی کل</small><strong id="reportNetProfit">۰</strong></div></div>
     <div class="panel" style="margin-top:16px"><h3>روند فروش شش ماه اخیر</h3><div id="salesChart" class="sales-chart"></div></div>
     <div class="panel"><h3>خلاصه عملکرد</h3><div id="reportSummary"></div></div>
@@ -3613,6 +3618,7 @@ img{max-width:100%}
   activeStore().tickets=[...tickets.values()];
   renderDashboard();
  }
+ window.vitrinexReloadOnlineOrders=loadCustomerWorkspaceRecords;
  async function persistCustomerWorkspaceItem(kind,id){
   const ownerId=customerEntityOwners.get(kind+":"+String(id));
   if(!ownerId)return;
@@ -4778,5 +4784,75 @@ body:has(#customerRoot:not(.hidden)) #vitrinexGlobalProfile{display:block!import
   }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+})();
+</script>
+
+<style id="vitrinex-online-reports-style">
+.vx-online-reports-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.vx-online-reports-head h3{margin:0 0 6px}
+.vx-online-actions{display:flex;gap:8px;flex-wrap:wrap}
+.vx-online-actions button{margin:0}
+.vx-top-products{display:grid;gap:10px}
+.vx-top-product{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--vx-line,#e4eaf3);border-radius:12px}
+.vx-top-product strong{display:block}
+.vx-top-product small{color:var(--vx-muted,#718096)}
+@media(max-width:600px){.vx-online-actions{width:100%}.vx-online-actions button{flex:1}.vx-top-product{align-items:flex-start}}
+</style>
+<script id="vitrinex-online-reports">
+(function(){
+ const $=id=>document.getElementById(id);
+ const moneyValue=value=>Number(value||0).toLocaleString("fa-IR")+" تومان";
+ const safeText=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ function currentOrders(){
+  try{return typeof activeStore==="function"?(activeStore()?.orders||[]):[];}catch(e){return [];}
+ }
+ window.refreshVitrinexOnlineReports=async function(){
+  const status=$("vitrinexOnlineReportsStatus"),button=document.querySelector('[onclick="refreshVitrinexOnlineReports()"]');
+  if(!status)return;
+  if(typeof window.vitrinexReloadOnlineOrders!=="function"){
+   status.textContent="اتصال بارگذاری آنلاین در دسترس نیست. لطفاً پس از ورود مدیر دوباره تلاش کنید.";
+   return;
+  }
+  if(button){button.disabled=true;button.textContent="در حال دریافت...";}
+  status.textContent="در حال دریافت سفارش‌های ذخیره‌شده در Appwrite...";
+  try{
+   await window.vitrinexReloadOnlineOrders();
+   if(typeof renderReports==="function")renderReports();
+   renderTopProducts();
+   status.textContent="آخرین اطلاعات سفارش‌ها با موفقیت از Appwrite دریافت شد. تعداد سفارش‌های بارگذاری‌شده: "+currentOrders().length.toLocaleString("fa-IR");
+  }catch(error){
+   console.error("Vitrinex online reports refresh failed:",error);
+   status.textContent="دریافت اطلاعات از Appwrite ناموفق بود. گزارش فعلی ممکن است کامل یا به‌روز نباشد؛ اتصال را بررسی و دوباره تلاش کنید.";
+  }finally{
+   if(button){button.disabled=false;button.textContent="به‌روزرسانی از سرور";}
+  }
+ };
+ function renderTopProducts(){
+  const target=$("vitrinexTopProducts");if(!target)return;
+  const map=new Map();
+  currentOrders().filter(o=>o.status!=="لغو شده").forEach(o=>{
+   const key=String(o.productId||o.productName||"نامشخص");
+   const item=map.get(key)||{name:o.productName||"محصول بدون نام",quantity:0,revenue:0};
+   item.quantity+=Math.max(0,Number(o.quantity)||0);
+   item.revenue+=Math.max(0,Number(o.total)||0);
+   map.set(key,item);
+  });
+  const top=[...map.values()].sort((a,b)=>b.quantity-a.quantity||b.revenue-a.revenue).slice(0,5);
+  target.innerHTML=top.length?'<div class="vx-top-products">'+top.map((item,index)=>'<div class="vx-top-product"><div><strong>'+(index+1).toLocaleString("fa-IR")+'. '+safeText(item.name)+'</strong><small>'+item.quantity.toLocaleString("fa-IR")+' عدد فروخته‌شده</small></div><b>'+moneyValue(item.revenue)+'</b></div>').join("")+'</div>':'<p class="muted">هنوز سفارش غیرلغوشده‌ای برای محاسبه وجود ندارد.</p>';
+ }
+ window.exportVitrinexOrdersCSV=function(){
+  const rows=currentOrders();
+  if(!rows.length){alert("سفارشی برای خروجی گرفتن وجود ندارد.");return;}
+  const columns=[["id","کد سفارش"],["checkoutGroup","کد سبد"],["customer","مشتری"],["customerAccount","نام کاربری"],["phone","تلفن"],["productName","محصول"],["quantity","تعداد"],["unitPrice","قیمت واحد"],["subtotal","مبلغ اولیه"],["discount","تخفیف"],["couponCode","کد تخفیف"],["total","مبلغ نهایی"],["status","وضعیت"],["date","تاریخ"]];
+  const cell=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+  const csv="\uFEFF"+[columns.map(x=>cell(x[1])).join(","),...rows.map(row=>columns.map(([key])=>cell(row[key])).join(","))].join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="vitrinex-orders-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ };
+ document.addEventListener("DOMContentLoaded",renderTopProducts);
+ const original=window.renderReports;
+ if(typeof original==="function")window.renderReports=function(){const result=original.apply(this,arguments);renderTopProducts();return result;};
 })();
 </script>
