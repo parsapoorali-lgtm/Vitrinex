@@ -562,7 +562,27 @@ body{background:var(--vy-bg)}
 }
 #customerRoot.customer-shell.hidden{display:none!important}
 #customerRoot .customer-wrap{max-width:1180px}
-#customerRoot .customer-header{display:none}
+#customerRoot:not(.customer-fullpage) .customer-header{display:none}
+/* Full-page customer portal must override the older inline-marketplace layout rules. */
+#customerRoot.customer-shell.customer-fullpage{
+  position:fixed!important;inset:0!important;z-index:2147483000!important;
+  display:block!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;min-height:100dvh!important;max-width:none!important;
+  margin:0!important;padding:18px 16px 35px!important;border:0!important;
+  border-radius:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+  box-sizing:border-box!important;
+}
+#customerRoot.customer-fullpage .customer-header{
+  display:flex!important;position:relative!important;visibility:visible!important;
+  opacity:1!important;align-items:center!important;justify-content:space-between!important;
+}
+#customerRoot.customer-fullpage .customer-head-actions{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  flex-wrap:wrap!important;align-items:center!important;gap:8px!important;
+}
+#customerRoot.customer-fullpage .customer-head-actions button{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+}
 #customerRoot .customer-hero{margin:0 0 12px;padding:20px 24px;border-radius:13px;min-height:130px}
 #customerRoot .customer-hero h1{font-size:clamp(19px,2.4vw,27px);margin:5px 0}
 #customerRoot .customer-hero p{font-size:11px;margin-bottom:10px}
