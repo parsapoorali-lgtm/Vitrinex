@@ -4136,6 +4136,101 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 })();
 </script>
 
+
+<script id="vitrinex-appwrite-category-manager">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ function categories(store){
+  const values=new Set((store.categories||[]).filter(x=>typeof x==="string"&&x.trim()));
+  (store.products||[]).forEach(p=>values.add(String(p.category||"عمومی").trim()||"عمومی"));
+  values.add("عمومی");
+  return [...values].sort((a,b)=>a.localeCompare(b,"fa"));
+ }
+ function panel(){
+  const page=$("page-products");if(!page||$("vitrinexCategoryManager"))return;
+  const host=page.querySelector(".panel");
+  if(!host)return;
+  const box=document.createElement("div");box.className="panel";box.id="vitrinexCategoryManager";
+  box.innerHTML='<h3>مدیریت دسته‌بندی‌ها</h3><p class="muted">دسته‌بندی‌ها همراه فضای کاری مدیر در Appwrite ذخیره می‌شوند. تغییر دسته محصولات موجود، در جدول آنلاین محصولات نیز ثبت می‌شود.</p><div class="row"><input id="vxNewCategory" maxlength="60" placeholder="نام دسته‌بندی جدید"><button type="button" id="vxAddCategory">افزودن دسته</button></div><div id="vxCategoryList" style="margin-top:12px"></div><p id="vxCategoryStatus" class="muted" role="status" aria-live="polite"></p>';
+  host.insertAdjacentElement("afterend",box);
+  $("vxAddCategory").addEventListener("click",add);
+  $("vxCategoryList").addEventListener("click",action);
+ }
+ function draw(){
+  panel();const list=$("vxCategoryList");if(!list||typeof activeStore!=="function")return;
+  const store=activeStore(),items=categories(store);
+  list.innerHTML=items.map((name,i)=>'<div class="row" style="padding:8px 0;border-bottom:1px solid var(--vx-line)"><span style="flex:1">'+esc(name)+'</span><small class="muted">'+(store.products||[]).filter(p=>(p.category||"عمومی")===name).length.toLocaleString("fa-IR")+' محصول</small><button type="button" class="secondary small" data-vx-rename="'+i+'">تغییر نام</button><button type="button" class="danger small" data-vx-delete="'+i+'">حذف</button></div>').join("");
+ }
+ function status(message){const el=$("vxCategoryStatus");if(el)el.textContent=message;}
+ async function onlineCategoryChange(products,newCategory,oldCategory){
+  if(!products.length)return;
+  if(typeof currentAccount==="undefined"||currentAccount?.accountType!=="manager"||currentAccount?.authProvider!=="appwrite")throw new Error("برای تغییر دسته محصولات، ورود مدیر از طریق Appwrite لازم است.");
+  if(typeof window.vitrinexSyncProductsNow!=="function"||typeof window.vitrinexExecuteManager!=="function")throw new Error("اتصال همگام‌سازی محصولات Appwrite در دسترس نیست.");
+  await window.vitrinexSyncProductsNow();
+  const map=JSON.parse(localStorage.getItem("vitrinex_cloud_store_map_v1")||"{}"),store=activeStore(),storeId=map[store.id];
+  if(!storeId)throw new Error("شناسه فروشگاه آنلاین پیدا نشد.");
+  const updated=[];
+  try{
+   for(const p of products){
+    await window.vitrinexExecuteManager("/products/update",{storeId,productId:String(p.id),category:newCategory});
+    updated.push(p);
+   }
+  }catch(error){
+   for(const p of updated.reverse()){
+    try{await window.vitrinexExecuteManager("/products/update",{storeId,productId:String(p.id),category:oldCategory});}
+    catch(rollbackError){console.error("Vitrinex category rollback failed for product:",p.id,rollbackError?.message||rollbackError);}
+   }
+   throw error;
+  }
+ }
+ async function add(){
+  const input=$("vxNewCategory"),name=input.value.trim(),store=activeStore();
+  if(!name){status("نام دسته را وارد کن.");return;}
+  if(name.length>60){status("نام دسته حداکثر ۶۰ نویسه باشد.");return;}
+  if(categories(store).some(x=>x.toLocaleLowerCase("fa")===name.toLocaleLowerCase("fa"))){status("این دسته از قبل وجود دارد.");return;}
+  store.categories=[...new Set([...(store.categories||[]),name])];
+  if(!saveData()){status("ذخیره محلی انجام نشد.");return;}
+  input.value="";draw();status("دسته‌بندی ذخیره شد و از طریق همگام‌سازی فضای کاری به Appwrite ارسال می‌شود.");
+ }
+ async function action(event){
+  const rename=event.target.closest("[data-vx-rename]"),del=event.target.closest("[data-vx-delete]");
+  if(!rename&&!del)return;
+  const store=activeStore(),items=categories(store),index=Number((rename||del).dataset.vxRename??(rename||del).dataset.vxDelete),old=items[index];
+  if(!old)return;
+  if(rename){
+   const next=prompt("نام جدید دسته‌بندی را وارد کن:",old);if(next===null)return;
+   const name=next.trim();if(!name||name.length>60){status("نام دسته باید بین ۱ تا ۶۰ نویسه باشد.");return;}
+   if(name!==old&&items.some(x=>x.toLocaleLowerCase("fa")===name.toLocaleLowerCase("fa"))){status("دسته‌ای با این نام وجود دارد.");return;}
+   const products=(store.products||[]).filter(p=>(p.category||"عمومی")===old);
+   status("در حال ثبت تغییرات محصولات در Appwrite...");
+   try{
+    await onlineCategoryChange(products,name,old);
+    products.forEach(p=>p.category=name);
+    store.categories=[...new Set([...(store.categories||[]).filter(x=>x!==old),name])];
+    if(!saveData())throw new Error("ذخیره فضای کاری در مرورگر ناموفق بود.");
+    draw();renderProducts();renderShop();status("نام دسته و "+products.length+" محصول در فضای ابری به‌روزرسانی شد.");
+   }catch(e){status("تغییر انجام نشد: "+(e?.message||"خطای نامشخص"));}
+   return;
+  }
+  if(old==="عمومی"){status("دسته عمومی قابل حذف نیست.");return;}
+  const products=(store.products||[]).filter(p=>(p.category||"عمومی")===old);
+  if(!confirm("دسته «"+old+"» حذف شود؟ "+products.length+" محصول به دسته عمومی منتقل می‌شود."))return;
+  status("در حال انتقال محصولات در Appwrite...");
+  try{
+   await onlineCategoryChange(products,"عمومی",old);
+   products.forEach(p=>p.category="عمومی");
+   store.categories=(store.categories||[]).filter(x=>x!==old);
+   if(!saveData())throw new Error("ذخیره فضای کاری در مرورگر ناموفق بود.");
+   draw();renderProducts();renderShop();status("دسته حذف و محصولات آن به عمومی منتقل شدند.");
+  }catch(e){status("حذف انجام نشد: "+(e?.message||"خطای نامشخص"));}
+ }
+ const original=window.renderProducts;
+ if(typeof original==="function")window.renderProducts=function(){const out=original.apply(this,arguments);draw();return out;};
+ document.addEventListener("DOMContentLoaded",draw);
+})();
+</script>
+
 </body>
 </html>
 
