@@ -3054,7 +3054,7 @@ img{max-width:100%}
   if(status<200||status>=300||body.ok!==true)throw new Error(body.error||("خطای سرور ("+status+")"));
   return body;
  }
- async function executeCustomer(path,payload={}){
+ window.vitrinexExecuteCustomer=async function(path,payload={}){
   if(!window.Appwrite)throw new Error("کتابخانه Appwrite در دسترس نیست.");
   const account=getVitrinexAppwriteAccount();
   const user=await account.get();
@@ -3246,7 +3246,7 @@ img{max-width:100%}
  function placeRoot(){const main=auth.querySelector('.vy-market-main');if(main&&root.parentElement!==auth)main.after(root);else if(main&&root.previousElementSibling!==main)main.after(root);root.classList.add('v41-customer-tools');}
  async function loadOnlineMarketplaceProducts(){
   if(currentAccount?.accountType!=='customer')return;
-  const result=await executeCustomer('/marketplace/products/list');
+  const result=await window.vitrinexExecuteCustomer('/marketplace/products/list');
   const rows=Array.isArray(result.products)?result.products:[];
   rows.forEach(row=>{
    const sourceId='remote-market-'+String(row.$id||'');
@@ -3284,7 +3284,7 @@ img{max-width:100%}
    const store=activeStore();if(!store)return alert('فروشگاه اصلی در دسترس نیست.');
    if(button){button.disabled=true;button.textContent='در حال ثبت آنلاین...';}
    try{
-    const payload=await executeCustomer('/marketplace/products/submit',{
+    const payload=await window.vitrinexExecuteCustomer('/marketplace/products/submit',{
      name,price,stock,category,
      description:'VITRINEX_MARKETPLACE_V1\n'+JSON.stringify({seller,description:desc}),
      imageUrl:/^https:\/\//i.test(selectedPhoto)?selectedPhoto:''
