@@ -1340,7 +1340,7 @@ button,input,textarea,select{font-family:inherit}
   <div class="customer-wrap">
     <header class="customer-header">
       <div><div class="customer-brand">Vitrinex</div><div class="customer-subtitle">باشگاه مشتریان و خرید آنلاین</div></div>
-      <div class="customer-head-actions"><span id="customerAccountLabel" class="muted"></span><button class="secondary small" onclick="logoutAccount()">خروج از حساب</button></div>
+      <div class="customer-head-actions"><span id="customerAccountLabel" class="muted"></span><button class="secondary small" type="button" onclick="toggleVitrinexGlobalProfile()">♙ پروفایل من</button><button class="secondary small" onclick="logoutAccount()">خروج از حساب</button></div>
     </header>
     <section class="customer-hero">
       <div><span class="customer-eyebrow">تجربه خرید آسان‌تر</span><h1 id="customerWelcome">به فروشگاه خوش آمدی</h1><p id="customerHeroDescription">محصولات را ببین، سفارش بده و وضعیت خریدهایت را پیگیری کن.</p><button onclick="showCustomerPage('shop')">مشاهده محصولات <span aria-hidden="true">←</span></button></div>
@@ -4010,6 +4010,8 @@ img{max-width:100%}
 #vitrinexGlobalProfilePanel .vygp-danger{background:#fff0f1;color:#bd3348}
 #vitrinexGlobalProfileMessage{font-size:12px;line-height:1.8;min-height:18px;margin-top:8px;color:#52617a}
 @media(max-width:600px){#vitrinexGlobalProfile{top:9px;left:9px}#vitrinexGlobalProfileButton{padding:7px 10px;font-size:12px}#vitrinexGlobalProfilePanel{top:44px}}
+/* Customer profile is exposed in the customer header; keep the manager floating shortcut manager-only. */
+body:has(#customerRoot:not(.hidden)) #vitrinexGlobalProfile{display:none!important}
 </style>
 <script>
 (function(){
