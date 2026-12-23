@@ -4372,7 +4372,7 @@ window.uploadVitrinexProductImage=async function(){
  }
  function showFeature(page){
    if(currentAccount?.accountType!=='customer')return;
-   const pageMap={cart:'cart',orders:'orders',favorites:'favorites',notifications:'notifications',profile:'profile',support:'support',billing:'billing',addresses:'addresses'};
+   const pageMap={cart:'cart',orders:'orders',favorites:'favorites',notifications:'notifications',profile:'profile',support:'support',billing:'billing',addresses:'addresses',offers:'offers','my-store':'my-store',rewards:'rewards',compare:'compare',returns:'returns'};
    const targetPage=pageMap[page]||'home';
    try{baseShow.call(window,targetPage)}catch(e){console.warn(e)}
    root.querySelectorAll('.customer-page').forEach(el=>el.classList.remove('v41-active'));
@@ -5232,5 +5232,42 @@ body:has(#customerRoot:not(.hidden)) #vitrinexGlobalProfile{display:block!import
  document.addEventListener("DOMContentLoaded",renderTopProducts);
  const original=window.renderReports;
  if(typeof original==="function")window.renderReports=function(){const result=original.apply(this,arguments);renderTopProducts();return result;};
+})();
+</script>
+
+
+<!-- Vitrinex customer session compatibility bridge -->
+<script id="vitrinex-customer-session-bridge">
+(function(){
+  // Keep the lexical account state and window.currentAccount in sync.
+  // Some later customer UI modules read window.currentAccount directly.
+  const previousEnter = window.enterApp;
+  const previousLogout = window.logoutAccount;
+  window.currentAccount = currentAccount || null;
+
+  if (typeof previousEnter === 'function') {
+    window.enterApp = function(account) {
+      const result = previousEnter.apply(this, arguments);
+      window.currentAccount = currentAccount || account || null;
+      return result;
+    };
+  }
+
+  if (typeof previousLogout === 'function') {
+    window.logoutAccount = async function() {
+      const result = await previousLogout.apply(this, arguments);
+      window.currentAccount = currentAccount || null;
+      return result;
+    };
+  }
+
+  // Also synchronize the alias when a customer opens any supported feature.
+  const previousFeature = window.vitrinexShowCustomerFeature;
+  if (typeof previousFeature === 'function') {
+    window.vitrinexShowCustomerFeature = function(key) {
+      window.currentAccount = currentAccount || null;
+      return previousFeature.apply(this, arguments);
+    };
+  }
 })();
 </script>
