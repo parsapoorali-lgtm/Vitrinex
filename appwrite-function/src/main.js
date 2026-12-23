@@ -213,3 +213,5 @@ export default async ({ req, res, log, error }) => {
     return res.json({ ok: false, error: 'internal_error' }, 500);
   }
 };
+
+// Deployment trigger: verify Appwrite Git-based production deployment.
