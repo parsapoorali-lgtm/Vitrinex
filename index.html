@@ -1534,6 +1534,12 @@ function readLegacyAccounts(){
 const VITRINEX_FUNCTION_ID="6b298ed80014ee67295f";
 const VITRINEX_MANAGER_EMAIL_KEY="vitrinex_manager_email_v1";
 const VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY="vitrinex_active_customer_email_v1";
+async function vitrinexUsernameLoginEmail(username){
+  const normalized=String(username||"").trim().toLowerCase();
+  if(!normalized)throw new Error("نام کاربری را وارد کن.");
+  const digest=await passwordDigest("vitrinex-username-login:"+normalized);
+  return "u-"+digest+"@login.vitrinex.app";
+}
 async function ensureVitrinexSession(service,email,password){
   let activeUser=null;
   try{
@@ -1625,7 +1631,7 @@ async function migrateManagerToAppwrite(username,pass,error){
 }
 async function loginAccount(){
   const identifier=$("loginUser").value.trim(),pass=$("loginPass").value,error=$("authError");error.textContent="";
-  if(!identifier||!pass){error.textContent="ایمیل و رمز عبور را وارد کن؛ مدیر می‌تواند نام کاربری خود را وارد کند.";return;}
+  if(!identifier||!pass){error.textContent="نام کاربری و رمز عبور را وارد کن.";return;}
   try{
     if(identifier.toLowerCase()==="parsa"){
       await migrateManagerToAppwrite("parsa",pass,error);
@@ -1640,7 +1646,7 @@ async function loginAccount(){
     }
     const hash=await passwordDigest(pass),accounts=readAccounts();
     const account=accounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.passwordHash===hash);
-    if(account){await clearStaleVitrinexSession();enterApp(account);return;}
+    if(account&&account.accountType==="manager"){await clearStaleVitrinexSession();enterApp(account);return;}
     const legacyAccounts=readLegacyAccounts();
     const legacy=legacyAccounts.find(a=>a.username.toLowerCase()===identifier.toLowerCase()&&a.password===pass);
     if(legacy){
@@ -1652,7 +1658,45 @@ async function loginAccount(){
       writeAccounts(accounts);await clearStaleVitrinexSession();enterApp(migrated);
       if(currentAccount)alert("حساب قدیمی مدیر شناسایی و به قالب جدید منتقل شد.");return;
     }
-    error.textContent="نام کاربری یا رمز عبور اشتباه است.";
+    // ورود مشتری با نام کاربری: ابتدا نشست Appwrite را امتحان می‌کنیم.
+    // شناسه ایمیل داخلی از نام کاربری ساخته می‌شود و به ایمیل واقعی مشتری وابسته نیست.
+    const normalizedUsername=identifier.toLowerCase();
+    const usernameEmail=await vitrinexUsernameLoginEmail(normalizedUsername);
+    const service=getVitrinexAppwriteAccount();
+    let usernameUser=null;
+    try{
+      // در هر ورود، خود Appwrite رمز را بررسی می‌کند؛ نشست قبلی به‌تنهایی مجوز ورود نیست.
+      await service.createEmailPasswordSession({email:usernameEmail,password:pass});
+      usernameUser=await service.get();
+    }catch(appwriteLoginError){
+      // حساب‌های قدیمی فقط در مرورگر ذخیره شده‌اند؛ اگر رمز محلی معتبر بود،
+      // آن‌ها را بدون حذف اطلاعات به Appwrite منتقل می‌کنیم.
+      const localAccount=accounts.find(a=>a.username.toLowerCase()===normalizedUsername&&a.passwordHash===hash);
+      if(!localAccount||localAccount.accountType==="manager")throw appwriteLoginError;
+      try{
+        await service.create({userId:Appwrite.ID.unique(),email:usernameEmail,password:pass,name:localAccount.username});
+      }catch(createError){
+        if(Number(createError?.code)!==409)throw createError;
+      }
+      await service.createEmailPasswordSession({email:usernameEmail,password:pass});
+      usernameUser=await service.get();
+    }
+    if(String(usernameUser?.email||"").toLowerCase()!==usernameEmail)throw new Error("ورود مشتری تأیید نشد؛ دوباره تلاش کن.");
+    try{localStorage.setItem(VITRINEX_ACTIVE_CUSTOMER_EMAIL_KEY,usernameEmail);}catch(e){}
+    try{localStorage.setItem("vitrinex_session_diag_after_login_v1",getVitrinexSessionStorageDiagnostic());}catch(e){}
+    if(!usernameUser)throw new Error("ورود مشتری تأیید نشد؛ دوباره تلاش کن.");
+    const savedAccount=accounts.find(a=>a.username.toLowerCase()===normalizedUsername);
+    enterApp({
+      ...(savedAccount||{}),
+      username:savedAccount?.username||usernameUser.name||identifier,
+      email:usernameUser.email,
+      appwriteUserId:usernameUser.$id,
+      accountType:"customer",
+      authProvider:"appwrite",
+      createdAt:savedAccount?.createdAt||usernameUser.$createdAt||new Date().toISOString()
+    });
+    return;
+    
   }catch(e){error.textContent=e?.message||"ورود انجام نشد. ایمیل و رمز عبور را بررسی کن.";}
 }
 async function logoutAccount(){
