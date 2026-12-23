@@ -1,6 +1,6 @@
-import { Client, Account, TablesDB, Storage, InputFile, Query, ID, Permission, Role } from 'node-appwrite';
+const { Client, Account, TablesDB, Storage, InputFile, Query, ID, Permission, Role } = require('node-appwrite');
 
-export default async ({ req, res, log, error }) => {
+module.exports = async ({ req, res, log, error }) => {
   try {
     const method = req.method || 'GET';
     const path = (req.path || '/').replace(/\/+$/, '') || '/';
