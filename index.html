@@ -3180,7 +3180,7 @@ img{max-width:100%}
   return body;
  }
  function eligible(kind){
-  return !!(window.currentAccount && currentAccount.authProvider==="appwrite" &&
+  return !!(currentAccount && currentAccount.authProvider==="appwrite" &&
    ((kind==="manager"&&currentAccount.accountType==="manager")||(kind==="customer"&&currentAccount.accountType==="customer")));
  }
  function schedule(key,kind,readValue){
