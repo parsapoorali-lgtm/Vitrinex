@@ -393,13 +393,13 @@ export default async ({ req, res, log, error }) => {
       const mimeType = String(body.mimeType || '').toLowerCase();
       const fileName = String(body.fileName || 'product-image').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100);
       if (!bucketId) return res.json({ ok: false, error: 'image_bucket_not_configured' }, 503);
-      if (!storeId || !base64 || !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
+      if (!storeId || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
         return res.json({ ok: false, error: 'invalid_image_data' }, 400);
       }
       if (base64.length > 2800000) return res.json({ ok: false, error: 'image_too_large' }, 413);
       const storeTableId = process.env.VITRINEX_STORES_TABLE_ID;
       const functionKey = req.headers?.['x-appwrite-key'];
-      if (!storeTableId || !functionKey) return res.json({ ok: false, error: 'storage_backend_not_configured' }, 503);
+      if (!databaseId || !storeTableId || !functionKey) return res.json({ ok: false, error: 'storage_backend_not_configured' }, 503);
       const serviceClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(functionKey);
       const tablesDB = new TablesDB(serviceClient);
       const store = await tablesDB.getRow({ databaseId, tableId: storeTableId, rowId: storeId });
