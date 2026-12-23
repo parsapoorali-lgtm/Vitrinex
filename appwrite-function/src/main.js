@@ -247,7 +247,8 @@ export default async ({ req, res, log, error }) => {
     }
 
     if (path === '/app-data/list' || path === '/app-data/get' ||
-        path === '/app-data/save' || path === '/app-data/delete') {
+        path === '/app-data/save' || path === '/app-data/delete' ||
+        path === '/app-data/admin-list' || path === '/app-data/admin-save') {
       let body = req.bodyJson || {};
       if (typeof body === 'string') {
         try { body = JSON.parse(body); } catch { body = {}; }
@@ -266,6 +267,35 @@ export default async ({ req, res, log, error }) => {
       const tablesDB = new TablesDB(serviceClient);
       const appDataTableId = 'app_data';
       if (!databaseId) return res.json({ ok: false, error: 'database_not_configured' }, 503);
+
+      if (path === '/app-data/admin-list' || path === '/app-data/admin-save') {
+        const configuredAdminEmail = (process.env.VITRINEX_ADMIN_EMAIL || '').trim().toLowerCase();
+        const verifiedEmail = String(user.email || '').trim().toLowerCase();
+        const isManager = Boolean(configuredAdminEmail && user.emailVerification === true &&
+          verifiedEmail === configuredAdminEmail);
+        if (!isManager) return res.json({ ok: false, error: 'manager_access_required' }, 403);
+
+        if (path === '/app-data/admin-list') {
+          const key = String(body.dataKey || '').trim().slice(0, 255);
+          const queries = [Query.limit(100)];
+          if (key) queries.unshift(Query.equal('dataKey', [key]));
+          const result = await tablesDB.listRows({ databaseId, tableId: appDataTableId, queries });
+          return res.json({ ok: true, records: result.rows });
+        }
+
+        const ownerId = String(body.ownerId || '').trim();
+        const dataKey = String(body.dataKey || '').trim().slice(0, 255);
+        if (!ownerId || !dataKey) return res.json({ ok: false, error: 'owner_and_key_required' }, 400);
+        const payload = typeof body.payload === 'string' ? body.payload : JSON.stringify(body.payload ?? null);
+        if (payload.length > 200000) return res.json({ ok: false, error: 'payload_too_large' }, 413);
+        const found = await tablesDB.listRows({ databaseId, tableId: appDataTableId,
+          queries: [Query.equal('ownerId', [ownerId]), Query.equal('dataKey', [dataKey]), Query.limit(1)] });
+        const row = found.rows[0];
+        if (!row) return res.json({ ok: false, error: 'record_not_found' }, 404);
+        const updated = await tablesDB.updateRow({ databaseId, tableId: appDataTableId,
+          rowId: row.$id, data: { ownerId, dataKey, payload } });
+        return res.json({ ok: true, record: updated });
+      }
 
       if (path === '/app-data/list') {
         const result = await tablesDB.listRows({
