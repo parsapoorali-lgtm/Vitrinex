@@ -975,7 +975,7 @@ button,input,textarea,select{font-family:inherit}
           <h3>باشگاه مشتریان ویترینکس</h3>
           <p>محصولات را کشف کن، علاقه‌مندی‌ها را نگه دار، سفارش‌ها را پیگیری کن و با فروشگاه‌ها در ارتباط باش.</p>
           <div class="vx-portal-tags"><span>سبد خرید</span><span>علاقه‌مندی‌ها</span><span>پشتیبانی</span></div>
-          <button type="button" onclick="openMarketAuth('login')">ورود یا ساخت حساب مشتری <span aria-hidden="true">←</span></button>
+          <button type="button" onclick="openMarketAuth('login')">ورود مشتریان <span aria-hidden="true">←</span></button>
           <small>ثبت‌نام عمومی فقط حساب مشتری ایجاد می‌کند</small>
           <span class="vx-float-symbol vx-float-c" aria-hidden="true">♡</span>
           <span class="vx-float-symbol vx-float-d" aria-hidden="true">✧</span>
@@ -1021,7 +1021,7 @@ button,input,textarea,select{font-family:inherit}
 
     <section class="vy-seller-cta">
       <div><span>برای فروشندگان</span><h2>می‌خواهی فروشگاهت را به ویترینکس بیاوری؟</h2><p>در نسخه نهایی، فروشندگان می‌توانند درخواست ساخت غرفه بدهند و پس از تأیید مدیر فعالیت کنند.</p></div>
-      <button type="button" onclick="openMarketAuth('register')">ساخت حساب مشتری</button>
+      <button type="button" onclick="openMarketAuth('login')">ورود مشتریان</button>
     </section>
   </main>
 
@@ -1040,22 +1040,15 @@ button,input,textarea,select{font-family:inherit}
       <div class="auth-card">
         <div class="auth-brand">Vitrinex</div>
         <p class="muted" style="text-align:center">ورود یا ساخت حساب مشتری</p>
-        <div class="auth-tabs"><button id="loginTab" onclick="setAuthMode('login')">ورود</button><button id="registerTab" class="inactive" onclick="setAuthMode('register')">ثبت‌نام</button></div>
+        <div class="auth-tabs"><button id="loginTab">ورود مشتری</button></div>
         <div id="authLogin">
           <label>ایمیل مشتری یا نام کاربری مدیر</label><input id="loginUser" autocomplete="username" placeholder="ایمیل یا نام کاربری مدیر">
           <label>رمز عبور</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')loginAccount()">
           <button style="width:100%;margin-top:16px" onclick="loginAccount()">ورود به حساب</button>
         </div>
-        <div id="authRegister" class="hidden">
-          <div class="notice" style="margin-bottom:12px">ثبت‌نام عمومی فقط حساب مشتری می‌سازد. ساخت حساب مدیر از این صفحه امکان‌پذیر نیست.</div>
-          <label>نام کاربری</label><input id="registerUser" maxlength="24" autocomplete="username" placeholder="حداقل ۳ حرف یا عدد">
-          <label>ایمیل</label><input id="registerEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required>
-          <label>رمز عبور</label><input id="registerPass" type="password" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر">
-          <label>تکرار رمز عبور</label><input id="registerPass2" type="password" autocomplete="new-password" placeholder="رمز عبور را دوباره وارد کن" onkeydown="if(event.key==='Enter')registerAccount()">
-          <button style="width:100%;margin-top:16px" onclick="registerAccount()">ساخت حساب مشتری</button>
-        </div>
+        <div id="authRegister" class="hidden" aria-hidden="true"></div>
         <div id="authError" class="auth-error" role="alert"></div>
-        <div class="auth-note">حساب مشتری با ایمیل و رمز عبور در Appwrite ساخته می‌شود. ورود مدیر همچنان از حساب مدیریتی موجود انجام می‌شود. سفارش و پرداخت واقعی هنوز فعال نیست.</div>
+        <div class="auth-note">برای ورود، از ایمیل یا نام کاربری و رمز عبور حساب قبلی استفاده کن.</div>
       </div>
     </div>
   </div>
@@ -1522,11 +1515,10 @@ function writeAccounts(accounts){
   // نسخه پشتیبان دوم؛ اگر ذخیره آن ناموفق شود، نسخه اصلی همچنان محفوظ است.
   try{localStorage.setItem(ACCOUNTS_BACKUP_KEY,serialized);}catch(e){console.warn("ساخت نسخه پشتیبان دوم انجام نشد.",e);}
 }
-function setAuthMode(mode){
-  $("authLogin").classList.toggle("hidden",mode!=="login");
-  $("authRegister").classList.toggle("hidden",mode!=="register");
-  $("loginTab").classList.toggle("inactive",mode!=="login");
-  $("registerTab").classList.toggle("inactive",mode!=="register");
+function setAuthMode(){
+  $("authLogin").classList.remove("hidden");
+  $("authRegister").classList.add("hidden");
+  $("loginTab").classList.remove("inactive");
   $("authError").textContent="";
 }
 async function passwordDigest(value){
@@ -1575,6 +1567,8 @@ function getVitrinexAppwriteAccount(){
   return vitrinexAppwriteAccount;
 }
 async function registerAccount(){
+  $("authError").textContent="ثبت‌نام عمومی غیرفعال است. برای ورود، از ایمیل یا نام کاربری حساب قبلی استفاده کن.";
+  return;
   const username=$("registerUser").value.trim(),email=$("registerEmail").value.trim().toLowerCase();
   const pass=$("registerPass").value,pass2=$("registerPass2").value,error=$("authError");error.textContent="";
   if(!/^[؀-ۿa-zA-Z0-9_-]{3,24}$/.test(username)){error.textContent="نام کاربری باید ۳ تا ۲۴ حرف یا عدد باشد.";return;}
@@ -2859,7 +2853,7 @@ function filterMarketProducts(){
  document.getElementById("marketActiveFilter").textContent=(vyMarketCategory==="همه"?"همه دسته‌ها":vyMarketCategory)+" · "+vyFaNumber(items.length)+" محصول نمونه";
 }
 function selectMarketCategory(category){vyMarketCategory=category;const s=document.getElementById("marketSearch");if(s)s.value="";filterMarketProducts();document.getElementById("marketProducts").scrollIntoView({behavior:"smooth",block:"start"});}
-function openMarketAuth(mode){document.getElementById("marketAuthModal").classList.remove("hidden");setAuthMode(mode==="register"?"register":"login");const input=document.getElementById("loginUser");if(input)input.placeholder="ایمیل یا نام کاربری";const heading=document.querySelector("#marketAuthModal .auth-card>p");if(heading)heading.textContent="ورود یا ساخت حساب مشتری";const note=document.querySelector("#marketAuthModal .auth-note");if(note)note.textContent="حساب مشتری با ایمیل و رمز عبور در Appwrite ساخته می‌شود. ورود مدیر فقط با حساب مدیریتی موجود امکان‌پذیر است."; }
+function openMarketAuth(){document.getElementById("marketAuthModal").classList.remove("hidden");setAuthMode("login");const input=document.getElementById("loginUser");if(input)input.placeholder="ایمیل یا نام کاربری";const heading=document.querySelector("#marketAuthModal .auth-card>p");if(heading)heading.textContent="ورود به حساب مشتری";const note=document.querySelector("#marketAuthModal .auth-note");if(note)note.textContent="با ایمیل یا نام کاربری و رمز عبور حساب قبلی‌ات وارد شو. ساخت حساب عمومی از این صفحه غیرفعال است."; }
 function openManagerPortal(){openMarketAuth("login");const input=document.getElementById("loginUser");if(input){input.placeholder="نام کاربری مدیر اصلی";input.focus();}const heading=document.querySelector("#marketAuthModal .auth-card>p");if(heading)heading.textContent="ورود به پنل مدیریت";const note=document.querySelector("#marketAuthModal .auth-note");if(note)note.textContent="ورود به پنل مدیریت فقط با حساب مدیر اصلی امکان‌پذیر است. ثبت‌نام عمومی، دسترسی مدیر ایجاد نمی‌کند.";const error=document.getElementById("authError");if(error)error.textContent="برای ورود مدیر، نام کاربری و رمز عبور حساب مدیریتی را وارد کن."; }
 function closeMarketAuth(){document.getElementById("marketAuthModal").classList.add("hidden");}
 function openMarketProduct(id){const p=vyMarketItems.find(x=>x.id===id);if(!p)return;document.getElementById("marketProductDetail").innerHTML=`<div class="vy-product-detail-layout"><div class="vy-product-detail-art">${p.image?`<img src="${p.image}" alt="${p.name}" style="max-width:100%;max-height:100%;object-fit:contain">`:p.icon}</div><div><div class="vy-market-seller">فروشنده نمونه: ${p.seller}</div><h2>${p.name}</h2><div class="vy-market-rating">★ ${p.rating} · امتیاز نمونه</div><p>${p.desc}</p><h3 style="font-size:16px">${vyPrice(p.price)}</h3><p style="color:#9a762f">این کالا و مشخصات آن برای نمایش طراحی هستند و فروش واقعی ندارند.</p><button onclick="addMarketCart(${p.id});closeMarketProduct()">افزودن به سبد نمایشی</button></div></div>`;document.getElementById("marketProductModal").classList.remove("hidden");}
