@@ -1142,7 +1142,7 @@ button,input,textarea,select{font-family:inherit}
         <div><label>برچسب‌ها (با ویرگول جدا کن)</label><input id="pTags" maxlength="240" placeholder="مثلاً پرفروش، جدید، هدیه"></div>
         <div><label>موجودی</label><input id="pStock" type="number" min="0" placeholder="مثلاً 12"></div>
         <div><label>درصد تخفیف</label><input id="pDiscount" type="number" min="0" max="100" value="0"></div>
-        <div><label>عکس محصول</label><input id="pImage" type="file" accept="image/*"></div>
+        <div><label>عکس محصول</label><input id="pImage" type="file" accept="image/*"><button type="button" class="secondary small" style="margin-top:7px" onclick="uploadVitrinexProductImage()">ذخیره عکس در فضای ابری</button><small id="vxImageUploadStatus" class="muted"></small></div>
       </div>
       <label>توضیحات کامل محصول</label><textarea id="pDescription" placeholder="ویژگی‌ها، جنس، اندازه و توضیحات محصول..."></textarea>
       <img id="imagePreview" class="image-preview hidden" alt="پیش‌نمایش عکس">
@@ -4233,6 +4233,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </script>
 
 <style id="vitrinex-product-tagline-style">.vx-product-tagline{display:block;color:var(--vx-muted);font-size:11px;min-height:16px;margin:5px 0}</style>
+
+<script id="vitrinex-appwrite-image-upload">
+window.uploadVitrinexProductImage=async function(){
+ const status=document.getElementById("vxImageUploadStatus");
+ if(typeof currentAccount==="undefined"||currentAccount?.accountType!=="manager"||currentAccount?.authProvider!=="appwrite"){
+  if(status)status.textContent="برای بارگذاری عکس، مدیر باید از طریق Appwrite وارد شده باشد.";return;
+ }
+ if(typeof selectedImageData!=="string"||!selectedImageData.startsWith("data:image/")){
+  if(status)status.textContent="ابتدا یک عکس انتخاب کن.";return;
+ }
+ if(typeof window.vitrinexSyncProductsNow!=="function"||typeof window.vitrinexExecuteManager!=="function"){
+  if(status)status.textContent="اتصال Appwrite در دسترس نیست.";return;
+ }
+ const button=document.querySelector('[onclick="uploadVitrinexProductImage()"]');
+ if(button){button.disabled=true;button.textContent="در حال بارگذاری...";}
+ try{
+  await window.vitrinexSyncProductsNow();
+  const store=activeStore(),map=JSON.parse(localStorage.getItem("vitrinex_cloud_store_map_v1")||"{}"),storeId=map[store.id];
+  if(!storeId)throw new Error("شناسه فروشگاه آنلاین پیدا نشد.");
+  const parts=selectedImageData.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+  if(!parts)throw new Error("فرمت عکس باید JPEG، PNG یا WebP باشد.");
+  const result=await window.vitrinexExecuteManager("/product-images/upload",{storeId,imageBase64:parts[2],mimeType:parts[1],fileName:"vitrinex-product-"+Date.now()+".jpg"});
+  if(!result.imageUrl)throw new Error("آدرس عکس از Appwrite دریافت نشد.");
+  selectedImageData=result.imageUrl;
+  const preview=document.getElementById("imagePreview");preview.src=result.imageUrl;preview.classList.remove("hidden");
+  if(status)status.textContent="عکس در فضای ابری ذخیره شد. اکنون محصول را ذخیره کن.";
+ }catch(error){
+  if(status)status.textContent="بارگذاری انجام نشد: "+(error?.message||"خطای اتصال");
+ }finally{if(button){button.disabled=false;button.textContent="ذخیره عکس در فضای ابری";}}
+};
+</script>
+
 </body>
 </html>
 
