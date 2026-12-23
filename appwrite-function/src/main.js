@@ -27,7 +27,11 @@ export default async ({ req, res, log, error }) => {
     }
 
     if (path === '/me') {
-      const jwt = req.headers?.['x-appwrite-user-jwt'];
+      let requestBody = req.bodyJson || {};
+      if (typeof requestBody === 'string') {
+        try { requestBody = JSON.parse(requestBody); } catch { requestBody = {}; }
+      }
+      const jwt = typeof requestBody.jwt === 'string' ? requestBody.jwt : '';
       if (!jwt) return res.json({ ok: false, error: 'authentication_required' }, 401);
 
       const client = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
