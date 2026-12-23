@@ -1322,10 +1322,11 @@ button,input,textarea,select{font-family:inherit}
     </div>
     <div class="panel"><h3>پشتیبان‌گیری و بازیابی</h3>
       <p class="muted">از تمام فروشگاه‌ها، محصولات، عکس‌ها و سفارش‌ها فایل پشتیبان تهیه کن.</p>
-      <div class="row"><button onclick="exportBackup()">دانلود فایل پشتیبان JSON</button><button class="secondary" onclick="document.getElementById('backupFile').click()">بازیابی از فایل</button>
+      <div class="row"><button onclick="exportBackup()">دانلود فایل پشتیبان JSON کامل دستگاه</button><button class="secondary" onclick="document.getElementById('backupFile').click()">بازیابی از فایل</button>
+        <button type="button" class="secondary" onclick="downloadVitrinexCloudBackup()">دانلود آخرین پشتیبان ابری</button>
         <input id="backupFile" class="hidden" type="file" accept=".json,application/json" onchange="importBackup(event)">
       </div>
-      <p class="notice" style="margin-top:15px">اطلاعات این برنامه فقط در حافظه مرورگر همین دستگاه ذخیره می‌شود. برای جلوگیری از ازدست‌رفتن اطلاعات، مرتباً فایل پشتیبان بگیر.</p>
+      <p class="notice" style="margin-top:15px">اطلاعات مدیریتی و داده‌های مشتریان واردشده در حساب، در Appwrite همگام‌سازی می‌شوند. نسخه مرورگر نیز برای سرعت نگهداری می‌شود. پشتیبان ابری شامل تصاویر محلیِ ذخیره‌شده به‌صورت base64 نیست؛ برای نگهداری کامل عکس‌ها از پشتیبان دستگاه استفاده کن.</p>
     </div>
     <div class="panel"><h3>درباره نسخه</h3><p class="muted">Vitrinex نسخه ۳۰ — پنل مشتری پیشرفته و پنل جداگانه مدیریت و مشتری؛ گزارش‌گیری، بازاریابی، مشتریان، هزینه‌ها و ابزارهای مدیریتی؛ سازگار با حساب‌های قبلی.</p></div>
   </section>
@@ -4100,6 +4101,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   const page=document.getElementById("page-support");
   if(page?.classList.contains("active"))refresh();
  },30000);
+})();
+</script>
+
+
+<script id="vitrinex-cloud-backup-download">
+(function(){
+ "use strict";
+ window.downloadVitrinexCloudBackup=async function(){
+  if(typeof currentAccount==="undefined"||currentAccount?.accountType!=="manager"||currentAccount?.authProvider!=="appwrite"){
+   alert("برای دریافت پشتیبان ابری، ابتدا با حساب مدیر Appwrite وارد شو.");return;
+  }
+  if(typeof window.vitrinexExecuteManager!=="function"){
+   alert("اتصال امن Appwrite در دسترس نیست. صفحه را دوباره بارگذاری کن.");return;
+  }
+  const button=document.querySelector('[onclick="downloadVitrinexCloudBackup()"]');
+  if(button){button.disabled=true;button.textContent="در حال دریافت...";}
+  try{
+   const result=await window.vitrinexExecuteManager("/app-data/get",{dataKey:"manager_workspace_v1"});
+   const payload=result.record?.payload;
+   if(typeof payload!=="string"||!payload.trim())throw new Error("هنوز نسخه پشتیبان مدیریتی در فضای ابری ثبت نشده است.");
+   const backup=JSON.parse(payload);
+   if(!backup||typeof backup!=="object"||!Array.isArray(backup.stores))throw new Error("ساختار نسخه پشتیبان ابری معتبر نیست.");
+   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
+   const url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download="vitrinex-cloud-backup-"+new Date().toISOString().slice(0,10)+".json";
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   alert("آخرین نسخه پشتیبان ذخیره‌شده در Appwrite دریافت شد. توجه: تصاویر محلی در این نسخه ابری قرار ندارند.");
+  }catch(error){
+   console.warn("Vitrinex cloud backup download failed:",error?.message||error);
+   alert("دریافت پشتیبان ابری ناموفق بود: "+(error?.message||"خطای اتصال"));
+  }finally{if(button){button.disabled=false;button.textContent="دانلود آخرین پشتیبان ابری";}}
+ };
 })();
 </script>
 
