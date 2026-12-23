@@ -2038,7 +2038,7 @@ function exportProductsCSV(){
  const columns=["نام محصول","دسته‌بندی","قیمت اصلی","درصد تخفیف","قیمت نهایی","موجودی","بهای تمام‌شده","توضیحات"];
  const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
  const rows=items.map(p=>[p.name,p.category||"عمومی",Number(p.price)||0,Number(p.discount)||0,finalPrice(p),Number(p.stock)||0,Number(p.cost)||0,p.description||""].map(quote).join(","));
- const csv="\\uFEFF"+[columns.map(quote).join(","),...rows].join("\\r\\n");
+ const csv="\uFEFF"+[columns.map(quote).join(","),...rows].join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="vitrinex-products-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
