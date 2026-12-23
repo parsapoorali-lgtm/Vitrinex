@@ -3279,7 +3279,12 @@ img{max-width:100%}
   window.saveData=function(){
    const result=originalSaveData.apply(this,arguments);
    if(result){
-    if(eligible("manager"))schedule("manager_workspace_v1","manager",()=>workspace);
+    if(eligible("manager"))schedule("manager_workspace_v1","manager",()=>{
+     const snapshot=JSON.parse(JSON.stringify(workspace));
+     for(const store of (snapshot.stores||[]))for(const product of (store.products||[]))
+      if(typeof product.image==="string"&&!/^https:\/\//i.test(product.image))product.image="";
+     return snapshot;
+    });
     else if(eligible("customer"))schedule("customer_workspace_data_v1","customer",()=>({
      orders:(activeStore()?.orders||[]).filter(o=>o.customerAccount===currentAccount.username),
      tickets:(activeStore()?.tickets||[]).filter(t=>t.customerAccount===currentAccount.username)
