@@ -3654,7 +3654,8 @@ img{max-width:100%}
  }
  function install(){
   const brand=document.querySelector("#marketAuthModal .auth-brand");
-  if(brand)brand.textContent="Vitrinex";
+  // Avoid generating a new childList mutation on every observer callback.
+  if(brand&&brand.textContent.trim()!=="Vitrinex")brand.textContent="Vitrinex";
   ["loginPass","registerPass","registerPass2"].forEach(id=>addPasswordToggle($(id)));
   const login=$("authLogin");
   if(login&&!$("vxaRemember")){
