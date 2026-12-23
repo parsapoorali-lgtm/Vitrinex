@@ -246,6 +246,78 @@ export default async ({ req, res, log, error }) => {
       return res.json({ ok: true, product: updated });
     }
 
+    if (path === '/app-data/list' || path === '/app-data/get' ||
+        path === '/app-data/save' || path === '/app-data/delete') {
+      let body = req.bodyJson || {};
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body); } catch { body = {}; }
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
+      const jwt = typeof body.jwt === 'string' ? body.jwt : '';
+      if (!jwt) return res.json({ ok: false, error: 'authentication_required' }, 401);
+
+      // Every record is scoped to the authenticated Appwrite user.
+      const userClient = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
+      const account = new Account(userClient);
+      const user = await account.get();
+      const functionKey = req.headers?.['x-appwrite-key'];
+      if (!functionKey) return res.json({ ok: false, error: 'function_api_key_missing' }, 500);
+      const serviceClient = new Client().setEndpoint(endpoint).setProject(projectId).setKey(functionKey);
+      const tablesDB = new TablesDB(serviceClient);
+      const appDataTableId = 'app_data';
+      if (!databaseId) return res.json({ ok: false, error: 'database_not_configured' }, 503);
+
+      if (path === '/app-data/list') {
+        const result = await tablesDB.listRows({
+          databaseId, tableId: appDataTableId,
+          queries: [Query.equal('ownerId', [user.$id]), Query.limit(100)]
+        });
+        return res.json({ ok: true, records: result.rows });
+      }
+
+      const dataKey = String(body.dataKey || '').trim().slice(0, 255);
+      if (!dataKey) return res.json({ ok: false, error: 'data_key_required' }, 400);
+
+      const existingResult = await tablesDB.listRows({
+        databaseId, tableId: appDataTableId,
+        queries: [
+          Query.equal('ownerId', [user.$id]),
+          Query.equal('dataKey', [dataKey]),
+          Query.limit(1)
+        ]
+      });
+      const existing = existingResult.rows[0] || null;
+
+      if (path === '/app-data/get') {
+        return res.json({ ok: true, record: existing });
+      }
+
+      if (path === '/app-data/delete') {
+        if (!existing) return res.json({ ok: true, deleted: false });
+        await tablesDB.deleteRow({ databaseId, tableId: appDataTableId, rowId: existing.$id });
+        return res.json({ ok: true, deleted: true });
+      }
+
+      const payload = typeof body.payload === 'string' ? body.payload : JSON.stringify(body.payload ?? null);
+      if (payload.length > 200000) return res.json({ ok: false, error: 'payload_too_large' }, 413);
+      const data = { ownerId: user.$id, dataKey, payload };
+      if (existing) {
+        const updated = await tablesDB.updateRow({
+          databaseId, tableId: appDataTableId, rowId: existing.$id, data
+        });
+        return res.json({ ok: true, record: updated, created: false });
+      }
+      const created = await tablesDB.createRow({
+        databaseId, tableId: appDataTableId, rowId: ID.unique(), data,
+        permissions: [
+          Permission.read(Role.user(user.$id)),
+          Permission.update(Role.user(user.$id)),
+          Permission.delete(Role.user(user.$id))
+        ]
+      });
+      return res.json({ ok: true, record: created, created: true }, 201);
+    }
+
     if (path === '/db-check') {
       if (!databaseId) return res.json({ ok: false, error: 'server_not_configured' }, 503);
       const apiKey = req.headers?.['x-appwrite-key'];
