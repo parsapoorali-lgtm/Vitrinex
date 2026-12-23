@@ -1,4 +1,4 @@
-import { Client, Account, TablesDB, Query } from 'node-appwrite';
+import { Client, Account, TablesDB, Query, ID, Permission, Role } from 'node-appwrite';
 
 export default async ({ req, res, log, error }) => {
   try {
@@ -52,6 +52,124 @@ export default async ({ req, res, log, error }) => {
           emailVerification: user.emailVerification === true
         }
       });
+    }
+
+    if (path === '/stores/list' || path === '/stores/create' ||
+        path === '/products/list' || path === '/products/create' ||
+        path === '/products/update' || path === '/products/delete') {
+      const body = req.bodyJson && typeof req.bodyJson === 'object' ? req.bodyJson : {};
+      const jwt = typeof body.jwt === 'string' ? body.jwt : '';
+      if (!jwt) return res.json({ ok: false, error: 'authentication_required' }, 401);
+
+      const userClient = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
+      const account = new Account(userClient);
+      const user = await account.get();
+      const tablesDB = new TablesDB(userClient);
+      const storeTableId = process.env.VITRINEX_STORES_TABLE_ID;
+      const productTableId = process.env.VITRINEX_PRODUCTS_TABLE_ID;
+      if (!databaseId || !storeTableId || !productTableId) {
+        return res.json({ ok: false, error: 'database_not_configured' }, 503);
+      }
+
+      if (path === '/stores/list') {
+        const result = await tablesDB.listRows({
+          databaseId, tableId: storeTableId,
+          queries: [Query.equal('ownerId', [user.$id]), Query.limit(100)]
+        });
+        return res.json({ ok: true, stores: result.rows });
+      }
+
+      if (path === '/stores/create') {
+        const name = String(body.name || '').trim().slice(0, 120);
+        const slug = String(body.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+        const description = String(body.description || '').trim().slice(0, 2000);
+        if (name.length < 2 || !slug) return res.json({ ok: false, error: 'invalid_store_data' }, 400);
+        const row = await tablesDB.createRow({
+          databaseId, tableId: storeTableId, rowId: ID.unique(),
+          data: { ownerId: user.$id, name, slug, description },
+          permissions: [
+            Permission.read(Role.user(user.$id)),
+            Permission.update(Role.user(user.$id)),
+            Permission.delete(Role.user(user.$id))
+          ]
+        });
+        return res.json({ ok: true, store: row }, 201);
+      }
+
+      const storeId = String(body.storeId || '').trim();
+      if (!storeId) return res.json({ ok: false, error: 'store_id_required' }, 400);
+      const store = await tablesDB.getRow({ databaseId, tableId: storeTableId, rowId: storeId });
+      if (store.ownerId !== user.$id) return res.json({ ok: false, error: 'store_access_denied' }, 403);
+
+      if (path === '/products/list') {
+        const result = await tablesDB.listRows({
+          databaseId, tableId: productTableId,
+          queries: [Query.equal('storeId', [storeId]), Query.limit(100)]
+        });
+        return res.json({ ok: true, products: result.rows });
+      }
+
+      if (path === '/products/create') {
+        const name = String(body.name || '').trim().slice(0, 180);
+        const price = Number(body.price);
+        const stock = Number(body.stock);
+        if (!name || !Number.isSafeInteger(price) || price < 0 ||
+            !Number.isSafeInteger(stock) || stock < 0) {
+          return res.json({ ok: false, error: 'invalid_product_data' }, 400);
+        }
+        const data = {
+          storeId, name,
+          description: String(body.description || '').slice(0, 5000),
+          price, discountPrice: Number.isSafeInteger(Number(body.discountPrice)) ? Math.max(0, Number(body.discountPrice)) : price,
+          stock, category: String(body.category || 'عمومی').slice(0, 120),
+          imageUrl: typeof body.imageUrl === 'string' && /^https:\/\//i.test(body.imageUrl) ? body.imageUrl.slice(0, 2048) : ''
+        };
+        const row = await tablesDB.createRow({
+          databaseId, tableId: productTableId, rowId: ID.unique(), data,
+          permissions: [
+            Permission.read(Role.any()),
+            Permission.update(Role.user(user.$id)),
+            Permission.delete(Role.user(user.$id))
+          ]
+        });
+        return res.json({ ok: true, product: row }, 201);
+      }
+
+      const productId = String(body.productId || '').trim();
+      if (!productId) return res.json({ ok: false, error: 'product_id_required' }, 400);
+      const product = await tablesDB.getRow({ databaseId, tableId: productTableId, rowId: productId });
+      if (product.storeId !== storeId) return res.json({ ok: false, error: 'product_store_mismatch' }, 403);
+
+      if (path === '/products/delete') {
+        await tablesDB.deleteRow({ databaseId, tableId: productTableId, rowId: productId });
+        return res.json({ ok: true, deleted: productId });
+      }
+
+      const patch = {};
+      if (body.name !== undefined) patch.name = String(body.name).trim().slice(0, 180);
+      if (body.description !== undefined) patch.description = String(body.description).slice(0, 5000);
+      if (body.price !== undefined) {
+        const value = Number(body.price);
+        if (!Number.isSafeInteger(value) || value < 0) return res.json({ ok: false, error: 'invalid_price' }, 400);
+        patch.price = value;
+      }
+      if (body.discountPrice !== undefined) {
+        const value = Number(body.discountPrice);
+        if (!Number.isSafeInteger(value) || value < 0) return res.json({ ok: false, error: 'invalid_discount_price' }, 400);
+        patch.discountPrice = value;
+      }
+      if (body.stock !== undefined) {
+        const value = Number(body.stock);
+        if (!Number.isSafeInteger(value) || value < 0) return res.json({ ok: false, error: 'invalid_stock' }, 400);
+        patch.stock = value;
+      }
+      if (body.category !== undefined) patch.category = String(body.category).slice(0, 120);
+      if (body.imageUrl !== undefined) patch.imageUrl = typeof body.imageUrl === 'string' && /^https:\/\//i.test(body.imageUrl) ? body.imageUrl.slice(0, 2048) : '';
+      if (!Object.keys(patch).length) return res.json({ ok: false, error: 'no_product_changes' }, 400);
+      const updated = await tablesDB.updateRow({
+        databaseId, tableId: productTableId, rowId: productId, data: patch
+      });
+      return res.json({ ok: true, product: updated });
     }
 
     if (path === '/db-check') {
