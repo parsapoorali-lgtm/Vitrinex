@@ -3256,8 +3256,18 @@ img{max-width:100%}
       const remote=await restore("customer_state_v1");
       if(remote&&typeof remote==="object"){
        localStorage.setItem("vitrinyar_customer_"+String(account.username||"guest").toLowerCase(),JSON.stringify(remote));
-       if(typeof showCustomerPage==="function")showCustomerPage("shop");
       }else if(typeof customerState==="function")schedule("customer_state_v1","customer",()=>customerState());
+      const customerWorkspace=await restore("customer_workspace_data_v1");
+      if(customerWorkspace&&workspace){
+       const store=activeStore();
+       const orderMap=new Map((store.orders||[]).map(x=>[String(x.id),x]));
+       for(const item of (customerWorkspace.orders||[]))orderMap.set(String(item.id),item);
+       store.orders=[...orderMap.values()];
+       const ticketMap=new Map((store.tickets||[]).map(x=>[String(x.id),x]));
+       for(const item of (customerWorkspace.tickets||[]))ticketMap.set(String(item.id),item);
+       store.tickets=[...ticketMap.values()];
+      }
+      if(typeof showCustomerPage==="function")showCustomerPage("shop");
      }catch(e){console.warn("Vitrinex customer cloud restore failed:",e?.message||e);}
     },900);
    }
@@ -3268,7 +3278,13 @@ img{max-width:100%}
  if(typeof originalSaveData==="function"){
   window.saveData=function(){
    const result=originalSaveData.apply(this,arguments);
-   if(result)schedule("manager_workspace_v1","manager",()=>workspace);
+   if(result){
+    if(eligible("manager"))schedule("manager_workspace_v1","manager",()=>workspace);
+    else if(eligible("customer"))schedule("customer_workspace_data_v1","customer",()=>({
+     orders:(activeStore()?.orders||[]).filter(o=>o.customerAccount===currentAccount.username),
+     tickets:(activeStore()?.tickets||[]).filter(t=>t.customerAccount===currentAccount.username)
+    }));
+   }
    return result;
   };
  }
@@ -3397,6 +3413,52 @@ img{max-width:100%}
    setTimeout(()=>refreshSharedReviews().catch(e=>console.warn("Shared reviews load failed:",e?.message||e)),1200);
   return out;
  };
+ const customerEntityOwners=new Map(),customerWorkspaceByOwner=new Map();
+ async function loadCustomerWorkspaceRecords(){
+  if(!eligible("manager"))return;
+  const result=await call("/app-data/admin-list",{dataKey:"customer_workspace_data_v1"});
+  const orders=new Map((activeStore().orders||[]).map(x=>[String(x.id),x]));
+  const tickets=new Map((activeStore().tickets||[]).map(x=>[String(x.id),x]));
+  customerEntityOwners.clear();customerWorkspaceByOwner.clear();
+  for(const record of (result.records||[])){
+   if(record.ownerId===currentAccount.appwriteUserId)continue;
+   let data={};try{data=JSON.parse(record.payload||"{}");}catch(e){}
+   if(!data||typeof data!=="object")continue;
+   customerWorkspaceByOwner.set(record.ownerId,data);
+   for(const order of (data.orders||[])){orders.set(String(order.id),order);customerEntityOwners.set("order:"+String(order.id),record.ownerId);}
+   for(const ticket of (data.tickets||[])){tickets.set(String(ticket.id),ticket);customerEntityOwners.set("ticket:"+String(ticket.id),record.ownerId);}
+  }
+  activeStore().orders=[...orders.values()];
+  activeStore().tickets=[...tickets.values()];
+  renderDashboard();
+ }
+ async function persistCustomerWorkspaceItem(kind,id){
+  const ownerId=customerEntityOwners.get(kind+":"+String(id));
+  if(!ownerId)return;
+  const snapshot=customerWorkspaceByOwner.get(ownerId)||{orders:[],tickets:[]};
+  const listKey=kind==="order"?"orders":"tickets";
+  const current=(activeStore()[listKey]||[]).find(x=>String(x.id)===String(id));
+  const next={...snapshot,[listKey]:current
+   ?[...(snapshot[listKey]||[]).filter(x=>String(x.id)!==String(id)),current]
+   :(snapshot[listKey]||[]).filter(x=>String(x.id)!==String(id))};
+  await adminSave(ownerId,"customer_workspace_data_v1",next);
+  customerWorkspaceByOwner.set(ownerId,next);
+ }
+ const oldManagerEnter=window.enterApp;
+ if(typeof oldManagerEnter==="function")window.enterApp=function(account){
+  const out=oldManagerEnter.apply(this,arguments);
+  if(account?.appwriteUserId&&account?.accountType==="manager")
+   setTimeout(()=>loadCustomerWorkspaceRecords().catch(e=>console.warn("Customer orders/support sync failed:",e?.message||e)),1700);
+  return out;
+ };
+ for(const [name,kind] of [["changeOrderStatus","order"],["deleteOrder","order"],["replyTicket","ticket"],["toggleTicketStatus","ticket"],["openTicket","ticket"]]){
+  const original=window[name];
+  if(typeof original==="function")window[name]=function(id){
+   const out=original.apply(this,arguments);
+   if(eligible("manager"))persistCustomerWorkspaceItem(kind,id).catch(e=>console.warn("Customer record update failed:",e?.message||e));
+   return out;
+  };
+ }
  window.vitrinexCloudDataStatus=()=>({enabled:!!currentAccount?.appwriteUserId,userId:currentAccount?.appwriteUserId||null});
 })();
 </script>
