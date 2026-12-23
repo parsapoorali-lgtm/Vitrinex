@@ -1534,10 +1534,9 @@ function enterApp(account){
   currentAccount=account;
   if(typeof renderVitrinexGlobalProfile==="function")renderVitrinexGlobalProfile();
   if(account.accountType==="customer"){
-    // داشبورد مشتری داخل همان صفحه بازار نمایش داده می‌شود؛ بازار زیر آن همچنان در دسترس است.
+    // Keep the customer portal as a direct child of body so its fixed full-screen
+    // layout is independent from the marketplace/auth screen and its scrolling.
     const customerRoot=$("customerRoot");
-    const marketHeader=$("authScreen").querySelector(".vy-header");
-    if(customerRoot&&marketHeader&&customerRoot.parentElement!==$("authScreen"))marketHeader.after(customerRoot);
     $("authScreen").classList.remove("hidden");
     $("marketAuthModal").classList.add("hidden");
     $("appRoot").classList.remove("visible");$("appRoot").classList.add("hidden");
