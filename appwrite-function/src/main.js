@@ -57,7 +57,11 @@ export default async ({ req, res, log, error }) => {
     if (path === '/stores/list' || path === '/stores/create' ||
         path === '/products/list' || path === '/products/create' ||
         path === '/products/update' || path === '/products/delete') {
-      const body = req.bodyJson && typeof req.bodyJson === 'object' ? req.bodyJson : {};
+      let body = req.bodyJson || {};
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body); } catch { body = {}; }
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
       const jwt = typeof body.jwt === 'string' ? body.jwt : '';
       if (!jwt) return res.json({ ok: false, error: 'authentication_required' }, 401);
 
