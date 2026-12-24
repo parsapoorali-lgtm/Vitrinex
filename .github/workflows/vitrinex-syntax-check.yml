@@ -36,7 +36,10 @@ jobs:
           const vm = require('node:vm');
           const html = fs.readFileSync('index.html', 'utf8');
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-            .filter(([, attributes, body]) => !/\bsrc\s*=/.test(attributes) && body.trim());
+            .filter(([, attributes, body]) =>
+              !/\bsrc\s*=/.test(attributes) &&
+              !/\btype\s*=\s*["']application\/ld\+json["']/i.test(attributes) &&
+              body.trim());
           for (let index = 0; index < scripts.length; index += 1) {
             new vm.Script(scripts[index][2], { filename: `index.inline.${index + 1}.js` });
           }
