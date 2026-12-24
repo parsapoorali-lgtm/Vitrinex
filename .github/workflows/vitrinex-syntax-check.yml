@@ -5,14 +5,14 @@ on:
     paths:
       - "index.html"
       - "appwrite-function/**"
-      - ".github/workflows/backend-syntax.yml"
+      - ".github/workflows/vitrinex-syntax-check.yml"
   push:
     branches:
       - main
     paths:
       - "index.html"
       - "appwrite-function/**"
-      - ".github/workflows/backend-syntax.yml"
+      - ".github/workflows/vitrinex-syntax-check.yml"
 
 permissions:
   contents: read
@@ -35,8 +35,8 @@ jobs:
           const fs = require('node:fs');
           const vm = require('node:vm');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-            .filter(([, attributes, body]) => !/\\bsrc\\s*=/.test(attributes) && body.trim());
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(([, attributes, body]) => !/\bsrc\s*=/.test(attributes) && body.trim());
           for (let index = 0; index < scripts.length; index += 1) {
             new vm.Script(scripts[index][2], { filename: `index.inline.${index + 1}.js` });
           }
