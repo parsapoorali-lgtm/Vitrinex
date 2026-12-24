@@ -158,6 +158,11 @@ module.exports = async ({ req, res, log, error }) => {
         const slug = String(body.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
         const description = String(body.description || '').trim().slice(0, 2000);
         if (name.length < 2 || !slug) return res.json({ ok: false, error: 'invalid_store_data' }, 400);
+        const duplicateSlug = await tablesDB.listRows({
+          databaseId, tableId: storeTableId,
+          queries: [Query.equal('slug', [slug]), Query.limit(1)]
+        });
+        if (duplicateSlug.rows.length) return res.json({ ok: false, error: 'store_slug_already_exists' }, 409);
         const row = await tablesDB.createRow({
           databaseId, tableId: storeTableId, rowId: ID.unique(),
           data: { ownerId: user.$id, name, slug, description },
@@ -191,11 +196,15 @@ module.exports = async ({ req, res, log, error }) => {
             !Number.isSafeInteger(stock) || stock < 0) {
           return res.json({ ok: false, error: 'invalid_product_data' }, 400);
         }
+        const discountPrice = body.discountPrice === undefined ? price : Number(body.discountPrice);
+        if (!Number.isSafeInteger(discountPrice) || discountPrice < 0 || discountPrice > price) {
+          return res.json({ ok: false, error: 'invalid_discount_price' }, 400);
+        }
         const data = {
           storeId, name,
           description: String(body.description || '').slice(0, 5000),
-          price, discountPrice: Number.isSafeInteger(Number(body.discountPrice)) ? Math.max(0, Number(body.discountPrice)) : price,
-          stock, category: String(body.category || 'عمومی').slice(0, 120),
+          price, discountPrice,
+          stock, category: String(body.category || 'عمومی').trim().slice(0, 120),
           imageUrl: typeof body.imageUrl === 'string' && /^https:\/\//i.test(body.imageUrl) ? body.imageUrl.slice(0, 2048) : ''
         };
         const row = await tablesDB.createRow({
@@ -222,7 +231,11 @@ module.exports = async ({ req, res, log, error }) => {
       }
 
       const patch = {};
-      if (body.name !== undefined) patch.name = String(body.name).trim().slice(0, 180);
+      if (body.name !== undefined) {
+        const value = String(body.name).trim().slice(0, 180);
+        if (value.length < 2) return res.json({ ok: false, error: 'invalid_product_name' }, 400);
+        patch.name = value;
+      }
       if (body.description !== undefined) patch.description = String(body.description).slice(0, 5000);
       if (body.price !== undefined) {
         const value = Number(body.price);
@@ -241,6 +254,11 @@ module.exports = async ({ req, res, log, error }) => {
       }
       if (body.category !== undefined) patch.category = String(body.category).slice(0, 120);
       if (body.imageUrl !== undefined) patch.imageUrl = typeof body.imageUrl === 'string' && /^https:\/\//i.test(body.imageUrl) ? body.imageUrl.slice(0, 2048) : '';
+      const finalPrice = patch.price === undefined ? Number(product.price) : patch.price;
+      const finalDiscountPrice = patch.discountPrice === undefined ? Number(product.discountPrice ?? product.price) : patch.discountPrice;
+      if (Number.isSafeInteger(finalPrice) && Number.isSafeInteger(finalDiscountPrice) && finalDiscountPrice > finalPrice) {
+        return res.json({ ok: false, error: 'discount_cannot_exceed_price' }, 400);
+      }
       if (!Object.keys(patch).length) return res.json({ ok: false, error: 'no_product_changes' }, 400);
       const updated = await tablesDB.updateRow({
         databaseId, tableId: productTableId, rowId: productId, data: patch
