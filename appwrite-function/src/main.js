@@ -305,7 +305,7 @@ module.exports = async ({ req, res, log, error }) => {
           if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
           for (const [productId, rows] of Object.entries(parsed)) {
             if (!Array.isArray(rows)) continue;
-            const visible = rows.filter(item => item && (item.status === 'approved' || !item.status));
+            const visible = rows.filter(item => item && item.status === 'approved');
             if (visible.length) {
               const unique = new Map((approved[productId] || []).map(item => [String(item.id || ''), item]));
               for (const item of visible) unique.set(String(item.id || ''), item);
@@ -376,7 +376,21 @@ module.exports = async ({ req, res, log, error }) => {
         return res.json({ ok: true, deleted: true });
       }
 
-      const payload = typeof body.payload === 'string' ? body.payload : JSON.stringify(body.payload ?? null);
+      let payload = typeof body.payload === 'string' ? body.payload : JSON.stringify(body.payload ?? null);
+      if (dataKey === 'local:vitrinyar_product_reviews_v1') {
+        let reviews;
+        try { reviews = JSON.parse(payload); } catch { return res.json({ ok: false, error: 'invalid_reviews_payload' }, 400); }
+        if (!reviews || typeof reviews !== 'object' || Array.isArray(reviews)) {
+          return res.json({ ok: false, error: 'invalid_reviews_payload' }, 400);
+        }
+        // Customers may submit reviews, but only the manager-only admin-save route may approve them.
+        for (const [productId, rows] of Object.entries(reviews)) {
+          if (!Array.isArray(rows)) { delete reviews[productId]; continue; }
+          reviews[productId] = rows.filter(item => item && typeof item === 'object' && !Array.isArray(item))
+            .map(item => ({ ...item, status: 'pending' }));
+        }
+        payload = JSON.stringify(reviews);
+      }
       if (payload.length > 200000) return res.json({ ok: false, error: 'payload_too_large' }, 413);
       const data = { ownerId: user.$id, dataKey, payload };
       if (existing) {
