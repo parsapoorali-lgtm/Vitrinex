@@ -3134,23 +3134,23 @@ img{max-width:100%}
     root.classList.add("v39-customer-inline");
   }
   window.enterApp=function(account){
-    if(account?.accountType!=="customer")return originalEnter.call(this,account);
+    // Customer sign-in must use the canonical full-page portal flow in originalEnter.
+    // This wrapper only customizes the manager workspace; it must not re-anchor customers inline.
+    if(account?.accountType!=="manager")return originalEnter.call(this,account);
     try{workspace=loadWorkspace();}
     catch(e){$("authError").textContent=e.message||"اطلاعات فروشگاه قابل خواندن نیست.";return;}
     currentAccount=account;
-    auth.classList.remove("hidden","vy-manager-mode");
+    if(app.parentElement!==auth)header.after(app);
+    root.classList.add("hidden");
+    auth.classList.remove("hidden");
+    auth.classList.add("vy-manager-mode");
     $("marketAuthModal")?.classList.add("hidden");
-    app.classList.remove("visible");app.classList.add("hidden");
-    placeCustomerArea();
-    root.classList.remove("hidden");
-    const label=$("customerAccountLabel");
-    if(label)label.textContent="حساب: "+account.username;
-    const action=$("vyAccountAction");
-    if(action){
-      action.textContent="حساب مشتری";
-      action.onclick=()=>root.scrollIntoView({behavior:"smooth",block:"start"});
-    }
-    showCustomerPage("home");
+    app.classList.remove("hidden");
+    app.classList.add("visible");
+    $("accountLabel").textContent="حساب مدیر: "+account.username;
+    setHeaderMode("manager");
+    refreshHeader();
+    renderDashboard();
     window.scrollTo({top:0,behavior:"smooth"});
   };
   window.logoutAccount=function(){
