@@ -158,11 +158,17 @@ module.exports = async ({ req, res, log, error }) => {
         const slug = String(body.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
         const description = String(body.description || '').trim().slice(0, 2000);
         if (name.length < 2 || !slug) return res.json({ ok: false, error: 'invalid_store_data' }, 400);
-        const duplicateSlug = await tablesDB.listRows({
-          databaseId, tableId: storeTableId,
-          queries: [Query.equal('slug', [slug]), Query.limit(1)]
-        });
-        if (duplicateSlug.rows.length) return res.json({ ok: false, error: 'store_slug_already_exists' }, 409);
+        let duplicateSlug = null;
+        try {
+          duplicateSlug = await tablesDB.listRows({
+            databaseId, tableId: storeTableId,
+            queries: [Query.equal('slug', [slug]), Query.limit(1)]
+          });
+        } catch (lookupError) {
+          // A missing optional slug index must not break store creation.
+          log(`Store slug uniqueness lookup skipped: ${lookupError?.message || String(lookupError)}`);
+        }
+        if (duplicateSlug?.rows?.length) return res.json({ ok: false, error: 'store_slug_already_exists' }, 409);
         const row = await tablesDB.createRow({
           databaseId, tableId: storeTableId, rowId: ID.unique(),
           data: { ownerId: user.$id, name, slug, description },
