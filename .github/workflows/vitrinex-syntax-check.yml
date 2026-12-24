@@ -1,0 +1,44 @@
+name: Vitrinex syntax checks
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "appwrite-function/**"
+      - ".github/workflows/vitrinex-syntax-check.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "appwrite-function/**"
+      - ".github/workflows/vitrinex-syntax-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check backend JavaScript syntax
+        run: node --check appwrite-function/src/main.js
+      - name: Check every inline script in index.html
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(([, attributes, body]) => !/\bsrc\s*=/.test(attributes) && body.trim());
+          for (let index = 0; index < scripts.length; index += 1) {
+            new vm.Script(scripts[index][2], { filename: `index.inline.${index + 1}.js` });
+          }
+          console.log(`Validated ${scripts.length} inline scripts.`);
+          NODE
