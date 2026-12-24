@@ -458,6 +458,21 @@ module.exports = async ({ req, res, log, error }) => {
     }
 
     if (path === '/db-check') {
+      let body = req.bodyJson || {};
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body); } catch { body = {}; }
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
+      const jwt = typeof body.jwt === 'string' ? body.jwt : '';
+      if (!jwt) return res.json({ ok: false, error: 'authentication_required' }, 401);
+      const userClient = new Client().setEndpoint(endpoint).setProject(projectId).setJWT(jwt);
+      const user = await new Account(userClient).get();
+      const configuredAdminEmail = (process.env.VITRINEX_ADMIN_EMAIL || '').trim().toLowerCase();
+      const verifiedEmail = String(user.email || '').trim().toLowerCase();
+      const isManager = Boolean(configuredAdminEmail && user.emailVerification === true &&
+        verifiedEmail === configuredAdminEmail);
+      if (!isManager) return res.json({ ok: false, error: 'manager_access_required' }, 403);
+
       if (!databaseId) return res.json({ ok: false, error: 'server_not_configured' }, 503);
       const apiKey = req.headers?.['x-appwrite-key'];
       if (!apiKey) return res.json({ ok: false, error: 'function_key_missing' }, 401);
